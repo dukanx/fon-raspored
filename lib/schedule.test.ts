@@ -7,6 +7,7 @@ import {
   getElectivesForGroup,
   uniqueSubjectsForGroup,
   kratkaSala,
+  subjectInitials,
 } from './schedule'
 
 describe('kratkaSala', () => {
@@ -18,6 +19,24 @@ describe('kratkaSala', () => {
   it('ostale sale ne dira', () => {
     expect(kratkaSala('62')).toBe('62')
     expect(kratkaSala('Čitaonica')).toBe('Čitaonica')
+  })
+})
+
+describe('subjectInitials', () => {
+  it('uzima prvo slovo reči, bez veznika', () => {
+    expect(subjectInitials('Arhitektura računara i operativni sistemi')).toBe('ARO')
+    expect(subjectInitials('Matematika 3')).toBe('M3')
+    expect(subjectInitials('Interakcija čovek-računar')).toBe('IČ')
+  })
+
+  it('preskače dodatak u zagradi', () => {
+    expect(subjectInitials('Programiranje 1 (NA)')).toBe('P1')
+    expect(subjectInitials('Implementacija IS (projekat)')).toBe('II')
+  })
+
+  it('ne uzima crtu ni tačku kao inicijal', () => {
+    expect(subjectInitials('Analitika performansi - osnovni koncepti')).toBe('APO')
+    expect(subjectInitials('Napredne .NET tehnologije')).toBe('NNT')
   })
 })
 
