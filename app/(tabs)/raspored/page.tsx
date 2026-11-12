@@ -17,6 +17,7 @@ import FeedbackButton from '@/components/FeedbackButton'
 import AppTour, { type TourSlide } from '@/components/AppTour'
 import OfflineNotice from '@/components/OfflineNotice'
 import { isStandalone, pushSupported } from '@/lib/push'
+import { canvasFont } from '@/lib/canvasFont'
 import { canvasToFile, shareOrDownloadFile, preuzmiKalendar } from '@/lib/shareOrDownload'
 import Modal from '@/components/Modal'
 import PomeriTermin from '@/components/PomeriTermin'
@@ -678,6 +679,7 @@ export default function RasporedPage() {
   }
 
   async function downloadPNG() {
+    const font = await canvasFont()
     const canvas = document.createElement('canvas')
     const dpr = 2
     const colW = 160
@@ -704,7 +706,7 @@ export default function RasporedPage() {
     const dayNames = ['Pon', 'Uto', 'Sre', 'Čet', 'Pet']
     dayNames.forEach((d, i) => {
       ctx.fillStyle = '#6b7280'
-      ctx.font = '500 11px system-ui, sans-serif'
+      ctx.font = `500 12px ${font}`
       ctx.textAlign = 'center'
       ctx.fillText(d, padding + timeW + colW * i + colW / 2, padding + 20)
     })
@@ -735,7 +737,7 @@ export default function RasporedPage() {
 
       // Vreme label
       ctx.fillStyle = '#9ca3af'
-      ctx.font = '11px system-ui, sans-serif'
+      ctx.font = `12px ${font}`
       ctx.textAlign = 'right'
       ctx.fillText(slot, padding + timeW - 6, y + 16)
 
@@ -762,7 +764,7 @@ export default function RasporedPage() {
 
           // Naziv predmeta
           ctx.fillStyle = c.text
-          ctx.font = '500 10px system-ui, sans-serif'
+          ctx.font = `500 11px ${font}`
           ctx.textAlign = 'left'
 
           // Wrap tekst, samo do reda sa tipom i salom. Kad su dva časa u bloku
@@ -790,7 +792,7 @@ export default function RasporedPage() {
           // Tip i sala
           ctx.fillStyle = c.text
           ctx.globalAlpha = 0.7
-          ctx.font = '10px system-ui, sans-serif'
+          ctx.font = `11px ${font}`
           ctx.fillText(`${e.type_short} · ${kratkaSala(e.room)}`, bx + 5, by + bh - 5)
           ctx.globalAlpha = 1
         })
@@ -799,7 +801,7 @@ export default function RasporedPage() {
 
     // Header info
     ctx.fillStyle = '#111827'
-    ctx.font = '500 13px system-ui, sans-serif'
+    ctx.font = `500 13px ${font}`
     ctx.textAlign = 'left'
     ctx.fillText(`${meta.lastName} · Grupa ${meta.group} · ${meta.semester}`, padding + timeW, padding - 4)
 
@@ -1011,7 +1013,7 @@ export default function RasporedPage() {
                   key={slot}
                   className="grid grid-cols-[34px_repeat(5,minmax(0,1fr))] gap-0.5 mb-0.5 sm:grid-cols-[56px_repeat(5,minmax(0,1fr))] sm:gap-1 sm:mb-1"
                 >
-                  <div className="text-right pr-1 pt-1 text-[9px] text-gray-400 dark:text-gray-500 leading-tight sm:pr-2 sm:pt-1.5 sm:text-xs">
+                  <div className="text-right pr-1 pt-1 text-[10px] text-gray-400 dark:text-gray-500 leading-tight sm:pr-2 sm:pt-1.5 sm:text-xs">
                     {slot}
                   </div>
                   {DAYS.map(day => (
@@ -1060,7 +1062,7 @@ export default function RasporedPage() {
                   style={stagger(si + 1, 35)}
                   className="anim-up grid grid-cols-[34px_repeat(5,minmax(0,1fr))] gap-0.5 mb-0.5 sm:grid-cols-[56px_repeat(5,minmax(0,1fr))] sm:gap-1 sm:mb-1"
                 >
-                  <div className="text-right pr-1 pt-1 text-[9px] text-gray-400 dark:text-gray-500 leading-tight sm:pr-2 sm:pt-1.5 sm:text-xs">
+                  <div className="text-right pr-1 pt-1 text-[10px] text-gray-400 dark:text-gray-500 leading-tight sm:pr-2 sm:pt-1.5 sm:text-xs">
                     {slot}
                   </div>
                   {DAYS.map(day => {
@@ -1087,10 +1089,10 @@ export default function RasporedPage() {
                               >
                                 ✕
                               </button>
-                              <p style={{ color: isDark ? c.darkText : c.text }} className="text-[10px] font-medium leading-snug line-clamp-2 sm:text-xs sm:pr-4">
+                              <p style={{ color: isDark ? c.darkText : c.text }} className="text-[11px] font-medium leading-snug line-clamp-2 sm:text-xs sm:pr-4">
                                 {e.subject}
                               </p>
-                              <p style={{ color: isDark ? c.darkText : c.text }} className="text-[9px] mt-0.5 opacity-70 truncate sm:text-xs sm:mt-1">
+                              <p style={{ color: isDark ? c.darkText : c.text }} className="text-[10px] mt-0.5 opacity-70 truncate sm:text-xs sm:mt-1">
                                 {pomereniKeys.has(entryKey(e)) && <IconPomeri aria-label="Pomeren" className="mr-0.5 inline h-2.5 w-2.5 align-[-1px] sm:h-3 sm:w-3" />}
                                 {e.type_short} · {kratkaSala(e.room)}
                               </p>
