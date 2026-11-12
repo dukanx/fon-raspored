@@ -198,9 +198,11 @@ export function slikaRokova(
     ctx.fillStyle = '#111827'
     ctx.font = '600 16px system-ui, sans-serif'
     ctx.fillText(naslov, pad, pad + 16)
+    // Širina se meri dok je još font naslova, inače grupa uđe u naslov.
+    const naslovW = ctx.measureText(naslov).width
     ctx.fillStyle = '#6b7280'
     ctx.font = '12px system-ui, sans-serif'
-    ctx.fillText(ident, pad + ctx.measureText(naslov).width + 10, pad + 16)
+    ctx.fillText(ident, pad + naslovW + 10, pad + 16)
 
     measure.forEach(({ mo, calH }, i) => {
       const ox = pad + i * (gridW + gap)
