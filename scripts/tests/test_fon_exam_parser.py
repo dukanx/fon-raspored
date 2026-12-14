@@ -28,6 +28,7 @@ def _load_golden(name):
 
 CASES = [
     ("ispit_feb", parser.parse_ispit, True),
+    ("ispit_jan_2027", parser.parse_ispit, True),
     ("kolokvijum_drugi_zimski", parser.parse_kolokvijum, False),
 ]
 
@@ -104,3 +105,20 @@ def test_crvena_izmena_ima_prednost():
     fmr = [e for e in entries if e["subject"] == "Finansijski menadžment i računovodstvo"
            and e["type"] == "U"]
     assert [(e["date"], e["rooms"]) for e in fmr] == [("2026-09-05", ["Amfiteatar 5"])]  # crno 04/09 nije precrtano
+
+
+def test_jan_2027_svi_redovi_procitani():
+    """Januar 2027 ima 227 termina. Ranije su se gubili: prvi red ispod debele
+    linije zaglavlja (pdfplumber ga seče na uske ćelije), redovi u koje crop()
+    uvuče slova reda iznad, i red sa crvenim razmacima bez ikakve izmene."""
+    neprocitani = []
+    entries = parser.parse_ispit(str(FIXTURES / "ispit_jan_2027.pdf"), neprocitani)
+    assert len(entries) == 227
+    assert neprocitani == []
+    prvi = entries[0]
+    assert prvi["subject"] == "Alati za izveštavanje i vizuelizaciju podataka"
+    assert (prvi["date"], prvi["start"], prvi["end"]) == ("2027-01-11", "09:30", "11:30")
+    for e in entries:
+        # Izmešani redovi su davali "2217//0011" ili "Matematika 1 M M".
+        assert not re.search(r"(\b\w+\b)( \1)+$", e["subject"]), e
+        assert len(e["rooms"]) == len(set(e["rooms"])), e

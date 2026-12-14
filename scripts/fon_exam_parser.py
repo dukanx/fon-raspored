@@ -9,12 +9,13 @@ import argparse
 import json
 import re
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 
 try:
     import pdfplumber
+    from pdfplumber.utils import extract_text
 except ImportError:
     print("Greška: pdfplumber nije instaliran.")
     print("Pokreni: pip install pdfplumber")
@@ -171,16 +172,23 @@ def _crveno(c):
     return False
 
 
-def _tekst_celije(page, bbox):
-    """Tekst ćelije. Ako u njoj ima crvenog teksta, važi samo on: to je izmena,
-    a ostatak ćelije je stara vrednost koju FON nekad zaboravi da precrta."""
+def _tekst_celije(slova, bbox):
+    """Tekst ćelije od slova reda (`slova`). Slovo pripada ćeliji u kojoj mu je
+    sredina: dno slova iz reda iznad zna da dodiruje gornju ivicu ćelije, pa bi
+    ga crop() uvukao i izmešao sa ovim redom ("21/01" i "27/01" -> "2217//0011").
+    Ako u ćeliji ima crvenog teksta, važi samo on: to je izmena, a ostatak ćelije
+    je stara vrednost koju FON nekad zaboravi da precrta. Crveni razmaci se ne
+    računaju: FON ih ume ostaviti u ćeliji bez ikakve izmene, pa bi ceo red
+    ispao prazan."""
     if bbox is None:  # spojena ćelija
         return ""
-    crop = page.crop(bbox)
-    crvena = sum(1 for c in crop.chars if _crveno(c))
-    if 0 < crvena < len(crop.chars):
-        crop = crop.filter(lambda o: o.get("object_type") != "char" or _crveno(o))
-    return _cell(crop.extract_text(x_tolerance=TABLE_SETTINGS["text_x_tolerance"]))
+    x0, top, x1, bottom = bbox
+    u_celiji = [c for c in slova
+                if x0 <= (c["x0"] + c["x1"]) / 2 <= x1 and top <= (c["top"] + c["bottom"]) / 2 <= bottom]
+    crvena = [c for c in u_celiji if _crveno(c)]
+    if any(c["text"].strip() for c in crvena) and len(crvena) < len(u_celiji):
+        u_celiji = crvena
+    return _cell(extract_text(u_celiji, x_tolerance=TABLE_SETTINGS["text_x_tolerance"]))
 
 
 def _table_columns(row):
@@ -244,6 +252,13 @@ def _entries_from_rows(rows, with_type, neprocitani=None):
         if entries and subject and not any(ostalo):
             entries[-1]["subject"] += " " + subject
             continue
+        # Isto, kad su i naziv i spisak sala prelomljeni u drugi red iste ćelije
+        # ("Osnove informaciono komunikacionih / tehnologija", sale "... / Čitaonica").
+        if (entries and subject and cell("sale") and not cell("pu") and not cell("datum")
+                and not cell("od") and not cell("do")):
+            entries[-1]["subject"] += " " + subject
+            entries[-1]["rooms"] += parse_rooms(cell("sale").split())
+            continue
         if not subject:
             continue
         date_iso = to_iso(cell("datum"))
@@ -266,13 +281,37 @@ def _entries_from_rows(rows, with_type, neprocitani=None):
     return entries
 
 
+def _raspored(t_row):
+    """Kolone reda tabele: x-opseg svake ćelije (None za spojenu)."""
+    return tuple((round(b[0], 1), round(b[2], 1)) if b else None for b in t_row.cells)
+
+
 def _pdf_rows(pdf_path):
     with pdfplumber.open(pdf_path) as pdf:
         for page in pdf.pages:
             cista = bez_precrtanog(page)
+            slova = cista.chars
             for table in cista.find_tables(TABLE_SETTINGS):
+                # Prvi red ispod debele linije zaglavlja pdfplumber ume da iseče na
+                # više uskih ćelija (linija je nacrtana iz delova), pa tekst tog reda
+                # ne stoji pod indeksima kolona iz zaglavlja i red tiho ispada. Takav
+                # red se čita po kolonama koje ima većina redova u tabeli.
+                # Tako pročitan red obuhvata celu svoju visinu, pa i drugi red
+                # prelomljenog naziva, koji pdfplumber daje i kao zaseban red; taj se
+                # preskače da se naziv ne bi ponovio ("... kvaliteta 1 kvaliteta 1").
+                glavni = Counter(_raspored(r) for r in table.rows).most_common(1)[0][0]
+                procitano_do = None
                 for t_row in table.rows:
-                    yield [_tekst_celije(cista, bbox) for bbox in t_row.cells]
+                    _, top, _, bottom = t_row.bbox
+                    if procitano_do is not None and bottom <= procitano_do + 0.5:
+                        continue
+                    procitano_do = None
+                    u_redu = [c for c in slova if top <= (c["top"] + c["bottom"]) / 2 <= bottom]
+                    celije = t_row.cells
+                    if _raspored(t_row) != glavni and len(celije) == len(glavni):
+                        celije = [(k[0], top, k[1], bottom) if k else None for k in glavni]
+                        procitano_do = bottom
+                    yield [_tekst_celije(u_redu, bbox) for bbox in celije]
 
 
 def _parse_tables(pdf_path, with_type, neprocitani=None):
