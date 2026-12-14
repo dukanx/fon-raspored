@@ -457,12 +457,31 @@ def _parse(pdf_path, fallback, with_type):
     return entries
 
 
+def _spoji_iste_termine(entries):
+    """Isti termin u dva reda tabele, različit samo po sali (januar 2027:
+    Operaciona istraživanja 1, usmeni, Amfiteatar 4 i Amfiteatar 5), postaje
+    jedan unos sa obe sale. Inače bi se u aplikaciji video dvaput, a u
+    kalendaru oba dobijaju isti UID."""
+    po_kljucu = {}
+    spojeni = []
+    for e in entries:
+        kljuc = tuple((k, v) for k, v in e.items() if k != "rooms")
+        prvi = po_kljucu.get(kljuc)
+        if prvi is None:
+            po_kljucu[kljuc] = e
+            spojeni.append(e)
+        else:
+            prvi["rooms"] += [s for s in e["rooms"] if s not in prvi["rooms"]]
+    return spojeni
+
+
 def parse_ispit(pdf_path, neprocitani=None):
     """
     Parsira PDF (ili .docx) sa ispitnim rokom.
     Kolone: Predmet | [P/U] | Datum | Od | Do | Sale | [Napomena]
     """
-    return _parse_tables(pdf_path, True, neprocitani) or _parse(pdf_path, _ISPIT_FALLBACK, with_type=True)
+    return _spoji_iste_termine(
+        _parse_tables(pdf_path, True, neprocitani) or _parse(pdf_path, _ISPIT_FALLBACK, with_type=True))
 
 
 def parse_kolokvijum(pdf_path, neprocitani=None):
@@ -470,7 +489,8 @@ def parse_kolokvijum(pdf_path, neprocitani=None):
     Parsira PDF (ili .docx) sa kolokvijumom.
     Kolone: Predmet | Datum | Od | Do | Sale | [Napom.]
     """
-    return _parse_tables(pdf_path, False, neprocitani) or _parse(pdf_path, _KOL_FALLBACK, with_type=False)
+    return _spoji_iste_termine(
+        _parse_tables(pdf_path, False, neprocitani) or _parse(pdf_path, _KOL_FALLBACK, with_type=False))
 
 
 def main():

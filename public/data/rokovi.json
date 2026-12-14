@@ -6304,17 +6304,7 @@
         "start": "13:30",
         "end": "19:30",
         "rooms": [
-          "Amfiteatar 4"
-        ],
-        "note": ""
-      },
-      {
-        "subject": "Operaciona istraživanja 1",
-        "type": "U",
-        "date": "2027-01-26",
-        "start": "13:30",
-        "end": "19:30",
-        "rooms": [
+          "Amfiteatar 4",
           "Amfiteatar 5"
         ],
         "note": ""
