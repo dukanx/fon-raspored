@@ -1,0 +1,26 @@
+name: tmp pdf dohvat
+on:
+  push:
+    branches: [tmp/pdf-dohvat]
+permissions:
+  contents: write
+jobs:
+  dohvati:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          mkdir -p tmp-pdf
+          for u in \
+            https://oas.fon.bg.ac.rs/wp-content/uploads/2026/12/RasporedJanuarskiIspitniRok-2027.pdf \
+            https://oas.fon.bg.ac.rs/wp-content/uploads/2026/12/RasporedFebruarskiIspitniRok-2027.pdf \
+            https://oas.fon.bg.ac.rs/wp-content/uploads/2026/12/Raspored-dodatnog-ispitnog-roka-decembar-2026sajt.pdf \
+            https://oas.fon.bg.ac.rs/wp-content/uploads/2026/12/Raspored-dodatnog-roka-decembar-2026-08-12-2026-final.pdf; do
+            curl -sSfL -o "tmp-pdf/$(basename $u)" "$u" || echo "nije skinut: $u"
+          done
+          ls -la tmp-pdf
+          git config user.name dukanx
+          git config user.email nikoladukic04@gmail.com
+          git add tmp-pdf
+          git commit -m "tmp: PDF-ovi za proveru parsera"
+          git push
