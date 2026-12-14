@@ -28,6 +28,7 @@ def _load_golden(name):
 
 CASES = [
     ("ispit_feb", parser.parse_ispit, True),
+    ("ispit_jan_2027", parser.parse_ispit, True),
     ("kolokvijum_drugi_zimski", parser.parse_kolokvijum, False),
 ]
 
@@ -104,3 +105,33 @@ def test_crvena_izmena_ima_prednost():
     fmr = [e for e in entries if e["subject"] == "Finansijski menadžment i računovodstvo"
            and e["type"] == "U"]
     assert [(e["date"], e["rooms"]) for e in fmr] == [("2026-09-05", ["Amfiteatar 5"])]  # crno 04/09 nije precrtano
+
+
+def test_jan_2027_svi_redovi_procitani():
+    """Januar 2027 ima 227 redova u tabeli, od toga 226 termina (jedan usmeni je
+    u dva reda, po jedan za svaku salu). Ranije su se gubili: prvi red ispod debele
+    linije zaglavlja (pdfplumber ga seče na uske ćelije), redovi u koje crop()
+    uvuče slova reda iznad, i red sa crvenim razmacima bez ikakve izmene."""
+    neprocitani = []
+    entries = parser.parse_ispit(str(FIXTURES / "ispit_jan_2027.pdf"), neprocitani)
+    assert len(entries) == 226
+    assert neprocitani == []
+    prvi = entries[0]
+    assert prvi["subject"] == "Alati za izveštavanje i vizuelizaciju podataka"
+    assert (prvi["date"], prvi["start"], prvi["end"]) == ("2027-01-11", "09:30", "11:30")
+    for e in entries:
+        # Izmešani redovi su davali "2217//0011" ili "Matematika 1 M M".
+        assert not re.search(r"(\b\w+\b)( \1)+$", e["subject"]), e
+        assert len(e["rooms"]) == len(set(e["rooms"])), e
+
+
+def test_isti_termin_u_dva_reda_je_jedan_unos():
+    """Isti termin u dva reda, različit samo po sali, postaje jedan unos sa obe
+    sale (inače se u aplikaciji vidi dvaput, a u kalendaru dobija isti UID)."""
+    entries = parser.parse_ispit(str(FIXTURES / "ispit_jan_2027.pdf"))
+    oi = [e for e in entries if e["subject"] == "Operaciona istraživanja 1"
+          and e["date"] == "2027-01-26" and e["start"] == "13:30"]
+    assert len(oi) == 1
+    assert oi[0]["rooms"] == ["Amfiteatar 4", "Amfiteatar 5"]
+    kljucevi = [(e["subject"], e["type"], e["date"], e["start"], e["end"], e["note"]) for e in entries]
+    assert len(kljucevi) == len(set(kljucevi))

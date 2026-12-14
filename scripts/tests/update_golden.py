@@ -22,6 +22,9 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 CASES = [
     ("ispit_feb", parser.parse_ispit),
+    # Januar 2027: prvi red ispod debele linije zaglavlja, redovi sa
+    # prelomljenim nazivom, crveni razmaci.
+    ("ispit_jan_2027", parser.parse_ispit),
     ("kolokvijum_drugi_zimski", parser.parse_kolokvijum),
 ]
 
