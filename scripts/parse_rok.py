@@ -76,11 +76,18 @@ def _naziv_roka(text: str) -> str | None:
     m = RE_ISP_DODATNI.search(text)
     if m:
         return m.group(1).capitalize()
-    for regex in (RE_ISP_U_ROKU, RE_ISP_ROK):
-        for m in regex.finditer(text):
-            koren = m.group(1).lower()
-            if koren in MESECI:
-                return koren.capitalize() + "ski"
+    # Naziv je onaj koji se prvi pominje (naslov), u kom god obliku. Ranije je
+    # "u ...skom ispitnom roku" imao prednost gde god da stoji, pa je februarski
+    # 2026/27 ("FEBRUARSKI ISPITNI ROK", a u tački 3 "u januarskom ispitnom roku
+    # prijave i ispite iz letnjeg semestra") ispao "Januarski" i pregazio januarski.
+    kandidati = [
+        (m.start(), m.group(1).lower())
+        for regex in (RE_ISP_U_ROKU, RE_ISP_ROK)
+        for m in regex.finditer(text)
+        if m.group(1).lower() in MESECI
+    ]
+    if kandidati:
+        return min(kandidati)[1].capitalize() + "ski"
     return None
 
 

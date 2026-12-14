@@ -199,6 +199,12 @@ def main():
             # Izmenjen fajl samo osveži termine (bez notifikacije "Raspored ...").
             if izmenjen:
                 continue
+            # Dva nova fajla sa istim nazivom roka: merge_rok je drugim pregazio
+            # termine prvog (decembar 2026: februarski je pročitan kao januarski).
+            if any(r['rok'] == (rok_name or pdf_name) and r['tip'] == tip for r in new_roks):
+                greske.append({'pdf': pdf_name, 'url': href,
+                               'razlog': f"isti naziv roka '{rok_name}' kao drugi nov fajl u ovom prolazu, "
+                                         'pa su termini prethodnog pregaženi'})
             new_roks.append({'rok': rok_name or pdf_name, 'tip': tip})
             new_known.append(href)
 
