@@ -5,3 +5,5 @@ pdfplumber>=0.11,<0.12
 # parse_rok.py (metapodaci roka) čita PDF preko pymupdf-a.
 pymupdf>=1.24,<2
 beautifulsoup4>=4.12,<5
+# check_fon.py (testovi uvoze modul).
+requests>=2,<3

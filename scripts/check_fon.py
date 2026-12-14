@@ -18,6 +18,15 @@ PAGES = {
 NECITLJIV_RE = re.compile(r'\.(doc|xls|xlsx|odt|ods|rtf)$', re.IGNORECASE)
 
 
+def stara_akreditacija(href, tekst_linka):
+    """Raspored za staru akreditaciju (2014 i ranije), koji aplikacija ne prati.
+    FON to nekad stavi samo u tekst linka, ne i u ime fajla: dodatni rok za
+    decembar 2026 je "Први додатни испитни рок (акредитација 2014 и раније)",
+    a fajl Raspored-dodatnog-roka-decembar-2026-...pdf, pa je ranije bio čitan
+    kao običan rok i padao ("nije prepoznat tip PDF-a")."""
+    return '2014' in href or '2014' in (tekst_linka or '')
+
+
 def verzija(odgovor):
     """Oznaka verzije fajla iz zaglavlja odgovora (None ako je server ne šalje)."""
     return odgovor.headers.get('Last-Modified') or odgovor.headers.get('ETag')
@@ -115,7 +124,7 @@ def main():
             # Aplikacija prati aktuelni program (akreditacija 2022); ispiti po staroj
             # akreditaciji 2014 dolaze kao zaseban PDF i preskaču se. Kolokvijumi nemaju
             # podelu po akreditaciji (nema tokena '2014'), pa ostaju.
-            if '2014' in href:
+            if stara_akreditacija(href, a.get_text()):
                 if href not in known:
                     print(f'  Preskačem (akreditacija 2014): {href}')
                 continue
