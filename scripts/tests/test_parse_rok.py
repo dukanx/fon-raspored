@@ -28,6 +28,16 @@ def test_latinica_januarski():
     ) == ("ispit", "Januarski", ["07.02.2026.", "11.02.2026."], "12.02.2026.")
 
 
+def test_naziv_iz_naslova_a_ne_iz_pomena_drugog_roka():
+    # Februarski 2026/27: tačka 3 pominje januarski rok.
+    assert _meta(
+        "ФЕБРУАРСКИ ИСПИТНИ РОК 2026/2027 1. Редовна пријава испита Пријава испита за фебруарски "
+        "испитни рок биће омогућена путем система е-студент, у периоду од 28.01.2027. године до "
+        "31.01.2027. године (недеља), до 23.59 часова. 3. Студенти ... имају право да у јануарском "
+        "испитном року пријаве и испите из летњег семестра."
+    )[:3] == ("ispit", "Februarski", ["28.01.2027.", "31.01.2027."])
+
+
 def test_u_roku_sa_danom_u_zagradi():
     assert _meta(
         "Raspored ispita u JUNSKOM isitnom roku 2025/26 Prijava ... putem sistema e-student u periodu "

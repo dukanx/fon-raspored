@@ -26,6 +26,11 @@ describe('porukeONovimRokovima', () => {
     expect([p.title, p.body]).toEqual(['Raspored ispita', 'Januarski ispitni rok. Prijava: 30. 12. - 2. 1.'])
   })
 
+  it('isti naziv dvaput se ne ponavlja', () => {
+    const novi = [{ rok: 'Januarski ispitni rok', tip: 'ispit' }, { rok: 'Januarski ispitni rok', tip: 'ispit' }]
+    expect(porukeONovimRokovima(novi, rokovi)[0].body).toBe('Januarski ispitni rok. Prijava: 30. 12. - 2. 1.')
+  })
+
   it('bez datuma prijave samo naziv', () => {
     expect(porukeONovimRokovima([{ rok: 'Mart', tip: 'ispit' }], rokovi)[0].body).toBe('Mart.')
   })

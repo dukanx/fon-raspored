@@ -37,7 +37,11 @@ export function spojiNazive(nazivi) {
 // `novi`: [{ rok, tip }] iz pending_notify.json; `rokovi`: rokovi.json (datumi prijave).
 export function porukeONovimRokovima(novi, rokovi) {
   const poTipu = new Map()
-  for (const r of novi) poTipu.set(r.tip, [...(poTipu.get(r.tip) ?? []), r.rok])
+  for (const r of novi) {
+    const nazivi = poTipu.get(r.tip) ?? []
+    // Isti naziv dvaput ne sme da da "Januarski i januarski" (v. check_fon.py).
+    if (!nazivi.includes(r.rok)) poTipu.set(r.tip, [...nazivi, r.rok])
+  }
 
   return [...poTipu].map(([tip, nazivi]) => {
     const kind = VRSTA[tip] ?? 'kolokvijuma'
