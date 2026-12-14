@@ -33,7 +33,7 @@ describe('porukeONovimRokovima', () => {
     ]
     const novi = [{ rok: 'Februarski', tip: 'ispit' }, { rok: 'Januarski', tip: 'ispit' }]
     expect(porukeONovimRokovima(novi, rok)[0].body)
-      .toBe('Februarski i januarski. Prijava za januarski: 21-24. 12. Za februarski: 28-31. 1.')
+      .toBe('Januarski i februarski. Prijava za januarski: 21-24. 12. Za februarski: 28-31. 1.')
   })
 
   it('isti naziv dvaput se ne ponavlja', () => {

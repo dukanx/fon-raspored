@@ -45,13 +45,15 @@ export function porukeONovimRokovima(novi, rokovi) {
 
   return [...poTipu].map(([tip, nazivi]) => {
     const kind = VRSTA[tip] ?? 'kolokvijuma'
-    const delovi = [`${spojiNazive(nazivi)}.`]
     // Prijava svakog roka, redom po datumu (najranija prva). Ranije je išla samo
     // najranija, pa za februarski 2026/27 niko nije saznao kad je prijava.
     const sPrijavom = nazivi
       .map(rok => ({ rok, datumi: rokovi.find(x => x.rok === rok)?.prijava_datumi ?? [] }))
       .filter(x => x.datumi.length > 0)
       .sort((a, b) => a.datumi[0].split('.').reverse().join('').localeCompare(b.datumi[0].split('.').reverse().join('')))
+    // Nazivi istim redom kao prijave, nezavisno od redosleda linkova na FON-u.
+    const poRedu = [...sPrijavom.map(x => x.rok), ...nazivi.filter(n => !sPrijavom.some(x => x.rok === n))]
+    const delovi = [`${spojiNazive(poRedu)}.`]
     sPrijavom.forEach(({ rok, datumi }, i) => {
       // "Prijava za prvi: ... Za drugi: ..." samo kad ih ima više; reč koja ih
       // razlikuje je prva u nazivu.
