@@ -46,17 +46,19 @@ export function porukeONovimRokovima(novi, rokovi) {
   return [...poTipu].map(([tip, nazivi]) => {
     const kind = VRSTA[tip] ?? 'kolokvijuma'
     const delovi = [`${spojiNazive(nazivi)}.`]
-    // Prijava roka kome je najranija (prva koja studentu stiže).
+    // Prijava svakog roka, redom po datumu (najranija prva). Ranije je išla samo
+    // najranija, pa za februarski 2026/27 niko nije saznao kad je prijava.
     const sPrijavom = nazivi
       .map(rok => ({ rok, datumi: rokovi.find(x => x.rok === rok)?.prijava_datumi ?? [] }))
       .filter(x => x.datumi.length > 0)
       .sort((a, b) => a.datumi[0].split('.').reverse().join('').localeCompare(b.datumi[0].split('.').reverse().join('')))
-    if (sPrijavom.length > 0) {
-      const { rok, datumi } = sPrijavom[0]
-      // "Prijava za prvi:" samo kad ih ima više; reč koja ih razlikuje je prva u nazivu.
-      const za = nazivi.length > 1 ? ` za ${rok.split(' ')[0].toLowerCase()}` : ''
-      delovi.push(`Prijava${za}: ${opsegPrijave(datumi)}`)
-    }
+    sPrijavom.forEach(({ rok, datumi }, i) => {
+      // "Prijava za prvi: ... Za drugi: ..." samo kad ih ima više; reč koja ih
+      // razlikuje je prva u nazivu.
+      const za = nazivi.length > 1 ? `za ${rok.split(' ')[0].toLowerCase()}` : ''
+      if (i === 0) delovi.push(`Prijava${za ? ` ${za}` : ''}: ${opsegPrijave(datumi)}`)
+      else delovi.push(`${za.charAt(0).toUpperCase()}${za.slice(1)}: ${opsegPrijave(datumi)}`)
+    })
     return {
       title: `Raspored ${kind}`,
       body: delovi.join(' '),
