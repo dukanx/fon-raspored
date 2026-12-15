@@ -9,7 +9,7 @@ import { useIsDark, useIsHydrated } from '@/lib/theme'
 import { formatDateSr, getDaySr, SR_MONTHS, SR_DAYS_SHORT, cap } from '@/lib/date'
 import {
   COLORS, FILTER_NAZIV, aktivniRokovi, buildColorMap, eventTypeLabel, napraviICS, odgovaraFilteru,
-  opisVrste, poDatumu, predmetiStudenta, rokEntryKey, skriveniTermini, type Filter, type Termin,
+  opisVrste, poDatumu, predmetiStudenta, skolskaGodinaRoka, rokEntryKey, skriveniTermini, type Filter, type Termin,
 } from '@/lib/rokovi'
 import { slikaRokova, meseciSaTerminima, type IzborSlike } from '@/lib/rokSlika'
 import { pickPrijavaPovod, SVI_POVODI, POVOD_NASLOV, type PrijavaPovod } from '@/lib/prijavaBanner'
@@ -242,7 +242,10 @@ export default function RokoviPage() {
       .catch(() => { setAllRokovi([]); setLoadError(true) })
   }, [isHydrated])
 
-  const userSubjects = isHydrated && meta.group ? predmetiStudenta(meta.group) : null
+  // Predmeti se računaju po roku: istorija izbora važi samo za školsku godinu
+  // kojoj rok pripada (v. predmetiStudenta).
+  const predmetiZaRok = (r: RokData) =>
+    isHydrated && meta.group ? predmetiStudenta(meta.group, skolskaGodinaRoka(r.entries)) : null
 
   const hiddenKeys = useMemo(() => new Set(hiddenEntries.map(rokEntryKey)), [hiddenEntries])
 
@@ -288,8 +291,9 @@ export default function RokoviPage() {
     setEventModal(null)
   }
 
-  function filterEntries(entries: RokEntry[]): RokEntry[] {
-    return entries.filter(e => {
+  function filterEntries(r: RokData): RokEntry[] {
+    const userSubjects = predmetiZaRok(r)
+    return r.entries.filter(e => {
       if (e.date < todayStr) return false
       if (userSubjects && !userSubjects.has(e.subject)) return false
       if (hiddenKeys.has(rokEntryKey(e))) return false
@@ -306,8 +310,8 @@ export default function RokoviPage() {
   )
 
   const allFilteredEntries: Termin[] = useMemo(
-    () => [...activeRokovi.flatMap(r => filterEntries(r.entries).map(e => ({ ...e, tip: r.tip }))), ...mojiDogadjaji],
-    [activeRokovi, userSubjects, hiddenKeys, mojiDogadjaji] // eslint-disable-line react-hooks/exhaustive-deps
+    () => [...activeRokovi.flatMap(r => filterEntries(r).map(e => ({ ...e, tip: r.tip }))), ...mojiDogadjaji],
+    [activeRokovi, isHydrated, meta.group, hiddenKeys, mojiDogadjaji] // eslint-disable-line react-hooks/exhaustive-deps
   )
 
   const imeFajla = filter === 'sve' ? 'rokovi' : filter
@@ -439,7 +443,7 @@ export default function RokoviPage() {
   // --- Lista view ---
   function ListView() {
     const groups = [
-      ...activeRokovi.map(r => ({ label: r.rok, entries: filterEntries(r.entries).map(e => ({ ...e, tip: r.tip })).sort(poDatumu) as Termin[] })),
+      ...activeRokovi.map(r => ({ label: r.rok, entries: filterEntries(r).map(e => ({ ...e, tip: r.tip })).sort(poDatumu) as Termin[] })),
       { label: 'Moji događaji', entries: [...mojiDogadjaji].sort(poDatumu) as Termin[] },
     ].filter(g => g.entries.length > 0)
 

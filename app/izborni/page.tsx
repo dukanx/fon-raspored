@@ -271,7 +271,7 @@ export default function IzbornoPage() {
     // Potvrda izbora = korisnik je odradio "Nov semestar" korak.
     acknowledgeFlip()
     byGroup.subjects(group).set(checked)
-    byGroup.prevSubjects(group).set(prevSelected)
+    byGroup.prevSubjects(group).set(preneseni)
     byGroup.otherSem(group).set(otherSelected)
     // Akumuliraj izbor po semestru - mešani Sep/Okt rokovi uniraju oba semestra.
     if (semester) {
@@ -315,12 +315,17 @@ export default function IzbornoPage() {
   }
 
   const checkedCount = Object.values(checked).filter(Boolean).length
+  // Predmet koji student već sluša ovog semestra nije prenesen, čak i ako je
+  // izabran pod "Predmeti iz prošlih godina" (izbor je ranije nudio i tekuće
+  // predmete svoje godine, pa su takvi zapisi mogli da ostanu).
+  const preneseni = prevSelected.filter(p => !subjects.includes(p.subject))
   // Predmet iz prošlih/drugog semestra se broji kao validan izbor i bez
   // ijednog čekiranog tekućeg predmeta (npr. sve položio, ostao mu samo
   // predmet iz zimskog za septembarski rok).
-  const hasAnySelection = checkedCount > 0 || prevSelected.length > 0 || otherSelected.length > 0
+  const hasAnySelection = checkedCount > 0 || preneseni.length > 0 || otherSelected.length > 0
+  // Tekući predmeti ne mogu biti iz prošlih godina, pa se ne nude.
   const filteredPrev = prevPredmeti.filter(p =>
-    p.toLowerCase().includes(prevSearch.toLowerCase())
+    !subjects.includes(p) && p.toLowerCase().includes(prevSearch.toLowerCase())
   )
 
   // "izborni" tag ima smisla samo kad status razlikuje obavezne od izbornih za
@@ -409,7 +414,7 @@ export default function IzbornoPage() {
             open={prevOpen}
             onToggle={() => setPrevOpen(v => !v)}
             title="Predmeti iz prošlih godina"
-            count={prevSelected.length}
+            count={preneseni.length}
           >
             <p className="text-xs text-gray-400 dark:text-gray-500">
               Termine za predmete iz prethodnih godina dodaješ u tabu{' '}
@@ -463,7 +468,7 @@ export default function IzbornoPage() {
             )}
 
             <SelectedChips
-              items={prevSelected.map(s => ({
+              items={preneseni.map(s => ({
                 key: `${s.year}-${s.subject}`,
                 label: `${s.year}. · ${s.subject}`,
                 onRemove: () => togglePrevSubject(s.year, s.subject),
