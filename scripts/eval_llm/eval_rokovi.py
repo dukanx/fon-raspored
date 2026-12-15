@@ -263,13 +263,26 @@ def pozovi(model, ime_pdf, effort, bez_kesa):
     kes = KES / f"{model.replace('/', '_')}-{effort or 'default'}-{ime_pdf}-{kljuc}.json"
     if kes.exists() and not bez_kesa:
         return json.loads(kes.read_text(encoding="utf-8")), True
-    pocetak = time.time()
     if model.startswith("claude"):
-        tekst, ulaz, izlaz = pozovi_claude(model, pdf, effort)
+        funkcija = pozovi_claude
     elif model.startswith("openai/"):
-        tekst, ulaz, izlaz = pozovi_groq(model, pdf, effort)
+        funkcija = pozovi_groq
     else:
-        tekst, ulaz, izlaz = pozovi_gemini(model, pdf, effort)
+        funkcija = pozovi_gemini
+    # 503/429 znači "server je zauzet": sačekaj pa probaj ponovo, do 4 puta.
+    # Ništa se ne plaća za odbijen zahtev, pa je ponavljanje besplatno.
+    for pokusaj, pauza in enumerate([15, 45, 90, None], 1):
+        pocetak = time.time()
+        try:
+            tekst, ulaz, izlaz = funkcija(model, pdf, effort)
+            break
+        except Exception as greska:
+            poruka = str(greska)
+            prolazno = any(k in poruka for k in ("503", "429", "UNAVAILABLE", "RESOURCE_EXHAUSTED", "overloaded"))
+            if not prolazno or pauza is None:
+                raise
+            print(f"  {model} / {ime_pdf}: server zauzet (pokušaj {pokusaj}), čekam {pauza}s...", flush=True)
+            time.sleep(pauza)
     rezultat = {"tekst": tekst, "ulaz": ulaz, "izlaz": izlaz, "sekundi": round(time.time() - pocetak, 1)}
     KES.mkdir(exist_ok=True)
     kes.write_text(json.dumps(rezultat, ensure_ascii=False), encoding="utf-8")
