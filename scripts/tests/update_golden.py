@@ -25,6 +25,8 @@ CASES = [
     # Januar 2027: prvi red ispod debele linije zaglavlja, redovi sa
     # prelomljenim nazivom, crveni razmaci.
     ("ispit_jan_2027", parser.parse_ispit),
+    # Februar 2027: PDF zbog kog je stigla notifikacija "Januarski i januarski".
+    ("ispit_feb_2027", parser.parse_ispit),
     ("kolokvijum_drugi_zimski", parser.parse_kolokvijum),
 ]
 

@@ -29,6 +29,7 @@ def _load_golden(name):
 CASES = [
     ("ispit_feb", parser.parse_ispit, True),
     ("ispit_jan_2027", parser.parse_ispit, True),
+    ("ispit_feb_2027", parser.parse_ispit, True),
     ("kolokvijum_drugi_zimski", parser.parse_kolokvijum, False),
 ]
 
@@ -123,6 +124,16 @@ def test_jan_2027_svi_redovi_procitani():
         # Izmešani redovi su davali "2217//0011" ili "Matematika 1 M M".
         assert not re.search(r"(\b\w+\b)( \1)+$", e["subject"]), e
         assert len(e["rooms"]) == len(set(e["rooms"])), e
+
+
+def test_feb_2027_svi_redovi_procitani():
+    """Februar 2027 je PDF zbog kog je stigla notifikacija "Januarski i januarski".
+    Tabela ima 227 redova sa datumom i vremenom, i svi termini su u februaru."""
+    neprocitani = []
+    entries = parser.parse_ispit(str(FIXTURES / "ispit_feb_2027.pdf"), neprocitani)
+    assert len(entries) == 227
+    assert neprocitani == []
+    assert all(e["date"].startswith("2027-02-") for e in entries)
 
 
 def test_isti_termin_u_dva_reda_je_jedan_unos():
