@@ -35,7 +35,7 @@ FIXTURES = KOREN / "scripts" / "tests" / "fixtures"
 KES = Path(__file__).resolve().parent / ".cache"
 
 # Golden fajlovi sa ispitnim rokovima (kolokvijumi imaju drugu tabelu).
-PDF_OVI = ["ispit_feb", "ispit_jan_2027", "ispit_feb_2027"]
+PDF_OVI = ["ispit_feb", "ispit_jan_2027", "ispit_feb_2027", "ispit_okt_precrtano", "ispit_sept_crveno"]
 
 # Cena u dolarima na 1M tokena (ulaz, izlaz). Razmišljanje se plaća kao izlaz.
 # Claude: cenovnik Anthropic API-ja (Haiku 5.5 do 100k ulaza po pozivu).

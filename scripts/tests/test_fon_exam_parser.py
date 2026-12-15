@@ -30,6 +30,8 @@ CASES = [
     ("ispit_feb", parser.parse_ispit, True),
     ("ispit_jan_2027", parser.parse_ispit, True),
     ("ispit_feb_2027", parser.parse_ispit, True),
+    ("ispit_okt_precrtano", parser.parse_ispit, True),
+    ("ispit_sept_crveno", parser.parse_ispit, True),
     ("kolokvijum_drugi_zimski", parser.parse_kolokvijum, False),
 ]
 
