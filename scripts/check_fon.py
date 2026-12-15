@@ -48,7 +48,8 @@ GRESKE_FILE = SCRIPTS_DIR / 'greske_citanja.json'
 BUFFER_DANA = 30
 
 
-# Mesec iz naziva roka ("Februarski ispit" -> 2). Kolokvijumi ("Prvi zimski
+# Meseci iz naziva roka ("Februarski ispit" -> {2}, dodatni rok
+# "Novembarsko-decembarski" -> {11, 12}). Kolokvijumi ("Prvi zimski
 # kolokvijum") nemaju mesec u nazivu i ne proveravaju se ovako.
 MESECI = [
     ('januar', 1), ('februar', 2), ('mart', 3), ('april', 4), ('maj', 5),
@@ -57,13 +58,13 @@ MESECI = [
 ]
 
 
-def mesec_iz_naziva(naziv):
-    reci = re.findall(r'[a-zšđčćž]+', (naziv or '').lower())
-    for rec in reci:
+def meseci_iz_naziva(naziv):
+    meseci = set()
+    for rec in re.findall(r'[a-zšđčćž]+', (naziv or '').lower()):
         for koren, mesec in MESECI:
             if rec.startswith(koren):
-                return mesec
-    return None
+                meseci.add(mesec)
+    return meseci
 
 
 def problem_sa_datumima(rok):
@@ -71,16 +72,16 @@ def problem_sa_datumima(rok):
 
     14.12.2026: februarski PDF je pročitan kao "Januarski", pa je push otišao
     sa januarskim nazivom i februarskim datumima. Ako je bar pola termina van
-    meseca iz naziva, naziv ili datumi su pogrešno pročitani."""
-    mesec = mesec_iz_naziva(rok.get('rok'))
+    meseci iz naziva, naziv ili datumi su pogrešno pročitani."""
+    meseci = meseci_iz_naziva(rok.get('rok'))
     datumi = [e['date'] for e in rok.get('entries', []) if e.get('date')]
-    if mesec is None or not datumi:
+    if not meseci or not datumi:
         return None
-    u_mesecu = sum(1 for d in datumi if int(d[5:7]) == mesec)
+    u_mesecu = sum(1 for d in datumi if int(d[5:7]) in meseci)
     if u_mesecu * 2 < len(datumi):
-        meseci = sorted({d[:7] for d in datumi})
-        return (f"rok '{rok.get('rok')}' je po nazivu za mesec {mesec}, a samo "
-                f"{u_mesecu} od {len(datumi)} termina je u tom mesecu ({', '.join(meseci)})")
+        nadjeni = sorted({d[:7] for d in datumi})
+        return (f"rok '{rok.get('rok')}' je po nazivu za mesec {', '.join(map(str, sorted(meseci)))}, "
+                f"a samo {u_mesecu} od {len(datumi)} termina je u tom mesecu ({', '.join(nadjeni)})")
     return None
 
 

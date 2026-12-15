@@ -33,13 +33,20 @@ def _rok(naziv, datumi, tip='ispit'):
     return {'rok': naziv, 'tip': tip, 'entries': [{'subject': 'X', 'date': d} for d in datumi]}
 
 
-@pytest.mark.parametrize('naziv, mesec', [
-    ('Januarski ispit', 1), ('Februarski', 2), ('Junski ispitni rok', 6),
-    ('Julski', 7), ('Septembarski', 9), ('Oktobarski 2', 10),
-    ('Prvi zimski kolokvijum 2026/27', None), ('', None),
+@pytest.mark.parametrize('naziv, meseci', [
+    ('Januarski ispit', {1}), ('Februarski', {2}), ('Junski ispitni rok', {6}),
+    ('Julski', {7}), ('Septembarski', {9}), ('Oktobarski 2', {10}),
+    ('Novembarsko-decembarski', {11, 12}), ('Martovsko-aprilski', {3, 4}),
+    ('Prvi zimski kolokvijum 2026/27', set()), ('', set()),
 ])
-def test_mesec_iz_naziva(naziv, mesec):
-    assert cf.mesec_iz_naziva(naziv) == mesec
+def test_meseci_iz_naziva(naziv, meseci):
+    assert cf.meseci_iz_naziva(naziv) == meseci
+
+
+def test_dodatni_rok_sa_dva_meseca_prolazi():
+    # parse_rok prepoznaje i "Novembarsko-decembarski": termini u decembru su ispravni.
+    assert cf.problem_sa_datumima(_rok('Novembarsko-decembarski', ['2026-11-30'] + ['2026-12-02'] * 5)) is None
+    assert cf.problem_sa_datumima(_rok('Martovsko-aprilski', ['2027-04-05'] * 4)) is None
 
 
 def test_januarski_sa_februarskim_datumima_se_zaustavlja():

@@ -131,7 +131,7 @@ feedback prozoru).
     "Januarski i januarski" (14. 12., februarski PDF pročitan kao januarski, push na 353
     korisnika) check_fon.py posle svakog fajla proverava: nepročitan red tabele, dva nova
     fajla sa istim nazivom roka u istom prolazu, i rok čiji je bar pola termina van
-    meseca iz naziva. Tad vraća rokovi.json na stanje pre tog fajla, ne beleži ga kao
+    meseca iz naziva (kod dodatnih rokova, npr. "Novembarsko-decembarski", oba meseca). Tad vraća rokovi.json na stanje pre tog fajla, ne beleži ga kao
     poznat (pokušava se ponovo), ne šalje notifikaciju i otvara isti issue. Ranije su
     ovi slučajevi samo otvarali issue, a podaci i push su ipak išli.
   - [x] **Word (.docx) i nepoznati formati** (2026-10-23). Kolokvijume za zimski 2026/27
