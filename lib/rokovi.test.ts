@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { aktivniRokovi, napraviICS, odgovaraFilteru, opisVrste, skriveniTermini, type Termin } from './rokovi'
-import { byGroup } from './storage'
+import { aktivniRokovi, napraviICS, odgovaraFilteru, opisVrste, predmetiStudenta, skolskaGodinaRoka, skriveniTermini, type Termin } from './rokovi'
+import { app, byGroup } from './storage'
 import { postaviMemStorage, ukloniStorage } from './testStorage'
 import type { RokData, RokEntry } from './types'
 
@@ -76,5 +76,64 @@ describe('skriveniTermini', () => {
     byGroup.rokHidden('C13').set([T('Ekonomija', '2026-11-16'), T('Statistika', '2026-10-05')])
     expect(skriveniTermini('C13', DANAS).map(e => e.subject)).toEqual(['Ekonomija'])
     expect(byGroup.rokHidden('C13').get()).toHaveLength(1)
+  })
+})
+
+describe('skolskaGodinaRoka', () => {
+  it('od novembra nova školska godina, od januara do oktobra ona od prošle jeseni', () => {
+    expect(skolskaGodinaRoka([T('X', '2027-01-15'), T('Y', '2027-01-11')])).toBe(2026)
+    expect(skolskaGodinaRoka([T('X', '2027-02-05')])).toBe(2026)
+    expect(skolskaGodinaRoka([T('X', '2026-11-21')])).toBe(2026)
+    expect(skolskaGodinaRoka([T('X', '2026-12-25')])).toBe(2026)
+    expect(skolskaGodinaRoka([T('X', '2026-06-10')])).toBe(2025)
+    expect(skolskaGodinaRoka([T('X', '2026-09-01')])).toBe(2025)
+    expect(skolskaGodinaRoka([T('X', '2026-10-05')])).toBe(2025)
+  })
+
+  it('prazan rok nema školsku godinu', () => {
+    expect(skolskaGodinaRoka([])).toBeNull()
+  })
+})
+
+describe('predmetiStudenta', () => {
+  beforeEach(postaviMemStorage)
+  afterEach(ukloniStorage)
+
+  // Druga godina u zimskom 2026/27; prošle godine (prva) imala je Matematiku 2 u letnjem.
+  function drugaGodina() {
+    byGroup.subjects('B3').set({ 'Programiranje 1 (NA)': true, 'Ekonomija': false })
+    app.subjectsHistory.set({
+      'Zimski 2025/26': ['Matematika 1'],
+      'Letnji 2025/26': ['Matematika 2'],
+      'Zimski 2026/27': ['Programiranje 1 (NA)'],
+    })
+  }
+
+  it('januarski rok ne uzima predmete iz prošle školske godine', () => {
+    drugaGodina()
+    const s = predmetiStudenta('B3', 2026)!
+    expect([...s].sort()).toEqual(['Programiranje 1 (NA)'])
+  })
+
+  it('septembarski rok (prošla školska godina) i dalje uzima predmete te godine', () => {
+    drugaGodina()
+    const s = predmetiStudenta('B3', 2025)!
+    expect(s.has('Matematika 2')).toBe(true)
+    expect(s.has('Matematika 1')).toBe(true)
+  })
+
+  it('preneseni predmet se vidi u svakom roku', () => {
+    drugaGodina()
+    byGroup.prevSubjects('B3').set([{ year: 1, subject: 'Matematika 2' }])
+    expect(predmetiStudenta('B3', 2026)!.has('Matematika 2')).toBe(true)
+  })
+
+  it('bez školske godine uzima celu istoriju, kao ranije', () => {
+    drugaGodina()
+    expect(predmetiStudenta('B3')!.has('Matematika 2')).toBe(true)
+  })
+
+  it('null dok student nije birao predmete', () => {
+    expect(predmetiStudenta('B3', 2026)).toBeNull()
   })
 })

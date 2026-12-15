@@ -67,17 +67,41 @@ export function aktivniRokovi(svi: RokData[], filter: Filter, danas: string): Ro
     .sort((a, b) => prvi(a).localeCompare(prvi(b)))
 }
 
+// Školska godina kojoj rok pripada, po prvom terminu (2026 za "2026/27").
+// Od novembra je nova školska godina, a od januara do oktobra ona koja je
+// počela prethodne jeseni: januarski 2027. je 2026/27, a septembarski i
+// oktobarski 2026. još 2025/26 (ispiti iz te godine).
+export function skolskaGodinaRoka(entries: { date: string }[]): number | null {
+  const prvi = entries.map(e => e.date).sort()[0]
+  if (!prvi) return null
+  const [godina, mesec] = prvi.split('-').map(Number)
+  if (!godina || !mesec) return null
+  return mesec >= 11 ? godina : godina - 1
+}
+
+// "Letnji 2025/26" -> 2025
+const pocetakSkolskeGodine = (semestar: string) =>
+  parseInt(semestar.match(/(\d{4})\/\d{2}/)?.[1] ?? '', 10)
+
 // Predmeti koje student sluša: čekirani, dodati termini, preneseni, predmeti
 // drugog semestra i istorija izbora (za septembarski i oktobarski rok, koji
 // mešaju oba semestra). null = još nije birao predmete, pa se vidi sve.
-export function predmetiStudenta(group: string): Set<string> | null {
+// `skolskaGodina` (v. skolskaGodinaRoka): iz istorije se uzimaju samo
+// semestri te školske godine. Bez toga bi drugoj godini u januarskom roku
+// izašli i predmeti iz prve (npr. Matematika 2 iz letnjeg 2025/26), koje je
+// student možda već položio; nepoloženi iz prošlih godina su "Predmeti iz
+// prošlih godina" (prevSubjects).
+export function predmetiStudenta(group: string, skolskaGodina?: number | null): Set<string> | null {
   const checked = byGroup.subjects(group).get()
   if (Object.keys(checked).length === 0) return null
   const out = new Set(Object.entries(checked).filter(([, v]) => v !== false).map(([k]) => k))
   for (const e of byGroup.extra(group).get()) out.add(e.subject)
   for (const e of byGroup.prevSubjects(group).get()) out.add(e.subject)
   for (const s of byGroup.otherSem(group).get()) out.add(s)
-  for (const arr of Object.values(app.subjectsHistory.get())) for (const s of arr) out.add(s)
+  for (const [semestar, arr] of Object.entries(app.subjectsHistory.get())) {
+    if (skolskaGodina != null && pocetakSkolskeGodine(semestar) !== skolskaGodina) continue
+    for (const s of arr) out.add(s)
+  }
   return out
 }
 
