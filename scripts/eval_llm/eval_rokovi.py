@@ -6,7 +6,7 @@ koji je izlaz parsera proveren ručno. Ništa se ne menja u aplikaciji.
 
 Pokretanje (iz korena repoa):
     pip install -r scripts/eval_llm/requirements.txt
-    # ključevi u .env u korenu repoa (.env je u .gitignore):
+    # ključevi u .env (ili .env.local) u korenu repoa, oba su u .gitignore:
     #   ANTHROPIC_API_KEY=...
     #   GEMINI_API_KEY=...
     python scripts/eval_llm/eval_rokovi.py                 # podrazumevani modeli
@@ -96,17 +96,43 @@ SEMA = {
 }
 
 
+ENV_FAJLOVI = [".env", ".env.local"]
+
+
 def ucitaj_env():
-    """Ključevi iz .env u korenu repoa, ako postoji (bez dodatnog paketa)."""
-    env = KOREN / ".env"
-    if not env.exists():
-        return
-    for red in env.read_text(encoding="utf-8").splitlines():
-        red = red.strip()
-        if not red or red.startswith("#") or "=" not in red:
+    """Ključevi iz .env ili .env.local u korenu repoa (bez dodatnog paketa).
+    Prihvata i redove sa "export " na početku."""
+    for ime in ENV_FAJLOVI:
+        env = KOREN / ime
+        if not env.exists():
             continue
-        k, v = red.split("=", 1)
-        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+        for red in env.read_text(encoding="utf-8").splitlines():
+            red = red.strip()
+            if red.startswith("export "):
+                red = red[len("export "):].strip()
+            if not red or red.startswith("#") or "=" not in red:
+                continue
+            k, v = red.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+def proveri_kljuceve(modeli):
+    """Jasna poruka pre ijednog poziva, umesto iste greške za svaki PDF."""
+    fali = []
+    if any(m.startswith("claude") for m in modeli) and not os.environ.get("ANTHROPIC_API_KEY"):
+        fali.append("ANTHROPIC_API_KEY")
+    if any(m.startswith("gemini") for m in modeli) and not (
+        os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    ):
+        fali.append("GEMINI_API_KEY")
+    if fali:
+        gde = ", ".join(str(KOREN / f) for f in ENV_FAJLOVI)
+        postoje = [f for f in ENV_FAJLOVI if (KOREN / f).exists()]
+        sys.exit(
+            f"Nema ključa: {', '.join(fali)}.\n"
+            f"Tražio sam u: {gde} (postoji: {', '.join(postoje) or 'nijedan'}).\n"
+            f"Red treba da izgleda ovako: GEMINI_API_KEY=tvoj_kljuc"
+        )
 
 
 # --- pozivi modela -----------------------------------------------------------
@@ -269,6 +295,8 @@ def main():
     for m in args.modeli:
         if m not in CENE:
             sys.exit(f"Nepoznat model {m}. Izbor: {', '.join(CENE)}")
+    if not args.samo_cena:
+        proveri_kljuceve(args.modeli)
 
     if args.samo_cena:
         ukupno = 0.0
