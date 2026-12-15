@@ -48,6 +48,53 @@ GRESKE_FILE = SCRIPTS_DIR / 'greske_citanja.json'
 BUFFER_DANA = 30
 
 
+# Meseci iz naziva roka ("Februarski ispit" -> {2}, dodatni rok
+# "Novembarsko-decembarski" -> {11, 12}). Kolokvijumi ("Prvi zimski
+# kolokvijum") nemaju mesec u nazivu i ne proveravaju se ovako.
+MESECI = [
+    ('januar', 1), ('februar', 2), ('mart', 3), ('april', 4), ('maj', 5),
+    ('jun', 6), ('jul', 7), ('avgust', 8), ('septemb', 9), ('oktob', 10),
+    ('novemb', 11), ('decemb', 12),
+]
+
+
+def meseci_iz_naziva(naziv):
+    meseci = set()
+    for rec in re.findall(r'[a-zšđčćž]+', (naziv or '').lower()):
+        for koren, mesec in MESECI:
+            if rec.startswith(koren):
+                meseci.add(mesec)
+    return meseci
+
+
+def problem_sa_datumima(rok):
+    """Razlog da se rok ne objavi, ili None ako je u redu.
+
+    14.12.2026: februarski PDF je pročitan kao "Januarski", pa je push otišao
+    sa januarskim nazivom i februarskim datumima. Ako je bar pola termina van
+    meseci iz naziva, naziv ili datumi su pogrešno pročitani."""
+    meseci = meseci_iz_naziva(rok.get('rok'))
+    datumi = [e['date'] for e in rok.get('entries', []) if e.get('date')]
+    if not meseci or not datumi:
+        return None
+    u_mesecu = sum(1 for d in datumi if int(d[5:7]) in meseci)
+    if u_mesecu * 2 < len(datumi):
+        nadjeni = sorted({d[:7] for d in datumi})
+        return (f"rok '{rok.get('rok')}' je po nazivu za mesec {', '.join(map(str, sorted(meseci)))}, "
+                f"a samo {u_mesecu} od {len(datumi)} termina je u tom mesecu ({', '.join(nadjeni)})")
+    return None
+
+
+def promenjeni_rokovi(pre_spajanja, putanja):
+    """Rokovi iz rokovi.json koji su novi ili drugačiji nego pre spajanja."""
+    try:
+        posle = json.loads(putanja.read_text(encoding='utf-8'))
+    except Exception:
+        return []
+    pre = json.loads(pre_spajanja) if pre_spajanja else []
+    return [r for r in posle if r not in pre]
+
+
 def set_commit_msg(msg):
     github_env = os.environ.get('GITHUB_ENV')
     if github_env:
@@ -158,6 +205,9 @@ def main():
                 errors.append(href)
                 continue
 
+            # merge_rok piše direktno u rokovi.json. Stanje pre spajanja se
+            # pamti da bi sumnjiv rezultat mogao da se vrati (v. "Zaustavi" niže).
+            pre_spajanja = ROKOVI_FILE.read_bytes() if ROKOVI_FILE.exists() else None
             result = subprocess.run(
                 [sys.executable, str(MERGE_SCRIPT), str(pdf_path), '--rokovi', str(ROKOVI_FILE)],
                 capture_output=True, text=True
@@ -180,7 +230,6 @@ def main():
                 if line.startswith('Gotovo:'):
                     try:
                         count = int(line.split(':')[1].strip().split()[0])
-                        total_entries += count
                     except Exception:
                         pass
                     if "'" in line:
@@ -194,26 +243,46 @@ def main():
                 greske.append({'pdf': pdf_name, 'url': href, 'razlog': 'parser nije izvukao nijedan termin'})
                 continue
 
-            # Termini su upisani, ali neki redovi tabele nisu mogli da se pročitaju
-            # (npr. FON-ov PDF sa preklopljenim tekstom): issue, da se dopune ručno.
+            # --- Zaustavi sumnjiv rezultat pre objave i notifikacije -------------
+            # Ranije su ovi slučajevi samo otvarali issue, a podaci i push su ipak
+            # išli (14.12.2026: "Januarski i januarski" za februarski rok, 353
+            # korisnika). Sada se rokovi.json vraća na stanje pre ovog fajla, fajl
+            # se ne beleži kao poznat (ponovo se pokušava pri sledećem pokretanju),
+            # nema notifikacije, a razlog ide u issue.
+            stop = []
             neprocitani = [l.removeprefix('NEPROČITAN RED: ') for l in result.stdout.splitlines() if l.startswith('NEPROČITAN RED: ')]
             if neprocitani:
-                print(f'  UPOZORENJE: {len(neprocitani)} redova nije pročitano.')
+                stop.append(f'{len(neprocitani)} redova tabele nije pročitano:\n' + '\n'.join(neprocitani[:20]))
+            # Dva nova fajla sa istim nazivom roka: merge_rok bi drugim pregazio
+            # termine prvog (decembar 2026: februarski je pročitan kao januarski).
+            if not izmenjen and any(r['rok'] == (rok_name or pdf_name) and r['tip'] == tip for r in new_roks):
+                stop.append(f"isti naziv roka '{rok_name}' kao drugi nov fajl u ovom prolazu, "
+                            'pa bi termini prethodnog bili pregaženi')
+            # Proverava se rok koji je ovaj fajl dodao ili promenio (merge_rok
+            # zadržava stari naziv iz JSON-a, pa se ne traži po rok_name).
+            for r in promenjeni_rokovi(pre_spajanja, ROKOVI_FILE):
+                razlog = problem_sa_datumima(r)
+                if razlog:
+                    stop.append(razlog)
+            if stop:
+                if pre_spajanja is None:
+                    ROKOVI_FILE.unlink(missing_ok=True)
+                else:
+                    ROKOVI_FILE.write_bytes(pre_spajanja)
+                print('  ZAUSTAVLJENO (nije objavljeno ni poslato): ' + ' | '.join(x.splitlines()[0] for x in stop))
+                errors.append(href)
                 greske.append({'pdf': pdf_name, 'url': href,
-                               'razlog': f'{len(neprocitani)} redova tabele nije pročitano (ostali termini su upisani):\n' + '\n'.join(neprocitani[:20])})
+                               'razlog': 'Zaustavljeno: termini nisu objavljeni i notifikacija nije poslata.\n'
+                                         + '\n'.join(stop)})
+                continue
 
+            total_entries += count
             if verzija(odgovor):
                 nove_verzije[href] = verzija(odgovor)
             new_pdfs += 1
             # Izmenjen fajl samo osveži termine (bez notifikacije "Raspored ...").
             if izmenjen:
                 continue
-            # Dva nova fajla sa istim nazivom roka: merge_rok je drugim pregazio
-            # termine prvog (decembar 2026: februarski je pročitan kao januarski).
-            if any(r['rok'] == (rok_name or pdf_name) and r['tip'] == tip for r in new_roks):
-                greske.append({'pdf': pdf_name, 'url': href,
-                               'razlog': f"isti naziv roka '{rok_name}' kao drugi nov fajl u ovom prolazu, "
-                                         'pa su termini prethodnog pregaženi'})
             new_roks.append({'rok': rok_name or pdf_name, 'tip': tip})
             new_known.append(href)
 

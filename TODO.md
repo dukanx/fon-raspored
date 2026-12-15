@@ -127,6 +127,13 @@ feedback prozoru).
     ga nije pročitao (greška ili nula termina), ranije je samo ostajao u logu zelenog run-a
     i pokušavao se svaki dan; septembarski 2025/26 je tako danima tiho padao. Sad check_fon.py
     piše razlog u `greske_citanja.json`, a check-fon.yml otvara issue po PDF-u.
+  - [x] **Sumnjiv rok se zaustavlja pre objave i push-a** (2026-12-15). Posle
+    "Januarski i januarski" (14. 12., februarski PDF pročitan kao januarski, push na 353
+    korisnika) check_fon.py posle svakog fajla proverava: nepročitan red tabele, dva nova
+    fajla sa istim nazivom roka u istom prolazu, i rok čiji je bar pola termina van
+    meseca iz naziva (kod dodatnih rokova, npr. "Novembarsko-decembarski", oba meseca). Tad vraća rokovi.json na stanje pre tog fajla, ne beleži ga kao
+    poznat (pokušava se ponovo), ne šalje notifikaciju i otvara isti issue. Ranije su
+    ovi slučajevi samo otvarali issue, a podaci i push su ipak išli.
   - [x] **Word (.docx) i nepoznati formati** (2026-10-23). Kolokvijume za zimski 2026/27
     FON je 19. 10. objavio samo kao .docx, a scraper je gledao samo PDF linkove, pa ih je
     četiri dana tiho preskakao (strana ispita je i dalje imala PDF-ove, pa ni provera

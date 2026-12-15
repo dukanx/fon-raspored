@@ -19,3 +19,139 @@ def test_aktuelni_rok_se_ne_preskace():
         "https://oas.fon.bg.ac.rs/wp-content/uploads/2026/12/RasporedJanuarskiIspitniRok-2027.pdf",
         "Jануарски испитни рок",
     )
+
+
+# --- Provera rokova pre objave (PR 10) -------------------------------------
+import json
+import subprocess
+import types
+
+import pytest
+
+
+def _rok(naziv, datumi, tip='ispit'):
+    return {'rok': naziv, 'tip': tip, 'entries': [{'subject': 'X', 'date': d} for d in datumi]}
+
+
+@pytest.mark.parametrize('naziv, meseci', [
+    ('Januarski ispit', {1}), ('Februarski', {2}), ('Junski ispitni rok', {6}),
+    ('Julski', {7}), ('Septembarski', {9}), ('Oktobarski 2', {10}),
+    ('Novembarsko-decembarski', {11, 12}), ('Martovsko-aprilski', {3, 4}),
+    ('Prvi zimski kolokvijum 2026/27', set()), ('', set()),
+])
+def test_meseci_iz_naziva(naziv, meseci):
+    assert cf.meseci_iz_naziva(naziv) == meseci
+
+
+def test_dodatni_rok_sa_dva_meseca_prolazi():
+    # parse_rok prepoznaje i "Novembarsko-decembarski": termini u decembru su ispravni.
+    assert cf.problem_sa_datumima(_rok('Novembarsko-decembarski', ['2026-11-30'] + ['2026-12-02'] * 5)) is None
+    assert cf.problem_sa_datumima(_rok('Martovsko-aprilski', ['2027-04-05'] * 4)) is None
+
+
+def test_januarski_sa_februarskim_datumima_se_zaustavlja():
+    # 14.12.2026: februarski PDF pročitan kao "Januarski".
+    razlog = cf.problem_sa_datumima(_rok('Januarski', ['2027-02-01', '2027-02-10', '2027-02-23']))
+    assert razlog and '0 od 3' in razlog
+
+
+def test_ispravan_rok_prolazi():
+    assert cf.problem_sa_datumima(_rok('Januarski', ['2027-01-11', '2027-01-28'])) is None
+    # Malo termina u susednom mesecu je u redu (rok se preliva).
+    assert cf.problem_sa_datumima(_rok('Septembarski', ['2027-09-01'] * 9 + ['2027-10-01'])) is None
+
+
+def test_kolokvijum_bez_meseca_u_nazivu_se_ne_proverava_ovako():
+    assert cf.problem_sa_datumima(_rok('Drugi zimski kolokvijum', ['2026-12-25'], 'kolokvijum')) is None
+
+
+# --- main(): zaustavljen fajl ne ide ni u rokovi.json ni u notifikaciju ------
+
+STRANICA = '<a href="https://oas.fon.bg.ac.rs/x/{ime}">rok</a>'
+
+
+def _postavi(monkeypatch, tmp_path, pdfovi, rezultat_spajanja):
+    """pdfovi: imena fajlova na stranici ispita. rezultat_spajanja(ime) ->
+    (rok koji merge_rok upisuje, linije koje ispisuje)."""
+    rokovi = tmp_path / 'rokovi.json'
+    pocetno = [_rok('Prvi zimski kolokvijum', ['2026-11-16'], 'kolokvijum')]
+    rokovi.write_text(json.dumps(pocetno), encoding='utf-8')
+    monkeypatch.setattr(cf, 'ROKOVI_FILE', rokovi)
+    monkeypatch.setattr(cf, 'KNOWN_FILE', tmp_path / 'known.json')
+    (tmp_path / 'known.json').write_text('["https://oas.fon.bg.ac.rs/x/stari.pdf"]')
+    monkeypatch.setattr(cf, 'VERZIJE_FILE', tmp_path / 'verzije.json')
+    monkeypatch.setattr(cf, 'PENDING_NOTIFY_FILE', tmp_path / 'pending.json')
+    monkeypatch.setattr(cf, 'GRESKE_FILE', tmp_path / 'greske.json')
+    monkeypatch.setattr(cf, 'PAGES', {'ispit': 'https://oas.fon.bg.ac.rs/raspored-ispita/'})
+    monkeypatch.setattr(cf, 'prune_rokovi', lambda: [])
+    monkeypatch.setenv('GITHUB_ENV', str(tmp_path / 'env'))
+    monkeypatch.setattr('pathlib.Path.write_bytes', _samo_tmp(tmp_path), raising=True)
+
+    def get(url, timeout=None):
+        html = ''.join(STRANICA.format(ime=i) for i in pdfovi)
+        return types.SimpleNamespace(text=html, content=b'%PDF', headers={},
+                                     raise_for_status=lambda: None)
+    monkeypatch.setattr(cf.requests, 'get', get)
+
+    def run(args, capture_output=True, text=True):
+        ime = args[2].split('/')[-1]
+        rok, linije = rezultat_spajanja(ime)
+        data = json.loads(rokovi.read_text(encoding='utf-8'))
+        data = [r for r in data if r['rok'] != rok['rok']] + [rok]
+        rokovi.write_text(json.dumps(data), encoding='utf-8')
+        out = '\n'.join(linije + [f"Gotovo: {len(rok['entries'])} unosa u '{rok['rok']}'."])
+        return subprocess.CompletedProcess(args, 0, out, '')
+    monkeypatch.setattr(cf.subprocess, 'run', run)
+    return rokovi, pocetno
+
+
+_pravi_write_bytes = cf.Path.write_bytes
+
+
+def _samo_tmp(tmp_path):
+    # check_fon snima PDF u /tmp/<ime>; u testu ide u tmp_path.
+    def write_bytes(self, data):
+        if str(self).startswith('/tmp/') and not str(self).startswith(str(tmp_path)):
+            self = tmp_path / self.name
+        return _pravi_write_bytes(self, data)
+    return write_bytes
+
+
+def test_pogresan_mesec_vraca_rokovi_i_ne_salje_notifikaciju(monkeypatch, tmp_path):
+    rokovi, pocetno = _postavi(monkeypatch, tmp_path, ['feb.pdf'],
+                               lambda ime: (_rok('Januarski', ['2027-02-01', '2027-02-02']), []))
+    cf.main()
+    assert json.loads(rokovi.read_text(encoding='utf-8')) == pocetno
+    assert not (tmp_path / 'pending.json').exists()
+    assert 'feb.pdf' not in (tmp_path / 'known.json').read_text()
+    greske = json.loads((tmp_path / 'greske.json').read_text(encoding='utf-8'))
+    assert greske[0]['pdf'] == 'feb.pdf' and 'Zaustavljeno' in greske[0]['razlog']
+
+
+def test_neprocitan_red_zaustavlja(monkeypatch, tmp_path):
+    rokovi, pocetno = _postavi(monkeypatch, tmp_path, ['jan.pdf'],
+                               lambda ime: (_rok('Januarski', ['2027-01-11']), ['NEPROČITAN RED: Matematika ?? ??']))
+    cf.main()
+    assert json.loads(rokovi.read_text(encoding='utf-8')) == pocetno
+    assert not (tmp_path / 'pending.json').exists()
+
+
+def test_dva_nova_fajla_sa_istim_nazivom_drugi_se_zaustavlja(monkeypatch, tmp_path):
+    # Drugi fajl ima ispravne datume za naziv, ali bi pregazio prvi.
+    rokovi, _ = _postavi(monkeypatch, tmp_path, ['jan.pdf', 'jan-kopija.pdf'],
+                         lambda ime: (_rok('Januarski', ['2027-01-11'] if ime == 'jan.pdf' else ['2027-01-20']), []))
+    cf.main()
+    upisan = [r for r in json.loads(rokovi.read_text(encoding='utf-8')) if r['rok'] == 'Januarski']
+    assert upisan[0]['entries'][0]['date'] == '2027-01-11'
+    assert json.loads((tmp_path / 'pending.json').read_text(encoding='utf-8')) == [{'rok': 'Januarski', 'tip': 'ispit'}]
+    assert json.loads((tmp_path / 'greske.json').read_text(encoding='utf-8'))[0]['pdf'] == 'jan-kopija.pdf'
+
+
+def test_ispravan_rok_ide_u_objavu_i_notifikaciju(monkeypatch, tmp_path):
+    rokovi, _ = _postavi(monkeypatch, tmp_path, ['feb.pdf'],
+                         lambda ime: (_rok('Februarski', ['2027-02-01', '2027-02-23']), []))
+    cf.main()
+    assert any(r['rok'] == 'Februarski' for r in json.loads(rokovi.read_text(encoding='utf-8')))
+    assert json.loads((tmp_path / 'pending.json').read_text(encoding='utf-8')) == [{'rok': 'Februarski', 'tip': 'ispit'}]
+    assert not (tmp_path / 'greske.json').exists()
+    assert 'feb.pdf' in (tmp_path / 'known.json').read_text()
