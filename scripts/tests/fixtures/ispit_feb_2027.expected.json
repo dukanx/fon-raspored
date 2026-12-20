@@ -1,0 +1,2957 @@
+[
+  {
+    "subject": "Alati za izveštavanje i vizuelizaciju podataka",
+    "type": "P",
+    "date": "2027-02-01",
+    "start": "09:30",
+    "end": "11:30",
+    "rooms": [
+      "11",
+      "19"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Analitika lanaca snabdevanja",
+    "type": "U",
+    "date": "2027-02-19",
+    "start": "11:30",
+    "end": "13:30",
+    "rooms": [
+      "Amfiteatar 4"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Analiza pouzdanosti i rizika",
+    "type": "U",
+    "date": "2027-02-23",
+    "start": "09:30",
+    "end": "10:30",
+    "rooms": [
+      "Amfiteatar 4"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Analiza pouzdanosti i rizika",
+    "type": "P",
+    "date": "2027-02-11",
+    "start": "09:00",
+    "end": "10:45",
+    "rooms": [
+      "Amfiteatar 3"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Arhitektura računara i operativni sistemi",
+    "type": "U",
+    "date": "2027-02-05",
+    "start": "09:00",
+    "end": "09:45",
+    "rooms": [
+      "06",
+      "07",
+      "08",
+      "09",
+      "11",
+      "19"
+    ],
+    "note": "lab. test I sm"
+  },
+  {
+    "subject": "Arhitektura računara i operativni sistemi",
+    "type": "U",
+    "date": "2027-02-05",
+    "start": "10:00",
+    "end": "10:45",
+    "rooms": [
+      "06",
+      "07",
+      "08",
+      "09",
+      "11",
+      "19"
+    ],
+    "note": "lab. test II sm"
+  },
+  {
+    "subject": "Arhitektura računara i operativni sistemi",
+    "type": "U",
+    "date": "2027-02-05",
+    "start": "11:00",
+    "end": "11:45",
+    "rooms": [
+      "06",
+      "07",
+      "08",
+      "09",
+      "11",
+      "19"
+    ],
+    "note": "lab. test III s"
+  },
+  {
+    "subject": "Arhitektura računara i operativni sistemi",
+    "type": "P",
+    "date": "2027-02-09",
+    "start": "08:00",
+    "end": "10:00",
+    "rooms": [
+      "13",
+      "14",
+      "15",
+      "16",
+      "Amfiteatar 1",
+      "Amfiteatar 2",
+      "Amfiteatar 3",
+      "Amfiteatar 4",
+      "Amfiteatar 5",
+      "Čitaonica"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Bankarski menadžment",
+    "type": "P",
+    "date": "2027-02-03",
+    "start": "10:00",
+    "end": "12:00",
+    "rooms": [
+      "20"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Baze podataka",
+    "type": "U",
+    "date": "2027-02-18",
+    "start": "14:00",
+    "end": "15:40",
+    "rooms": [
+      "Amfiteatar 4",
+      "Amfiteatar 5"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Baze podataka 2",
+    "type": "P",
+    "date": "2027-02-01",
+    "start": "15:00",
+    "end": "16:40",
+    "rooms": [
+      "06"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Baze podataka 2",
+    "type": "U",
+    "date": "2027-02-09",
+    "start": "11:00",
+    "end": "12:40",
+    "rooms": [
+      "20"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Big data infrastruktura i servisi",
+    "type": "U",
+    "date": "2027-02-09",
+    "start": "08:00",
+    "end": "10:00",
+    "rooms": [
+      "18"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Biostatistika",
+    "type": "P",
+    "date": "2027-02-22",
+    "start": "10:00",
+    "end": "12:15",
+    "rooms": [
+      "40"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Brend menadžment",
+    "type": "P",
+    "date": "2027-02-09",
+    "start": "13:00",
+    "end": "14:00",
+    "rooms": [
+      "60",
+      "61",
+      "62"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Dinamika organizacionih sistema",
+    "type": "U",
+    "date": "2027-02-18",
+    "start": "13:00",
+    "end": "14:30",
+    "rooms": [
+      "20"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Diskretne matematičke strukture",
+    "type": "P",
+    "date": "2027-02-03",
+    "start": "08:00",
+    "end": "10:15",
+    "rooms": [
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "Amfiteatar 1",
+      "Amfiteatar 2",
+      "Amfiteatar 3",
+      "Amfiteatar 4",
+      "Amfiteatar 5",
+      "Čitaonica"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Diskretne matematičke strukture",
+    "type": "U",
+    "date": "2027-02-11",
+    "start": "08:00",
+    "end": "08:45",
+    "rooms": [
+      "Amfiteatar 1",
+      "Amfiteatar 2",
+      "Amfiteatar 3",
+      "Amfiteatar 4",
+      "Amfiteatar 5",
+      "Čitaonica"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Distribuirani računarski sistemi",
+    "type": "U",
+    "date": "2027-02-18",
+    "start": "08:00",
+    "end": "10:00",
+    "rooms": [
+      "19"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Ekološki menadžment",
+    "type": "U",
+    "date": "2027-02-05",
+    "start": "13:30",
+    "end": "15:30",
+    "rooms": [
+      "16"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Ekonometrijske metode",
+    "type": "U",
+    "date": "2027-02-23",
+    "start": "08:00",
+    "end": "08:45",
+    "rooms": [
+      "Amfiteatar 5"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Ekonometrijske metode",
+    "type": "P",
+    "date": "2027-02-11",
+    "start": "11:30",
+    "end": "14:00",
+    "rooms": [
+      "40",
+      "50"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Ekonomija",
+    "type": "U",
+    "date": "2027-02-03",
+    "start": "11:00",
+    "end": "17:00",
+    "rooms": [
+      "Amfiteatar 4"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Ekonomija",
+    "type": "U",
+    "date": "2027-02-04",
+    "start": "11:00",
+    "end": "17:00",
+    "rooms": [
+      "Amfiteatar 4"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Ekonomija",
+    "type": "U",
+    "date": "2027-02-05",
+    "start": "10:30",
+    "end": "15:30",
+    "rooms": [
+      "Amfiteatar 4"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Ekonomika poslovanja i planiranje",
+    "type": "U",
+    "date": "2027-02-18",
+    "start": "10:00",
+    "end": "14:00",
+    "rooms": [
+      "Amfiteatar 1"
+    ],
+    "note": "drugi deo"
+  },
+  {
+    "subject": "Ekonomika poslovanja i planiranje",
+    "type": "U",
+    "date": "2027-02-12",
+    "start": "10:00",
+    "end": "11:30",
+    "rooms": [
+      "Amfiteatar 1"
+    ],
+    "note": "prvi deo"
+  },
+  {
+    "subject": "Elektronsko poslovanje",
+    "type": "P",
+    "date": "2027-02-02",
+    "start": "15:00",
+    "end": "18:00",
+    "rooms": [
+      "40"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Elektronsko poslovanje",
+    "type": "U",
+    "date": "2027-02-04",
+    "start": "15:00",
+    "end": "20:45",
+    "rooms": [
+      "40",
+      "50"
+    ],
+    "note": "odbrana sem."
+  },
+  {
+    "subject": "Elektronsko poslovanje",
+    "type": "U",
+    "date": "2027-02-08",
+    "start": "15:00",
+    "end": "17:00",
+    "rooms": [
+      "40",
+      "50"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Elektronsko poslovanje (NA)",
+    "type": "P",
+    "date": "2027-02-02",
+    "start": "15:00",
+    "end": "18:00",
+    "rooms": [
+      "50"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Elektronsko poslovanje (NA)",
+    "type": "U",
+    "date": "2027-02-04",
+    "start": "15:00",
+    "end": "20:45",
+    "rooms": [
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "odbrana sem."
+  },
+  {
+    "subject": "Elektronsko poslovanje (NA)",
+    "type": "U",
+    "date": "2027-02-08",
+    "start": "15:00",
+    "end": "19:00",
+    "rooms": [
+      "60",
+      "61",
+      "62"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Engleski jezik struke 1",
+    "type": "P",
+    "date": "2027-02-04",
+    "start": "15:00",
+    "end": "16:30",
+    "rooms": [
+      "15"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Engleski jezik struke 2",
+    "type": "P",
+    "date": "2027-02-18",
+    "start": "11:00",
+    "end": "12:30",
+    "rooms": [
+      "30"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Engleski jezik u informatici",
+    "type": "P",
+    "date": "2027-02-12",
+    "start": "08:00",
+    "end": "09:30",
+    "rooms": [
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "I smena"
+  },
+  {
+    "subject": "Engleski jezik u informatici",
+    "type": "P",
+    "date": "2027-02-12",
+    "start": "09:45",
+    "end": "11:15",
+    "rooms": [
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "II smena"
+  },
+  {
+    "subject": "Engleski jezik u informatici",
+    "type": "P",
+    "date": "2027-02-12",
+    "start": "11:30",
+    "end": "13:00",
+    "rooms": [
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "III smena"
+  },
+  {
+    "subject": "Engleski jezik u informatici",
+    "type": "P",
+    "date": "2027-02-12",
+    "start": "13:15",
+    "end": "14:45",
+    "rooms": [
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "IV smena"
+  },
+  {
+    "subject": "E-obrazovanje",
+    "type": "P",
+    "date": "2027-02-11",
+    "start": "12:00",
+    "end": "14:00",
+    "rooms": [
+      "06"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Finansijski menadžment i računovodstvo",
+    "type": "U",
+    "date": "2027-02-23",
+    "start": "09:00",
+    "end": "11:30",
+    "rooms": [
+      "Amfiteatar 5"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Finansijski menadžment i računovodstvo",
+    "type": "P",
+    "date": "2027-02-05",
+    "start": "13:00",
+    "end": "15:00",
+    "rooms": [
+      "06",
+      "07",
+      "08",
+      "09"
+    ],
+    "note": "test FMIR"
+  },
+  {
+    "subject": "Francuski jezik u informatici",
+    "type": "P",
+    "date": "2027-02-02",
+    "start": "16:00",
+    "end": "18:00",
+    "rooms": [
+      "12"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Implementacija IS (projekat)",
+    "type": "U",
+    "date": "2027-02-18",
+    "start": "14:00",
+    "end": "15:30",
+    "rooms": [
+      "13"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Industrijsko i menadžment inženjerstvo",
+    "type": "P",
+    "date": "2027-02-02",
+    "start": "13:00",
+    "end": "15:00",
+    "rooms": [
+      "Amfiteatar 4",
+      "Amfiteatar 5"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Informacioni sistemi preduzeća",
+    "type": "U",
+    "date": "2027-02-19",
+    "start": "08:00",
+    "end": "16:00",
+    "rooms": [
+      "11"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Informacioni sistemi preduzeća",
+    "type": "P",
+    "date": "2027-02-08",
+    "start": "15:00",
+    "end": "21:00",
+    "rooms": [
+      "Amfiteatar 5"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Inteligentni sistemi",
+    "type": "P",
+    "date": "2027-02-04",
+    "start": "12:30",
+    "end": "14:30",
+    "rooms": [
+      "11",
+      "19",
+      "40",
+      "50",
+      "60",
+      "62"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Internet marketing i društveni mediji",
+    "type": "U",
+    "date": "2027-02-02",
+    "start": "13:00",
+    "end": "17:00",
+    "rooms": [
+      "Amfiteatar 3"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Internet tehnologije",
+    "type": "U",
+    "date": "2027-02-05",
+    "start": "09:00",
+    "end": "12:00",
+    "rooms": [
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "odbrana sem."
+  },
+  {
+    "subject": "Internet tehnologije",
+    "type": "P",
+    "date": "2027-02-08",
+    "start": "08:00",
+    "end": "11:00",
+    "rooms": [
+      "60",
+      "61",
+      "62"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Internet tehnologije",
+    "type": "U",
+    "date": "2027-02-12",
+    "start": "15:00",
+    "end": "18:00",
+    "rooms": [
+      "60",
+      "61",
+      "62"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Investiciono bankarstvo",
+    "type": "P",
+    "date": "2027-02-11",
+    "start": "10:00",
+    "end": "12:00",
+    "rooms": [
+      "20"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Inženjering kvaliteta",
+    "type": "U",
+    "date": "2027-02-23",
+    "start": "12:00",
+    "end": "14:00",
+    "rooms": [
+      "17"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Inženjering kvaliteta",
+    "type": "P",
+    "date": "2027-02-09",
+    "start": "16:00",
+    "end": "18:00",
+    "rooms": [
+      "08"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Inženjering procesa",
+    "type": "U",
+    "date": "2027-02-09",
+    "start": "16:00",
+    "end": "17:30",
+    "rooms": [
+      "Amfiteatar 3"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Izborni - Dizajn za životnu sredinu",
+    "type": "U",
+    "date": "2027-02-05",
+    "start": "13:30",
+    "end": "15:30",
+    "rooms": [
+      "17"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Izborni - Engleski jezik struke 3",
+    "type": "U",
+    "date": "2027-02-09",
+    "start": "14:00",
+    "end": "18:00",
+    "rooms": [
+      "20"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Izborni - Kontinualno poboljšavanje proizvodnje",
+    "type": "U",
+    "date": "2027-02-19",
+    "start": "12:30",
+    "end": "14:30",
+    "rooms": [
+      "14"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Izborni - Kontinualno poboljšavanje proizvodnje",
+    "type": "P",
+    "date": "2027-02-10",
+    "start": "11:00",
+    "end": "13:00",
+    "rooms": [
+      "13"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Izborni - Osnove teorije igara",
+    "type": "P",
+    "date": "2027-02-11",
+    "start": "09:00",
+    "end": "10:45",
+    "rooms": [
+      "Amfiteatar 3"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Kontrola kvaliteta",
+    "type": "P",
+    "date": "2027-02-01",
+    "start": "13:00",
+    "end": "15:00",
+    "rooms": [
+      "Amfiteatar 4"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Kontrola kvaliteta",
+    "type": "U",
+    "date": "2027-02-19",
+    "start": "11:00",
+    "end": "13:00",
+    "rooms": [
+      "Amfiteatar 5"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Korporativne finansije",
+    "type": "P",
+    "date": "2027-02-01",
+    "start": "13:00",
+    "end": "14:30",
+    "rooms": [
+      "Amfiteatar 5"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Korporativne finansije",
+    "type": "U",
+    "date": "2027-02-04",
+    "start": "09:00",
+    "end": "14:00",
+    "rooms": [
+      "20"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Korporativne komunikacije",
+    "type": "P",
+    "date": "2027-02-03",
+    "start": "11:00",
+    "end": "14:00",
+    "rooms": [
+      "Amfiteatar 3"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Lean logistika",
+    "type": "U",
+    "date": "2027-02-18",
+    "start": "10:00",
+    "end": "15:00",
+    "rooms": [
+      "Čitaonica"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Lean logistika",
+    "type": "P",
+    "date": "2027-02-04",
+    "start": "15:30",
+    "end": "17:40",
+    "rooms": [
+      "Amfiteatar 3"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Lin proizvodnja i usluge",
+    "type": "P",
+    "date": "2027-02-18",
+    "start": "14:30",
+    "end": "15:30",
+    "rooms": [
+      "Amfiteatar 1",
+      "Amfiteatar 2",
+      "Amfiteatar 3"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Linearni statistički modeli",
+    "type": "U",
+    "date": "2027-02-18",
+    "start": "10:00",
+    "end": "12:00",
+    "rooms": [
+      "Amfiteatar 3"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Linearni statistički modeli",
+    "type": "P",
+    "date": "2027-02-08",
+    "start": "12:00",
+    "end": "14:15",
+    "rooms": [
+      "30"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Logistika",
+    "type": "U",
+    "date": "2027-02-18",
+    "start": "10:00",
+    "end": "15:00",
+    "rooms": [
+      "Čitaonica"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Logistika",
+    "type": "P",
+    "date": "2027-02-04",
+    "start": "15:30",
+    "end": "17:45",
+    "rooms": [
+      "Amfiteatar 3"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Lokacija i raspored objekata",
+    "type": "U",
+    "date": "2027-02-23",
+    "start": "13:00",
+    "end": "15:00",
+    "rooms": [
+      "13"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Marketing",
+    "type": "U",
+    "date": "2027-02-01",
+    "start": "12:00",
+    "end": "13:00",
+    "rooms": [
+      "08",
+      "09",
+      "11",
+      "19",
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "I smena"
+  },
+  {
+    "subject": "Marketing",
+    "type": "U",
+    "date": "2027-02-01",
+    "start": "13:30",
+    "end": "14:30",
+    "rooms": [
+      "08",
+      "09",
+      "11",
+      "19",
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "II smena"
+  },
+  {
+    "subject": "Mašinsko učenje",
+    "type": "P",
+    "date": "2027-02-10",
+    "start": "16:00",
+    "end": "18:00",
+    "rooms": [
+      "06"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Matematika 1",
+    "type": "P",
+    "date": "2027-02-02",
+    "start": "08:00",
+    "end": "10:15",
+    "rooms": [
+      "13",
+      "14",
+      "15",
+      "Amfiteatar 1",
+      "Amfiteatar 2",
+      "Amfiteatar 3",
+      "Amfiteatar 4",
+      "Amfiteatar 5",
+      "Čitaonica"
+    ],
+    "note": "I smena"
+  },
+  {
+    "subject": "Matematika 1",
+    "type": "P",
+    "date": "2027-02-02",
+    "start": "10:30",
+    "end": "12:45",
+    "rooms": [
+      "13",
+      "14",
+      "15",
+      "Amfiteatar 1",
+      "Amfiteatar 2",
+      "Amfiteatar 3",
+      "Amfiteatar 4",
+      "Amfiteatar 5",
+      "Čitaonica"
+    ],
+    "note": "II smena"
+  },
+  {
+    "subject": "Matematika 1",
+    "type": "U",
+    "date": "2027-02-19",
+    "start": "08:00",
+    "end": "16:00",
+    "rooms": [
+      "Amfiteatar 2"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Matematika 1",
+    "type": "U",
+    "date": "2027-02-22",
+    "start": "09:00",
+    "end": "15:00",
+    "rooms": [
+      "Amfiteatar 2"
+    ],
+    "note": "rezerva"
+  },
+  {
+    "subject": "Matematika 1",
+    "type": "U",
+    "date": "2027-02-23",
+    "start": "15:30",
+    "end": "21:30",
+    "rooms": [
+      "Amfiteatar 2"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Matematika 2",
+    "type": "U",
+    "date": "2027-02-19",
+    "start": "08:00",
+    "end": "16:00",
+    "rooms": [
+      "Amfiteatar 2"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Matematika 2",
+    "type": "P",
+    "date": "2027-02-05",
+    "start": "08:00",
+    "end": "10:15",
+    "rooms": [
+      "Amfiteatar 1",
+      "Amfiteatar 2",
+      "Amfiteatar 3",
+      "Amfiteatar 4",
+      "Amfiteatar 5"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Matematika 3",
+    "type": "P",
+    "date": "2027-02-02",
+    "start": "08:00",
+    "end": "10:15",
+    "rooms": [
+      "Amfiteatar 1"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Matematika 3",
+    "type": "U",
+    "date": "2027-02-11",
+    "start": "09:00",
+    "end": "14:30",
+    "rooms": [
+      "Amfiteatar 2"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Međunarodni menadžment",
+    "type": "U",
+    "date": "2027-02-12",
+    "start": "12:00",
+    "end": "16:00",
+    "rooms": [
+      "Amfiteatar 1"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Menadžment",
+    "type": "P",
+    "date": "2027-02-09",
+    "start": "08:00",
+    "end": "08:45",
+    "rooms": [
+      "06",
+      "07",
+      "08",
+      "09",
+      "11",
+      "19",
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "I smena"
+  },
+  {
+    "subject": "Menadžment",
+    "type": "P",
+    "date": "2027-02-09",
+    "start": "09:00",
+    "end": "09:45",
+    "rooms": [
+      "06",
+      "07",
+      "08",
+      "09",
+      "11",
+      "19",
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "II smena"
+  },
+  {
+    "subject": "Menadžment",
+    "type": "P",
+    "date": "2027-02-09",
+    "start": "10:00",
+    "end": "11:15",
+    "rooms": [
+      "06",
+      "07",
+      "08",
+      "09",
+      "11",
+      "19",
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "III smena"
+  },
+  {
+    "subject": "Menadžment",
+    "type": "P",
+    "date": "2027-02-09",
+    "start": "11:30",
+    "end": "12:45",
+    "rooms": [
+      "06",
+      "07",
+      "08",
+      "09",
+      "11",
+      "19",
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "IV smena"
+  },
+  {
+    "subject": "Menadžment inovacija",
+    "type": "P",
+    "date": "2027-02-02",
+    "start": "13:00",
+    "end": "14:45",
+    "rooms": [
+      "Amfiteatar 2"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Menadžment inovacija",
+    "type": "U",
+    "date": "2027-02-22",
+    "start": "11:00",
+    "end": "13:00",
+    "rooms": [
+      "Amfiteatar 3"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Menadžment ljudskih resursa",
+    "type": "U",
+    "date": "2027-02-11",
+    "start": "08:00",
+    "end": "09:00",
+    "rooms": [
+      "11",
+      "19",
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "I smena"
+  },
+  {
+    "subject": "Menadžment ljudskih resursa",
+    "type": "U",
+    "date": "2027-02-11",
+    "start": "09:30",
+    "end": "10:30",
+    "rooms": [
+      "11",
+      "19",
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "II smena"
+  },
+  {
+    "subject": "Menadžment prodaje",
+    "type": "P",
+    "date": "2027-02-01",
+    "start": "13:00",
+    "end": "15:00",
+    "rooms": [
+      "Amfiteatar 3"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Menadžment proizvodnje i pružanja usluga",
+    "type": "P",
+    "date": "2027-02-04",
+    "start": "15:00",
+    "end": "17:00",
+    "rooms": [
+      "30"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Menadžment proizvodnje i pružanja usluga",
+    "type": "U",
+    "date": "2027-02-10",
+    "start": "16:00",
+    "end": "18:00",
+    "rooms": [
+      "30"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Menadžment tehnologije i razvoja",
+    "type": "P",
+    "date": "2027-02-04",
+    "start": "11:00",
+    "end": "13:00",
+    "rooms": [
+      "Amfiteatar 1"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Menadžment totalnog kvaliteta",
+    "type": "P",
+    "date": "2027-02-12",
+    "start": "10:00",
+    "end": "11:15",
+    "rooms": [
+      "13"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Metrologija sa osnovama tehnike",
+    "type": "P",
+    "date": "2027-02-03",
+    "start": "12:30",
+    "end": "14:00",
+    "rooms": [
+      "11"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Modelovanje poslovnih procesa",
+    "type": "P",
+    "date": "2027-02-05",
+    "start": "16:00",
+    "end": "18:00",
+    "rooms": [
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "Amfiteatar 1",
+      "Amfiteatar 2",
+      "Amfiteatar 3",
+      "Amfiteatar 4",
+      "Amfiteatar 5",
+      "Čitaonica"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Multimedijalna produkcija",
+    "type": "P",
+    "date": "2027-02-18",
+    "start": "08:00",
+    "end": "10:00",
+    "rooms": [
+      "40",
+      "50"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Multimediji",
+    "type": "P",
+    "date": "2027-02-03",
+    "start": "12:30",
+    "end": "16:30",
+    "rooms": [
+      "60",
+      "61",
+      "62"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Napredna analiza podataka",
+    "type": "P",
+    "date": "2027-02-02",
+    "start": "08:00",
+    "end": "10:00",
+    "rooms": [
+      "08",
+      "09"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Napredne .NET tehnologije",
+    "type": "P",
+    "date": "2027-02-02",
+    "start": "09:00",
+    "end": "11:00",
+    "rooms": [
+      "40"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Napredne .NET tehnologije",
+    "type": "U",
+    "date": "2027-02-10",
+    "start": "10:00",
+    "end": "11:30",
+    "rooms": [
+      "20"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Normativno regulisanje kvaliteta",
+    "type": "U",
+    "date": "2027-02-03",
+    "start": "12:30",
+    "end": "14:30",
+    "rooms": [
+      "11"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Numerička analiza",
+    "type": "U",
+    "date": "2027-02-19",
+    "start": "08:00",
+    "end": "10:00",
+    "rooms": [
+      "Amfiteatar 2"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Numerička analiza",
+    "type": "P",
+    "date": "2027-02-05",
+    "start": "12:30",
+    "end": "14:30",
+    "rooms": [
+      "60",
+      "61",
+      "62"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Ocena kvaliteta poslovnog sistema",
+    "type": "P",
+    "date": "2027-02-01",
+    "start": "13:00",
+    "end": "15:00",
+    "rooms": [
+      "Amfiteatar 4"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Odabrana poglavlja iz menadžmenta kvaliteta 1",
+    "type": "P",
+    "date": "2027-02-01",
+    "start": "08:00",
+    "end": "10:00",
+    "rooms": [
+      "Čitaonica"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Odabrana poglavlja iz menadžmenta kvaliteta 1",
+    "type": "U",
+    "date": "2027-02-12",
+    "start": "12:00",
+    "end": "15:00",
+    "rooms": [
+      "12"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Odnosi s javnošću",
+    "type": "U",
+    "date": "2027-02-03",
+    "start": "11:00",
+    "end": "14:30",
+    "rooms": [
+      "18"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Operaciona istraživanja 1",
+    "type": "U",
+    "date": "2027-02-19",
+    "start": "11:30",
+    "end": "17:30",
+    "rooms": [
+      "Amfiteatar 3",
+      "Amfiteatar 4"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Operaciona istraživanja 1",
+    "type": "P",
+    "date": "2027-02-09",
+    "start": "10:30",
+    "end": "12:15",
+    "rooms": [
+      "13",
+      "14",
+      "15",
+      "Amfiteatar 1",
+      "Amfiteatar 2",
+      "Amfiteatar 3",
+      "Amfiteatar 4",
+      "Amfiteatar 5",
+      "Čitaonica"
+    ],
+    "note": "I smena"
+  },
+  {
+    "subject": "Operaciona istraživanja 1",
+    "type": "P",
+    "date": "2027-02-09",
+    "start": "12:30",
+    "end": "14:15",
+    "rooms": [
+      "13",
+      "14",
+      "15",
+      "Amfiteatar 1",
+      "Amfiteatar 2",
+      "Amfiteatar 3",
+      "Amfiteatar 4",
+      "Amfiteatar 5",
+      "Čitaonica"
+    ],
+    "note": "II smena"
+  },
+  {
+    "subject": "Operaciona istraživanja 2",
+    "type": "U",
+    "date": "2027-02-23",
+    "start": "09:30",
+    "end": "13:00",
+    "rooms": [
+      "Amfiteatar 4"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Operaciona istraživanja 2",
+    "type": "P",
+    "date": "2027-02-11",
+    "start": "09:00",
+    "end": "10:45",
+    "rooms": [
+      "Amfiteatar 1",
+      "Amfiteatar 3",
+      "Amfiteatar 4",
+      "Amfiteatar 5"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Osnove finansijskog menadžmenta",
+    "type": "U",
+    "date": "2027-02-23",
+    "start": "08:00",
+    "end": "13:00",
+    "rooms": [
+      "Amfiteatar 3"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Osnove finansijskog menadžmenta",
+    "type": "P",
+    "date": "2027-02-05",
+    "start": "15:30",
+    "end": "17:00",
+    "rooms": [
+      "08",
+      "09",
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "MiO"
+  },
+  {
+    "subject": "Osnove industrijskog inženjerstva",
+    "type": "P",
+    "date": "2027-02-11",
+    "start": "09:00",
+    "end": "11:00",
+    "rooms": [
+      "30"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Osnove informaciono komunikacionih tehnologija",
+    "type": "P",
+    "date": "2027-02-03",
+    "start": "08:00",
+    "end": "09:00",
+    "rooms": [
+      "06",
+      "07",
+      "08",
+      "09",
+      "11",
+      "19",
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "I lab."
+  },
+  {
+    "subject": "Osnove informaciono komunikacionih tehnologija",
+    "type": "P",
+    "date": "2027-02-03",
+    "start": "09:30",
+    "end": "10:30",
+    "rooms": [
+      "06",
+      "07",
+      "08",
+      "09",
+      "11",
+      "19",
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "II lab."
+  },
+  {
+    "subject": "Osnove informaciono komunikacionih tehnologija",
+    "type": "P",
+    "date": "2027-02-03",
+    "start": "11:00",
+    "end": "12:00",
+    "rooms": [
+      "06",
+      "07",
+      "08",
+      "09",
+      "11",
+      "19",
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "III lab."
+  },
+  {
+    "subject": "Osnove informaciono komunikacionih tehnologija",
+    "type": "P",
+    "date": "2027-02-08",
+    "start": "08:00",
+    "end": "09:30",
+    "rooms": [
+      "Amfiteatar 1",
+      "Amfiteatar 2",
+      "Amfiteatar 3",
+      "Amfiteatar 4",
+      "Amfiteatar 5",
+      "Čitaonica"
+    ],
+    "note": "I smena"
+  },
+  {
+    "subject": "Osnove informaciono komunikacionih tehnologija",
+    "type": "P",
+    "date": "2027-02-08",
+    "start": "10:00",
+    "end": "11:30",
+    "rooms": [
+      "Amfiteatar 1",
+      "Amfiteatar 2",
+      "Amfiteatar 3",
+      "Amfiteatar 4",
+      "Amfiteatar 5",
+      "Čitaonica"
+    ],
+    "note": "II smena"
+  },
+  {
+    "subject": "Osnove kvaliteta",
+    "type": "U",
+    "date": "2027-02-11",
+    "start": "15:00",
+    "end": "16:00",
+    "rooms": [
+      "13",
+      "14",
+      "18",
+      "Amfiteatar 1",
+      "Amfiteatar 2",
+      "Amfiteatar 3",
+      "Amfiteatar 4",
+      "Amfiteatar 5",
+      "Čitaonica"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Osnove kvaliteta",
+    "type": "U",
+    "date": "2027-02-11",
+    "start": "16:15",
+    "end": "17:15",
+    "rooms": [
+      "13",
+      "14",
+      "18",
+      "Amfiteatar 1",
+      "Amfiteatar 2",
+      "Amfiteatar 3",
+      "Amfiteatar 4",
+      "Amfiteatar 5",
+      "Čitaonica"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Osnove programiranja",
+    "type": "P",
+    "date": "2027-02-02",
+    "start": "09:00",
+    "end": "11:00",
+    "rooms": [
+      "11"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Osnove programiranja",
+    "type": "P",
+    "date": "2027-02-08",
+    "start": "08:00",
+    "end": "13:00",
+    "rooms": [
+      "08",
+      "09"
+    ],
+    "note": "odbrana sem."
+  },
+  {
+    "subject": "Osnove programiranja",
+    "type": "U",
+    "date": "2027-02-12",
+    "start": "15:30",
+    "end": "17:45",
+    "rooms": [
+      "13"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Osnovi organizacije",
+    "type": "P",
+    "date": "2027-02-01",
+    "start": "10:00",
+    "end": "14:00",
+    "rooms": [
+      "Amfiteatar 1",
+      "Amfiteatar 2"
+    ],
+    "note": "test"
+  },
+  {
+    "subject": "Osnovi organizacije",
+    "type": "U",
+    "date": "2027-02-10",
+    "start": "09:00",
+    "end": "18:00",
+    "rooms": [
+      "Amfiteatar 5"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Planiranje kvaliteta",
+    "type": "U",
+    "date": "2027-02-19",
+    "start": "08:30",
+    "end": "10:30",
+    "rooms": [
+      "12"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Planiranje kvaliteta",
+    "type": "P",
+    "date": "2027-02-09",
+    "start": "14:00",
+    "end": "16:00",
+    "rooms": [
+      "30"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Planiranje proizvodnje i usluga",
+    "type": "P",
+    "date": "2027-02-01",
+    "start": "10:00",
+    "end": "12:00",
+    "rooms": [
+      "Amfiteatar 4",
+      "Amfiteatar 5"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Planiranje proizvodnje i usluga",
+    "type": "U",
+    "date": "2027-02-09",
+    "start": "10:30",
+    "end": "13:00",
+    "rooms": [
+      "30"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Poslovna inteligencija",
+    "type": "U",
+    "date": "2027-02-23",
+    "start": "08:00",
+    "end": "09:00",
+    "rooms": [
+      "Amfiteatar 4"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Poslovna inteligencija",
+    "type": "P",
+    "date": "2027-02-10",
+    "start": "14:00",
+    "end": "15:30",
+    "rooms": [
+      "06",
+      "07",
+      "08",
+      "09"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Poslovni informacioni sistemi",
+    "type": "U",
+    "date": "2027-02-23",
+    "start": "10:00",
+    "end": "12:00",
+    "rooms": [
+      "13"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Poslovni informacioni sistemi",
+    "type": "P",
+    "date": "2027-02-08",
+    "start": "10:00",
+    "end": "11:00",
+    "rooms": [
+      "30"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Poslovno pravo",
+    "type": "U",
+    "date": "2027-02-01",
+    "start": "10:00",
+    "end": "11:30",
+    "rooms": [
+      "13"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Pravne osnove informacionih sistema",
+    "type": "U",
+    "date": "2027-02-01",
+    "start": "10:00",
+    "end": "11:30",
+    "rooms": [
+      "13"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Pravo i etika obrade podataka",
+    "type": "P",
+    "date": "2027-02-01",
+    "start": "10:00",
+    "end": "11:30",
+    "rooms": [
+      "13"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Programiranje 1",
+    "type": "U",
+    "date": "2027-02-19",
+    "start": "08:00",
+    "end": "10:00",
+    "rooms": [
+      "06"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Programiranje 1",
+    "type": "P",
+    "date": "2027-02-08",
+    "start": "11:30",
+    "end": "13:30",
+    "rooms": [
+      "61"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Programiranje 1 (NA)",
+    "type": "P",
+    "date": "2027-02-10",
+    "start": "14:00",
+    "end": "15:15",
+    "rooms": [
+      "11",
+      "19",
+      "40",
+      "50",
+      "60",
+      "62"
+    ],
+    "note": "I smena"
+  },
+  {
+    "subject": "Programiranje 1 (NA)",
+    "type": "P",
+    "date": "2027-02-10",
+    "start": "15:45",
+    "end": "17:00",
+    "rooms": [
+      "11",
+      "19",
+      "40",
+      "50",
+      "60",
+      "62"
+    ],
+    "note": "II smena"
+  },
+  {
+    "subject": "Programiranje 2",
+    "type": "P",
+    "date": "2027-02-10",
+    "start": "14:00",
+    "end": "15:15",
+    "rooms": [
+      "11",
+      "19",
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "I smena"
+  },
+  {
+    "subject": "Programiranje 2",
+    "type": "P",
+    "date": "2027-02-10",
+    "start": "15:45",
+    "end": "17:00",
+    "rooms": [
+      "11",
+      "19",
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "II smena"
+  },
+  {
+    "subject": "Programiranje 3",
+    "type": "P",
+    "date": "2027-02-02",
+    "start": "08:00",
+    "end": "10:00",
+    "rooms": [
+      "19"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Programiranje repozitorijuma podataka",
+    "type": "P",
+    "date": "2027-02-02",
+    "start": "08:00",
+    "end": "10:00",
+    "rooms": [
+      "60"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Programiranje repozitorijuma podataka",
+    "type": "U",
+    "date": "2027-02-08",
+    "start": "17:00",
+    "end": "18:00",
+    "rooms": [
+      "40"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Programski jezici",
+    "type": "P",
+    "date": "2027-02-04",
+    "start": "13:00",
+    "end": "15:00",
+    "rooms": [
+      "Amfiteatar 1",
+      "Amfiteatar 2"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Programski jezici",
+    "type": "P",
+    "date": "2027-02-08",
+    "start": "10:00",
+    "end": "11:30",
+    "rooms": [
+      "40",
+      "50"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Programski jezici",
+    "type": "U",
+    "date": "2027-02-12",
+    "start": "16:00",
+    "end": "18:00",
+    "rooms": [
+      "Amfiteatar 4",
+      "Amfiteatar 5"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Programski jezici za analitiku",
+    "type": "P",
+    "date": "2027-02-04",
+    "start": "09:00",
+    "end": "11:00",
+    "rooms": [
+      "11"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Proizvodni sistemi",
+    "type": "U",
+    "date": "2027-02-19",
+    "start": "12:30",
+    "end": "13:30",
+    "rooms": [
+      "Amfiteatar 1"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Proizvodni sistemi",
+    "type": "P",
+    "date": "2027-02-10",
+    "start": "11:00",
+    "end": "13:00",
+    "rooms": [
+      "Amfiteatar 3"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Projektovanje informacionih sistema",
+    "type": "P",
+    "date": "2027-02-02",
+    "start": "15:00",
+    "end": "18:00",
+    "rooms": [
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "20",
+      "21",
+      "Amfiteatar 1",
+      "Amfiteatar 4",
+      "Amfiteatar 5",
+      "Čitaonica"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Projektovanje organizacije",
+    "type": "U",
+    "date": "2027-02-18",
+    "start": "10:00",
+    "end": "14:00",
+    "rooms": [
+      "Amfiteatar 5"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Projektovanje proizvodnih i uslužnih sistema",
+    "type": "P",
+    "date": "2027-02-02",
+    "start": "15:00",
+    "end": "17:00",
+    "rooms": [
+      "Amfiteatar 2"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Projektovanje proizvodnih i uslužnih sistema",
+    "type": "U",
+    "date": "2027-02-09",
+    "start": "16:00",
+    "end": "17:30",
+    "rooms": [
+      "Amfiteatar 1"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Projektovanje proizvodnih sistema",
+    "type": "U",
+    "date": "2027-02-19",
+    "start": "12:30",
+    "end": "13:30",
+    "rooms": [
+      "Amfiteatar 1"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Projektovanje proizvodnih sistema",
+    "type": "P",
+    "date": "2027-02-10",
+    "start": "11:00",
+    "end": "13:00",
+    "rooms": [
+      "Amfiteatar 3"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Projektovanje softvera",
+    "type": "P",
+    "date": "2027-02-02",
+    "start": "11:30",
+    "end": "13:45",
+    "rooms": [
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "I smena"
+  },
+  {
+    "subject": "Projektovanje softvera",
+    "type": "P",
+    "date": "2027-02-22",
+    "start": "09:00",
+    "end": "14:00",
+    "rooms": [
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "odbrana sem."
+  },
+  {
+    "subject": "Projektovanje softvera",
+    "type": "U",
+    "date": "2027-02-22",
+    "start": "12:00",
+    "end": "14:15",
+    "rooms": [
+      "Amfiteatar 4",
+      "Amfiteatar 5"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Računarske mreže i telekomunikacije",
+    "type": "P",
+    "date": "2027-02-01",
+    "start": "08:00",
+    "end": "09:30",
+    "rooms": [
+      "06",
+      "07",
+      "08",
+      "09",
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "I smena"
+  },
+  {
+    "subject": "Računarske mreže i telekomunikacije",
+    "type": "P",
+    "date": "2027-02-01",
+    "start": "09:45",
+    "end": "11:15",
+    "rooms": [
+      "06",
+      "07",
+      "08",
+      "09",
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "II smena"
+  },
+  {
+    "subject": "Računarski integrisana proizvodnja",
+    "type": "P",
+    "date": "2027-02-01",
+    "start": "10:00",
+    "end": "12:15",
+    "rooms": [
+      "Amfiteatar 3"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Računarski integrisana proizvodnja",
+    "type": "U",
+    "date": "2027-02-12",
+    "start": "08:30",
+    "end": "12:30",
+    "rooms": [
+      "Amfiteatar 5"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Računovodstvo",
+    "type": "U",
+    "date": "2027-02-23",
+    "start": "09:00",
+    "end": "13:00",
+    "rooms": [
+      "Amfiteatar 1"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Računovodstvo",
+    "type": "P",
+    "date": "2027-02-10",
+    "start": "13:30",
+    "end": "15:30",
+    "rooms": [
+      "13",
+      "14",
+      "Amfiteatar 1",
+      "Amfiteatar 2",
+      "Amfiteatar 3",
+      "Amfiteatar 4",
+      "Čitaonica"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Razvoj malih i srednjih preduzeća",
+    "type": "U",
+    "date": "2027-02-02",
+    "start": "10:30",
+    "end": "12:30",
+    "rooms": [
+      "16"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Simulacija i simulacioni jezici",
+    "type": "U",
+    "date": "2027-02-01",
+    "start": "15:00",
+    "end": "18:00",
+    "rooms": [
+      "60",
+      "61"
+    ],
+    "note": "odbrana sem."
+  },
+  {
+    "subject": "Simulacija i simulacioni jezici",
+    "type": "P",
+    "date": "2027-02-03",
+    "start": "11:00",
+    "end": "13:00",
+    "rooms": [
+      "Amfiteatar 1",
+      "Amfiteatar 2"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Simulacija i simulacioni jezici",
+    "type": "U",
+    "date": "2027-02-12",
+    "start": "08:30",
+    "end": "10:30",
+    "rooms": [
+      "Amfiteatar 4"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Simulacija u poslovnom odlučivanju",
+    "type": "P",
+    "date": "2027-02-05",
+    "start": "12:30",
+    "end": "14:30",
+    "rooms": [
+      "11"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Simulacija u poslovnom odlučivanju",
+    "type": "U",
+    "date": "2027-02-12",
+    "start": "12:00",
+    "end": "14:00",
+    "rooms": [
+      "30"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Sistem kvaliteta životne sredine",
+    "type": "U",
+    "date": "2027-02-05",
+    "start": "11:00",
+    "end": "13:30",
+    "rooms": [
+      "16"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Sistem menadžmenta kvaliteta",
+    "type": "U",
+    "date": "2027-02-18",
+    "start": "10:00",
+    "end": "12:00",
+    "rooms": [
+      "21"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Sistem menadžmenta kvaliteta",
+    "type": "P",
+    "date": "2027-02-05",
+    "start": "13:30",
+    "end": "15:30",
+    "rooms": [
+      "15"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Sistem menadžmenta zdravlja i bezbednosti na radu",
+    "type": "P",
+    "date": "2027-02-01",
+    "start": "10:30",
+    "end": "12:30",
+    "rooms": [
+      "14"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Sistem menadžmenta zdravlja i bezbednosti na radu",
+    "type": "U",
+    "date": "2027-02-19",
+    "start": "09:00",
+    "end": "11:00",
+    "rooms": [
+      "13"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Sistem menadžmenta zdravlja i bezbednosti na radu i životne sredine",
+    "type": "P",
+    "date": "2027-02-01",
+    "start": "10:30",
+    "end": "12:30",
+    "rooms": [
+      "14"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Sistem menadžmenta zdravlja i bezbednosti na radu i životne sredine",
+    "type": "U",
+    "date": "2027-02-19",
+    "start": "09:00",
+    "end": "13:00",
+    "rooms": [
+      "13"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Softverska podrška upravljanju projektima",
+    "type": "P",
+    "date": "2027-02-11",
+    "start": "14:00",
+    "end": "18:00",
+    "rooms": [
+      "60",
+      "61",
+      "62"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Softverski paterni",
+    "type": "P",
+    "date": "2027-02-01",
+    "start": "15:00",
+    "end": "16:30",
+    "rooms": [
+      "50"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Softverski paterni",
+    "type": "P",
+    "date": "2027-02-03",
+    "start": "12:30",
+    "end": "14:00",
+    "rooms": [
+      "50"
+    ],
+    "note": "odbrana sem."
+  },
+  {
+    "subject": "Softverski paterni",
+    "type": "U",
+    "date": "2027-02-09",
+    "start": "11:00",
+    "end": "12:30",
+    "rooms": [
+      "21"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Standardizacija 1",
+    "type": "U",
+    "date": "2027-02-11",
+    "start": "11:30",
+    "end": "13:30",
+    "rooms": [
+      "11"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Statistika",
+    "type": "P",
+    "date": "2027-02-22",
+    "start": "15:00",
+    "end": "17:15",
+    "rooms": [
+      "Amfiteatar 1",
+      "Amfiteatar 2"
+    ],
+    "note": "zadaci"
+  },
+  {
+    "subject": "Strateški marketing",
+    "type": "P",
+    "date": "2027-02-04",
+    "start": "17:00",
+    "end": "18:00",
+    "rooms": [
+      "Amfiteatar 1",
+      "Amfiteatar 2"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Strateški menadžment",
+    "type": "P",
+    "date": "2027-02-12",
+    "start": "16:00",
+    "end": "18:00",
+    "rooms": [
+      "08",
+      "09"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Strukture podataka i algoritmi",
+    "type": "P",
+    "date": "2027-02-02",
+    "start": "15:00",
+    "end": "17:30",
+    "rooms": [
+      "60",
+      "61",
+      "62"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Tehnološko preduzetništvo",
+    "type": "P",
+    "date": "2027-02-04",
+    "start": "11:00",
+    "end": "12:00",
+    "rooms": [
+      "21"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Teorija odlučivanja",
+    "type": "U",
+    "date": "2027-02-23",
+    "start": "13:00",
+    "end": "15:00",
+    "rooms": [
+      "14",
+      "15",
+      "Amfiteatar 1",
+      "Amfiteatar 2",
+      "Amfiteatar 3",
+      "Amfiteatar 4",
+      "Amfiteatar 5"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Teorija odlučivanja",
+    "type": "P",
+    "date": "2027-02-09",
+    "start": "14:30",
+    "end": "16:00",
+    "rooms": [
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "Amfiteatar 1",
+      "Amfiteatar 2",
+      "Amfiteatar 3",
+      "Amfiteatar 4",
+      "Amfiteatar 5",
+      "Čitaonica"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Teorija sistema",
+    "type": "P",
+    "date": "2027-02-01",
+    "start": "15:30",
+    "end": "17:45",
+    "rooms": [
+      "Amfiteatar 1",
+      "Amfiteatar 2",
+      "Amfiteatar 3",
+      "Amfiteatar 4",
+      "Amfiteatar 5",
+      "Čitaonica"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Teorija sistema",
+    "type": "U",
+    "date": "2027-02-18",
+    "start": "16:00",
+    "end": "17:00",
+    "rooms": [
+      "Amfiteatar 1",
+      "Amfiteatar 2",
+      "Amfiteatar 3",
+      "Amfiteatar 5"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Teorija verovatnoće",
+    "type": "U",
+    "date": "2027-02-18",
+    "start": "08:15",
+    "end": "08:45",
+    "rooms": [
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "Amfiteatar 1",
+      "Amfiteatar 2",
+      "Amfiteatar 3",
+      "Amfiteatar 4",
+      "Amfiteatar 5",
+      "Čitaonica"
+    ],
+    "note": "test"
+  },
+  {
+    "subject": "Teorija verovatnoće",
+    "type": "U",
+    "date": "2027-02-18",
+    "start": "09:15",
+    "end": "09:45",
+    "rooms": [
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "Amfiteatar 1",
+      "Amfiteatar 2",
+      "Amfiteatar 3",
+      "Amfiteatar 4",
+      "Amfiteatar 5",
+      "Čitaonica"
+    ],
+    "note": "test"
+  },
+  {
+    "subject": "Teorija verovatnoće",
+    "type": "P",
+    "date": "2027-02-08",
+    "start": "12:00",
+    "end": "14:30",
+    "rooms": [
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "21",
+      "40",
+      "50",
+      "62",
+      "Amfiteatar 1",
+      "Amfiteatar 2",
+      "Amfiteatar 3",
+      "Amfiteatar 4",
+      "Amfiteatar 5",
+      "Čitaonica"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Upravljački sistemi",
+    "type": "U",
+    "date": "2027-02-19",
+    "start": "08:00",
+    "end": "16:00",
+    "rooms": [
+      "11"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Upravljački sistemi",
+    "type": "P",
+    "date": "2027-02-08",
+    "start": "15:00",
+    "end": "21:00",
+    "rooms": [
+      "Amfiteatar 5"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Upravljačko računovodstvo",
+    "type": "U",
+    "date": "2027-02-18",
+    "start": "10:00",
+    "end": "14:00",
+    "rooms": [
+      "Amfiteatar 4"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Upravljačko računovodstvo",
+    "type": "P",
+    "date": "2027-02-04",
+    "start": "12:00",
+    "end": "13:15",
+    "rooms": [
+      "Amfiteatar 3"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Upravljanje dokumentacijom",
+    "type": "P",
+    "date": "2027-02-01",
+    "start": "16:00",
+    "end": "18:00",
+    "rooms": [
+      "11",
+      "19"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Upravljanje dokumentacijom",
+    "type": "U",
+    "date": "2027-02-12",
+    "start": "08:00",
+    "end": "10:00",
+    "rooms": [
+      "Amfiteatar 3"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Upravljanje inovacionim projektima",
+    "type": "P",
+    "date": "2027-02-02",
+    "start": "13:00",
+    "end": "15:00",
+    "rooms": [
+      "Amfiteatar 1",
+      "Amfiteatar 2"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Upravljanje inovacionim projektima",
+    "type": "U",
+    "date": "2027-02-22",
+    "start": "11:00",
+    "end": "15:00",
+    "rooms": [
+      "Amfiteatar 3"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Upravljanje investicijama",
+    "type": "P",
+    "date": "2027-02-23",
+    "start": "15:30",
+    "end": "18:00",
+    "rooms": [
+      "60",
+      "61",
+      "62"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Upravljanje kvalitetom",
+    "type": "P",
+    "date": "2027-02-01",
+    "start": "13:00",
+    "end": "15:00",
+    "rooms": [
+      "Amfiteatar 4"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Upravljanje kvalitetom",
+    "type": "U",
+    "date": "2027-02-19",
+    "start": "11:00",
+    "end": "13:00",
+    "rooms": [
+      "Amfiteatar 5"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Upravljanje lancima snabdevanja 1",
+    "type": "U",
+    "date": "2027-02-23",
+    "start": "09:30",
+    "end": "11:30",
+    "rooms": [
+      "Čitaonica"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Upravljanje malim i srednjim preduzećima",
+    "type": "U",
+    "date": "2027-02-12",
+    "start": "16:00",
+    "end": "18:00",
+    "rooms": [
+      "12"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Upravljanje performansama i zaradama",
+    "type": "P",
+    "date": "2027-02-04",
+    "start": "14:00",
+    "end": "15:00",
+    "rooms": [
+      "Amfiteatar 3"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Upravljanje projektima",
+    "type": "P",
+    "date": "2027-02-10",
+    "start": "08:00",
+    "end": "09:05",
+    "rooms": [
+      "06",
+      "07",
+      "08",
+      "09",
+      "11",
+      "19",
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "I smena"
+  },
+  {
+    "subject": "Upravljanje projektima",
+    "type": "P",
+    "date": "2027-02-10",
+    "start": "09:15",
+    "end": "10:20",
+    "rooms": [
+      "06",
+      "07",
+      "08",
+      "09",
+      "11",
+      "19",
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "II smena"
+  },
+  {
+    "subject": "Upravljanje projektima",
+    "type": "P",
+    "date": "2027-02-10",
+    "start": "10:30",
+    "end": "11:35",
+    "rooms": [
+      "06",
+      "07",
+      "08",
+      "09",
+      "11",
+      "19",
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "III smena"
+  },
+  {
+    "subject": "Upravljanje projektima",
+    "type": "P",
+    "date": "2027-02-10",
+    "start": "11:45",
+    "end": "13:45",
+    "rooms": [
+      "06",
+      "07",
+      "08",
+      "09",
+      "11",
+      "19",
+      "40",
+      "50",
+      "60",
+      "61",
+      "62"
+    ],
+    "note": "IV smena"
+  },
+  {
+    "subject": "Upravljanje promenama",
+    "type": "U",
+    "date": "2027-02-03",
+    "start": "11:00",
+    "end": "13:00",
+    "rooms": [
+      "15"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Upravljanje troškovima",
+    "type": "U",
+    "date": "2027-02-19",
+    "start": "14:00",
+    "end": "18:00",
+    "rooms": [
+      "Amfiteatar 1"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Uvod u finansijska tržišta",
+    "type": "U",
+    "date": "2027-02-04",
+    "start": "09:00",
+    "end": "14:00",
+    "rooms": [
+      "20"
+    ],
+    "note": ""
+  },
+  {
+    "subject": "Uvod u softverske arhitekture IS",
+    "type": "U",
+    "date": "2027-02-18",
+    "start": "14:00",
+    "end": "15:30",
+    "rooms": [
+      "14"
+    ],
+    "note": ""
+  }
+]
