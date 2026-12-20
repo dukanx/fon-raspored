@@ -67,21 +67,32 @@ def meseci_iz_naziva(naziv):
     return meseci
 
 
+def dozvoljeni_meseci(meseci):
+    """Meseci iz naziva i mesec pre svakog od njih.
+
+    Ispitni rok se održava pre ili na početku meseca po kom se zove: oktobarski
+    2026 je ceo u septembru (u oktobru kreće nova školska godina), a septembarski
+    je većinom u avgustu."""
+    return set(meseci) | {(m - 2) % 12 + 1 for m in meseci}
+
+
 def problem_sa_datumima(rok):
     """Razlog da se rok ne objavi, ili None ako je u redu.
 
     14.12.2026: februarski PDF je pročitan kao "Januarski", pa je push otišao
     sa januarskim nazivom i februarskim datumima. Ako je bar pola termina van
-    meseci iz naziva, naziv ili datumi su pogrešno pročitani."""
+    meseca iz naziva i meseca pre njega, naziv ili datumi su pogrešno pročitani."""
     meseci = meseci_iz_naziva(rok.get('rok'))
     datumi = [e['date'] for e in rok.get('entries', []) if e.get('date')]
     if not meseci or not datumi:
         return None
-    u_mesecu = sum(1 for d in datumi if int(d[5:7]) in meseci)
+    dozvoljeni = dozvoljeni_meseci(meseci)
+    u_mesecu = sum(1 for d in datumi if int(d[5:7]) in dozvoljeni)
     if u_mesecu * 2 < len(datumi):
         nadjeni = sorted({d[:7] for d in datumi})
-        return (f"rok '{rok.get('rok')}' je po nazivu za mesec {', '.join(map(str, sorted(meseci)))}, "
-                f"a samo {u_mesecu} od {len(datumi)} termina je u tom mesecu ({', '.join(nadjeni)})")
+        return (f"rok '{rok.get('rok')}' je po nazivu za mesec {', '.join(map(str, sorted(meseci)))} "
+                f"(dozvoljeno i mesec pre: {', '.join(map(str, sorted(dozvoljeni)))}), "
+                f"a samo {u_mesecu} od {len(datumi)} termina je u tim mesecima ({', '.join(nadjeni)})")
     return None
 
 

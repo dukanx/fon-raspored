@@ -29,6 +29,11 @@ import types
 import pytest
 
 
+from pathlib import Path
+
+FIXTURES = Path(__file__).parent / 'fixtures'
+
+
 def _rok(naziv, datumi, tip='ispit'):
     return {'rok': naziv, 'tip': tip, 'entries': [{'subject': 'X', 'date': d} for d in datumi]}
 
@@ -47,6 +52,20 @@ def test_dodatni_rok_sa_dva_meseca_prolazi():
     # parse_rok prepoznaje i "Novembarsko-decembarski": termini u decembru su ispravni.
     assert cf.problem_sa_datumima(_rok('Novembarsko-decembarski', ['2026-11-30'] + ['2026-12-02'] * 5)) is None
     assert cf.problem_sa_datumima(_rok('Martovsko-aprilski', ['2027-04-05'] * 4)) is None
+
+
+def test_rok_pre_meseca_iz_naziva_prolazi():
+    # Pravi rokovi 2026: oktobarski je ceo u septembru, septembarski većinom u avgustu.
+    # Bez dozvole za mesec pre naziva, oba bi bila lažno zaustavljena.
+    for naziv, fajl in [('Oktobarski ispit', 'ispit_okt_precrtano'), ('Septembarski ispit', 'ispit_sept_crveno')]:
+        entries = json.loads((FIXTURES / f'{fajl}.expected.json').read_text(encoding='utf-8'))
+        assert cf.problem_sa_datumima({'rok': naziv, 'tip': 'ispit', 'entries': entries}) is None, naziv
+
+
+def test_dozvoljeni_meseci():
+    assert cf.dozvoljeni_meseci({10}) == {9, 10}
+    assert cf.dozvoljeni_meseci({1}) == {12, 1}
+    assert cf.dozvoljeni_meseci({11, 12}) == {10, 11, 12}
 
 
 def test_januarski_sa_februarskim_datumima_se_zaustavlja():
