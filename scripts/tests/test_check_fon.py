@@ -276,3 +276,10 @@ def test_razlike_broji_duplikate():
     # Isti termin dva puta kod parsera, jednom kod Gemini-ja: to je razlika.
     assert llm_provera.razlike([_termin(), _termin()], [_termin()])
     assert llm_provera.razlike([_termin()], [_termin()]) == []
+
+
+def test_cirilica_u_parseru_se_poredi_kao_latinica():
+    # Parser čuva П/У i ćirilične nazive kako pišu u PDF-u; Gemini vraća latinicu.
+    parser = [dict(_termin(subject='Математика 1', rooms=('Амфитеатар 1',)), type='П')]
+    assert llm_provera.razlike(parser, [_termin()]) == []
+    assert llm_provera.razlike([dict(_termin(), type='У')], [_termin()])

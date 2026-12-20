@@ -108,8 +108,22 @@ def procitaj_sa_ponavljanjem(pdf_bajtovi, poziv=None, spavaj=None):
             return None
 
 
+# FON ponekad piše ćirilicom (П/У u koloni P/U, ponekad i nazive), a parser
+# čuva tekst kako jeste, dok Gemini vraća latinicu. Poredi se u latinici.
+_CIR = dict(zip('абвгдђежзијклљмнњопрстћуфхцчџш',
+                ['a', 'b', 'v', 'g', 'd', 'đ', 'e', 'ž', 'z', 'i', 'j', 'k', 'l', 'lj', 'm', 'n', 'nj',
+                 'o', 'p', 'r', 's', 't', 'ć', 'u', 'f', 'h', 'c', 'č', 'dž', 'š']))
+
+
 def _norm(s):
-    return re.sub(r'\s+', ' ', unicodedata.normalize('NFC', s or '')).strip().casefold()
+    s = unicodedata.normalize('NFC', s or '').casefold()
+    s = ''.join(_CIR.get(c, c) for c in s)
+    return re.sub(r'\s+', ' ', s).strip()
+
+
+def _tip(t):
+    """P/U: 'П', 'P.', 'u' -> 'P'/'U'."""
+    return _norm(t).strip('./').upper()
 
 
 def _vreme(t):
@@ -118,7 +132,7 @@ def _vreme(t):
 
 def _termin(e):
     """Jedan termin: predmet, P/U, datum, vreme i sale (bez napomene)."""
-    return (_norm(e.get('subject')), e.get('type', ''), e.get('date', ''),
+    return (_norm(e.get('subject')), _tip(e.get('type', '')), e.get('date', ''),
             _vreme(e.get('start')), _vreme(e.get('end')),
             tuple(sorted(_norm(s) for s in e.get('rooms', []))))
 
