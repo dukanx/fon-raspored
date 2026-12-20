@@ -275,6 +275,15 @@ def main():
                 razlog = problem_sa_datumima(r)
                 if razlog:
                     stop.append(razlog)
+            # Druga provera (Gemini čita isti PDF) samo za ispitne PDF-ove i samo
+            # kad je sve gore prošlo. Kolokvijumi i Word još nisu testirani sa njim.
+            # Upoređuje se sirov izlaz parsera, pre kanonizacije naziva u merge_rok.
+            if not stop and tip == 'ispit' and pdf_name.lower().endswith('.pdf'):
+                import fon_exam_parser
+                import llm_provera
+                razlike = llm_provera.proveri_ispit(pdf_path, lambda: fon_exam_parser.parse_ispit(str(pdf_path)))
+                if razlike:
+                    stop.append('\n'.join(razlike))
             if stop:
                 if pre_spajanja is None:
                     ROKOVI_FILE.unlink(missing_ok=True)
