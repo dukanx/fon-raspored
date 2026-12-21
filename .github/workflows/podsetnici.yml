@@ -1,0 +1,51 @@
+name: Podsetnici za prijavu
+
+# "Prijava počinje danas" i "Poslednji dan prijave", iz rokova koji su već u
+# repou (public/data/rokovi.json). Odvojeno od check-fon.yml: 21.12.2026 je FON
+# sajt vraćao 503, check-fon je padao pre koraka za push, pa je podsetnik za
+# januarsku prijavu stigao tek u 22:39.
+#
+# Tri pokušaja ujutru, jer GitHub cron ume da preskoči run. send_push.mjs
+# šalje svaki podsetnik najviše jednom dnevno (Redis), pa drugi i treći
+# pokušaj, kao i check-fon, ne šalju duplikat. UTC: 8, 10 i 12h je po Beogradu
+# 9, 11 i 13h zimi (10, 12, 14h leti); pre 9h send_push.mjs ionako ne šalje.
+on:
+  schedule:
+    - cron: '17 8,10,12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: podsetnici
+  cancel-in-progress: false
+
+jobs:
+  podsetnici:
+    runs-on: ubuntu-latest
+    env:
+      HAS_PUSH: ${{ secrets.VAPID_PRIVATE_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node
+        if: ${{ env.HAS_PUSH == 'true' }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install Node dependencies
+        if: ${{ env.HAS_PUSH == 'true' }}
+        run: npm ci
+
+      - name: Pošalji podsetnike
+        if: ${{ env.HAS_PUSH == 'true' }}
+        env:
+          NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+          UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+          UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+        run: node scripts/send_push.mjs reminders

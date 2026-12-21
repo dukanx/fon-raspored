@@ -113,15 +113,19 @@ jobs:
           done
           echo "::warning::Sajt ni posle 20 min ne servira nove rokove, push ide svejedno."
 
+      # Node i podsetnici idu i kad provera FON-a padne (npr. 503), jer
+      # podsetnici čitaju rokove iz repoa, ne sa FON-a. Glavni raspored za
+      # podsetnike je podsetnici.yml; ovde je rezerva ako GitHub preskoči
+      # jutarnje runove (send_push.mjs ne šalje isti podsetnik dvaput u danu).
       - name: Set up Node
-        if: ${{ env.HAS_PUSH == 'true' }}
+        if: ${{ !cancelled() && env.HAS_PUSH == 'true' }}
         uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: 'npm'
 
       - name: Install Node dependencies
-        if: ${{ env.HAS_PUSH == 'true' }}
+        if: ${{ !cancelled() && env.HAS_PUSH == 'true' }}
         run: npm ci
 
       - name: Send push notifications
@@ -132,6 +136,14 @@ jobs:
           VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
           UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
           UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
-        run: |
-          node scripts/send_push.mjs new
-          node scripts/send_push.mjs reminders
+        run: node scripts/send_push.mjs new
+
+      - name: Podsetnici za prijavu
+        if: ${{ !cancelled() && env.HAS_PUSH == 'true' }}
+        env:
+          NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+          UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+          UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+        run: node scripts/send_push.mjs reminders
