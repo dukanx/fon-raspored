@@ -26,7 +26,7 @@ describe('porukeOIzmenamaRokova', () => {
   it('nov i izmenjen rok u istom prolazu: svaki svoju', () => {
     const stavke = [{ rok: 'Prvi zimski kolokvijum 2026/27', tip: 'kolokvijum' }, izmenaJan(['Marketing'])]
     expect(porukeONovimRokovima(stavke, rokovi).map(p => p.title)).toEqual(['Raspored kolokvijuma'])
-    expect(porukeOIzmenamaRokova(stavke, rokovi).map(p => p.title)).toEqual(['Izmenjen raspored ispita'])
+    expect(porukeOIzmenamaRokova(stavke, rokovi).map((p: { title: string }) => p.title)).toEqual(['Izmenjen raspored ispita'])
   })
 
   it('naslov po tipu roka', () => {
