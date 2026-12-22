@@ -381,7 +381,15 @@ def main():
             if not stop and tip == 'ispit' and pdf_name.lower().endswith('.pdf'):
                 import fon_exam_parser
                 import llm_provera
-                razlike = llm_provera.proveri_ispit(pdf_path, lambda: fon_exam_parser.parse_ispit(str(pdf_path)))
+                # Datumi prijave i reklamacije kako ih je parser upisao u rok
+                # (od prijave zavise podsetnici koji idu svima).
+                upisan = next(iter(promenjeni_rokovi(pre_spajanja, ROKOVI_FILE)), None)
+                zaglavlje = None if upisan is None else {
+                    'prijava_datumi': upisan.get('prijava_datumi') or [],
+                    'reklamacija_datum': upisan.get('reklamacija_datum'),
+                }
+                razlike = llm_provera.proveri_ispit(pdf_path, lambda: fon_exam_parser.parse_ispit(str(pdf_path)),
+                                                    zaglavlje_parsera=zaglavlje)
                 if razlike:
                     stop.append('\n'.join(razlike))
             if stop:
