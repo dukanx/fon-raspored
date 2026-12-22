@@ -9,6 +9,8 @@ from urllib.parse import urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 
+from merge_rok import _subject_key
+
 PAGES = {
     'kolokvijum': 'https://oas.fon.bg.ac.rs/raspored-kolokvijuma/',
     'ispit':      'https://oas.fon.bg.ac.rs/raspored-ispita/',
@@ -119,9 +121,9 @@ NAJMANJE_OD_STAROG = 0.5
 
 
 def kljuc_predmeta(naziv):
-    """Isti ključ kao merge_rok._subject_key: 'Matematika  3' i 'Matematika3'
+    """Ključ kojim merge_rok spaja predmete: 'Matematika  3' i 'Matematika3'
     su isti predmet, pa razlika samo u razmacima nije izmena."""
-    return re.sub(r'[^0-9a-zšđžčć]', '', (naziv or '').lower())
+    return _subject_key(naziv or '')
 
 
 def _termin(e):

@@ -40,7 +40,7 @@ describe('porukaOIzmeniRoka: ko dobija i šta piše', () => {
 
   it('student koji prati promenjen predmet dobija samo svoj predmet', () => {
     expect(porukaOIzmeniRoka(p.izmena, { rokPredmeti: ['Marketing', 'Ekonomija'] }))
-      .toBe('Januarski. Promenjeno: Marketing.')
+      .toBe('Januarski. Izmenjen termin: Marketing.')
   })
 
   it('student koji ne prati nijedan promenjen predmet ne dobija ništa', () => {
@@ -53,31 +53,31 @@ describe('porukaOIzmeniRoka: ko dobija i šta piše', () => {
 
   it('pretplata bez spiska (stara aplikacija) dobija sve promenjene predmete', () => {
     expect(porukaOIzmeniRoka(p.izmena, { grupa: 'B1', predmeti: ['Ekonomija'] }))
-      .toBe('Januarski. Promenjeno: Marketing, Matematika 3.')
-    expect(porukaOIzmeniRoka(p.izmena, {})).toBe('Januarski. Promenjeno: Marketing, Matematika 3.')
+      .toBe('Januarski. Izmenjeni termini: Marketing, Matematika 3.')
+    expect(porukaOIzmeniRoka(p.izmena, {})).toBe('Januarski. Izmenjeni termini: Marketing, Matematika 3.')
   })
 
   it('predmet iz prošle godine se broji (zato je spisak sa Rokova, ne samo čekirani)', () => {
     expect(porukaOIzmeniRoka(p.izmena, { predmeti: ['Teorija verovatnoće'], rokPredmeti: ['Teorija verovatnoće', 'Matematika 3'] }))
-      .toBe('Januarski. Promenjeno: Matematika 3.')
+      .toBe('Januarski. Izmenjen termin: Matematika 3.')
   })
 
   it('student koji prati više od tri promenjena: tri i "još N"', () => {
     const mnogo = jedna(izmenaJan(['A', 'B', 'C', 'D', 'E']))
     expect(porukaOIzmeniRoka(mnogo.izmena, { rokPredmeti: ['A', 'B', 'C', 'D', 'E'] }))
-      .toBe('Januarski. Promenjeno: A, B, C i još 2.')
+      .toBe('Januarski. Izmenjeni termini: A, B, C i još 2.')
   })
 
   it('stara pretplata i mnogo promenjenih: samo broj, ne nasumični predmeti po abecedi', () => {
     const mnogo = jedna(izmenaJan(['A', 'B', 'C', 'D', 'E']))
     expect(porukaOIzmeniRoka(mnogo.izmena, { predmeti: ['E'] }))
-      .toBe('Januarski. Promenjeni termini za 5 predmeta, proveri svoje.')
+      .toBe('Januarski. Izmenjeni termini za 5 predmeta, proveri svoje.')
   })
 
   it('stara pretplata, mnogo promenjenih i nova prijava', () => {
     const mnogo = jedna(izmenaJan(['A', 'B', 'C', 'D'], true))
     expect(porukaOIzmeniRoka(mnogo.izmena, {}))
-      .toBe('Januarski. Promenjeni termini za 4 predmeta, proveri svoje. Nova prijava: 22-25. 12.')
+      .toBe('Januarski. Izmenjeni termini za 4 predmeta, proveri svoje. Nova prijava: 22-25. 12.')
   })
 
   it('promenjena prijava ide svima, i onima bez promenjenog predmeta', () => {
@@ -85,7 +85,7 @@ describe('porukaOIzmeniRoka: ko dobija i šta piše', () => {
     expect(porukaOIzmeniRoka(pr.izmena, { rokPredmeti: ['Ekonomija'] }))
       .toBe('Januarski. Nova prijava: 22-25. 12.')
     expect(porukaOIzmeniRoka(pr.izmena, { rokPredmeti: ['Marketing'] }))
-      .toBe('Januarski. Promenjeno: Marketing. Nova prijava: 22-25. 12.')
+      .toBe('Januarski. Izmenjen termin: Marketing. Nova prijava: 22-25. 12.')
   })
 
   it('samo prijava, bez promenjenih predmeta', () => {

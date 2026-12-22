@@ -10,6 +10,16 @@ const VRSTA = { ispit: 'ispita', kolokvijum: 'kolokvijuma' }
 // "05.11.2026." -> [5, 11]
 const danMesec = s => s.split('.').slice(0, 2).map(Number)
 
+// Najviše tri predmeta po imenu, ostali kao broj: "A, B, C i još 2". Isto u
+// porukama o izmeni rasporeda nastave (ciljanje.mjs) i o izmeni roka.
+export const NAJVISE_NAVEDENIH = 3
+
+export function spisak(nazivi) {
+  const navedeni = nazivi.slice(0, NAJVISE_NAVEDENIH).join(', ')
+  const ostalo = nazivi.length - NAJVISE_NAVEDENIH
+  return ostalo > 0 ? `${navedeni} i još ${ostalo}` : navedeni
+}
+
 // ["05.11.2026.", "08.11.2026."] -> "5-8. 11.", a preko meseca "30. 11. - 2. 12."
 export function opsegPrijave(datumi) {
   const [d1, m1] = danMesec(datumi[0])
@@ -79,14 +89,6 @@ export function porukeONovimRokovima(novi, rokovi) {
 // (porukaOIzmeniRoka), jer svako vidi samo svoje predmete.
 
 const NASLOV_IZMENE = { ispit: 'Izmenjen raspored ispita', kolokvijum: 'Izmenjen raspored kolokvijuma' }
-const NAJVISE_NAVEDENIH = 3
-
-function spisak(predmeti) {
-  const navedeni = predmeti.slice(0, NAJVISE_NAVEDENIH).join(', ')
-  const ostalo = predmeti.length - NAJVISE_NAVEDENIH
-  return ostalo > 0 ? `${navedeni} i još ${ostalo}` : navedeni
-}
-
 export function porukeOIzmenamaRokova(izmenjeni, rokovi) {
   return izmenjeni.filter(r => r.izmena).map(r => ({
     title: NASLOV_IZMENE[r.tip] ?? NASLOV_IZMENE.kolokvijum,
@@ -113,8 +115,10 @@ export function porukaOIzmeniRoka(izmena, sub) {
   // Bez spiska se ne zna šta student prati, pa bi prva tri predmeta po
   // abecedi bila nasumična (22. 12: "Analitika lanaca snabdevanja, ... i još
   // 60"). Tada samo broj, osim kad je promenjenih malo.
-  if (!prati && moji.length > NAJVISE_NAVEDENIH) delovi.push(`Promenjeni termini za ${moji.length} predmeta, proveri svoje.`)
-  else if (moji.length > 0) delovi.push(`Promenjeno: ${spisak(moji)}.`)
+  // Isti tekst kao kod izmene rasporeda nastave (ciljanje.mjs).
+  if (!prati && moji.length > NAJVISE_NAVEDENIH) delovi.push(`Izmenjeni termini za ${moji.length} predmeta, proveri svoje.`)
+  else if (moji.length === 1) delovi.push(`Izmenjen termin: ${moji[0]}.`)
+  else if (moji.length > 1) delovi.push(`Izmenjeni termini: ${spisak(moji)}.`)
   // Prijava važi za sve koji polažu u tom roku.
   if (izmena.prijava.length > 0) delovi.push(`Nova prijava: ${opsegPrijave(izmena.prijava)}`)
   return delovi.length > 0 ? `${izmena.rok}. ${delovi.join(' ')}` : null

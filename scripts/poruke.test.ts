@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { porukeONovimRokovima, opsegPrijave, spojiNazive } from './poruke.mjs'
+import { porukeONovimRokovima, opsegPrijave, spojiNazive, spisak } from './poruke.mjs'
 
 const rokovi = [
   { rok: 'Prvi zimski kolokvijum 2026/27', prijava_datumi: ['05.11.2026.', '08.11.2026.'] },
@@ -53,5 +53,13 @@ describe('pomoćne', () => {
   })
   it('nazivi bez zajedničkog kraja se nabrajaju', () => {
     expect(spojiNazive(['Junski', 'Julski'])).toBe('Junski i julski')
+  })
+})
+
+describe('spisak', () => {
+  it('do tri po imenu, ostali kao broj', () => {
+    expect(spisak(['A'])).toBe('A')
+    expect(spisak(['A', 'B', 'C'])).toBe('A, B, C')
+    expect(spisak(['A', 'B', 'C', 'D', 'E'])).toBe('A, B, C i još 2')
   })
 })
