@@ -32,6 +32,8 @@ export type PushPodaci = {
   godina: string
   grupa: string
   predmeti?: string[]
+  // Predmeti koje student vidi na Rokovima (v. lib/rokovi predmetiStudenta).
+  rokPredmeti?: string[]
   dodati: { godina: number; grupe: string[]; predmet: string; tip: 'P' | 'V' }[]
 }
 

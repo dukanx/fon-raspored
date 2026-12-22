@@ -1,9 +1,10 @@
 // Pretplata na Web Push notifikacije (ranije Server Action u app/actions.ts).
 // Pretplate su u Redis hash-u: field = endpoint, value = JSON(subscription).
 // Endpoint je jedinstven po uređaju/browseru pa služi kao prirodni ključ.
-// Uz pretplatu se pamte godina, grupa, čekirani predmeti i dodati termini (ako
-// ih ima), da notifikacija o izmeni rasporeda stigne samo onima kojima se
-// promenilo nešto njihovo (scripts/ciljanje.mjs).
+// Uz pretplatu se pamte godina, grupa, čekirani predmeti, predmeti sa Rokova i
+// dodati termini (ako ih ima), da notifikacija o izmeni rasporeda ili roka
+// stigne samo onima kojima se promenilo nešto njihovo (scripts/ciljanje.mjs,
+// scripts/poruke.mjs).
 import { Redis } from '@upstash/redis'
 import { json, type Ctx } from '../../lib/funkcije'
 
@@ -31,6 +32,7 @@ type Pretplata = {
   godina?: unknown
   grupa?: unknown
   predmeti?: unknown
+  rokPredmeti?: unknown
   dodati?: unknown
 }
 
@@ -40,12 +42,16 @@ const oznaka = (v: unknown) => (typeof v === 'string' && /^[\w-]{1,8}$/.test(v) 
 // Granice su daleko iznad stvarnih (student ima desetak predmeta), samo da
 // pretplata ne bi mogla da naraste u Redis-u.
 const NAJVISE_PREDMETA = 60
+// Rokovi sabiraju i prošle godine i drugi semestar, pa ih ima više.
+const NAJVISE_ROK_PREDMETA = 150
 const NAJVISE_DODATIH = 40
 const naziv = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= 150
 
 // Čekirani predmeti; ništa ako nisu poslati (tada se notifikacija šalje po grupi).
-function predmeti(v: unknown): string[] | undefined {
-  if (!Array.isArray(v) || v.length > NAJVISE_PREDMETA || !v.every(naziv)) return undefined
+// Isto i za predmete sa Rokova (rokPredmeti): bez njih poruka o izmenjenom
+// roku ide svima.
+function predmeti(v: unknown, najvise = NAJVISE_PREDMETA): string[] | undefined {
+  if (!Array.isArray(v) || v.length > najvise || !v.every(naziv)) return undefined
   return v
 }
 
@@ -72,6 +78,7 @@ export async function onRequestPost({ request, env }: Ctx) {
     godina: oznaka(body.godina),
     grupa: oznaka(body.grupa),
     predmeti: predmeti(body.predmeti),
+    rokPredmeti: predmeti(body.rokPredmeti, NAJVISE_ROK_PREDMETA),
     dodati: dodati(body.dodati),
   }
   return uRedisu(env, r => r.hset(SUBS_KEY, { [sub.endpoint]: JSON.stringify(sub) }))

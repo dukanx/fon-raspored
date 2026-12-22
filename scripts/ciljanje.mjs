@@ -6,19 +6,14 @@
 // Pretplata (functions/api/push.ts) ima `godina` i `grupa`, a novija i
 // `predmeti` (čekirani) i `dodati` (termini iz drugih grupa, v. lib/dodatiTermini).
 
+import { spisak } from './poruke.mjs'
+
 const OPSTA = 'Proveri svoje termine i sale, a ako su dodati novi predmeti, čekiraj one koje slušaš.'
-const NAJVISE_NAVEDENIH = 3
 
 // "Matematika 1|V" -> "Matematika 1 (V)"
 const naziv = pt => {
   const i = pt.lastIndexOf('|')
   return `${pt.slice(0, i)} (${pt.slice(i + 1)})`
-}
-
-function spisak(predmeti) {
-  const navedeni = predmeti.slice(0, NAJVISE_NAVEDENIH).map(naziv).join(', ')
-  const ostalo = predmeti.length - NAJVISE_NAVEDENIH
-  return ostalo > 0 ? `${navedeni} i još ${ostalo}` : navedeni
 }
 
 // Tekst poruke za pretplatu, ili null kad se ništa njeno nije promenilo.
@@ -48,8 +43,8 @@ export function porukaOIzmeni(izmene, sub) {
 
   const novi = moja?.novi ?? []
   const delovi = []
-  if (pogodjeni.size === 1) delovi.push(`Izmenjen termin: ${spisak([...pogodjeni])}.`)
-  else if (pogodjeni.size > 1) delovi.push(`Izmenjeni termini: ${spisak([...pogodjeni].sort())}.`)
+  if (pogodjeni.size === 1) delovi.push(`Izmenjen termin: ${spisak([...pogodjeni].map(naziv))}.`)
+  else if (pogodjeni.size > 1) delovi.push(`Izmenjeni termini: ${spisak([...pogodjeni].sort().map(naziv))}.`)
   if (novi.length > 0) delovi.push('Dodati su novi predmeti, čekiraj one koje slušaš.')
   return delovi.length > 0 ? delovi.join(' ') : null
 }

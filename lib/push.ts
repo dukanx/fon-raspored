@@ -4,6 +4,7 @@
 // da se logika oko dozvola, VAPID-a i service workera ne duplira na dva mesta.
 import { subscribeUser, unsubscribeUser, type PushPodaci } from '@/lib/backend'
 import { app, byGroup, saved, session } from '@/lib/storage'
+import { predmetiStudenta } from '@/lib/rokovi'
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
@@ -69,11 +70,17 @@ export async function getPushSubscription(): Promise<PushSubscription | null> {
 // Studentova godina i grupa (sačuvana, a ako je nema, iz sesije), čekirani
 // predmeti i dodati termini. Dodat termin bez godine (zapis od pre oktobra
 // 2026) se ne šalje dok ga Raspored ne dopuni (lib/dodatiTermini).
+// rokPredmeti su predmeti koje student vidi na Rokovima (čekirani, iz prošlih
+// godina, iz drugog semestra, dodati termini i istorija izbora), da poruka o
+// izmenjenom roku stigne onima čiji je predmet promenjen (scripts/poruke.mjs).
+// Bez školske godine, pa je spisak širi, nikad uži: bolje poruka više nego
+// propušten pomeren ispit.
 function mojiPodaci(): PushPodaci | null {
   const godina = saved.year.get() ?? session.year.get()
   const grupa = saved.group.get() ?? session.group.get()
   if (!godina || !grupa) return null
   const cekirani = byGroup.subjects(grupa).get()
+  const rokPredmeti = predmetiStudenta(grupa)
   const dodati = byGroup.extra(grupa).get().flatMap(t =>
     t.godina ? [{ godina: t.godina, grupe: t.groups, predmet: t.subject, tip: t.type_short }] : []
   )
@@ -81,6 +88,7 @@ function mojiPodaci(): PushPodaci | null {
     godina,
     grupa,
     ...(Object.keys(cekirani).length > 0 && { predmeti: Object.keys(cekirani).filter(s => cekirani[s]).sort() }),
+    ...(rokPredmeti && { rokPredmeti: [...rokPredmeti].sort() }),
     dodati,
   }
 }

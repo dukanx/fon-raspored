@@ -2,7 +2,8 @@
 // Pokreće se iz GitHub Actions-a (Node). Pretplate čita iz Upstash Redisa,
 // šalje preko VAPID-a, i čisti mrtve pretplate (HTTP 404/410).
 //
-//   node scripts/send_push.mjs new         -> "Raspored kolokvijuma" / "Raspored ispita", jedna po tipu
+//   node scripts/send_push.mjs new         -> "Raspored kolokvijuma" / "Raspored ispita", jedna po tipu,
+//                                             i "Izmenjen raspored ..." onima koji prate promenjen predmet
 //                                             (čita pending_notify.json, v. poruke.mjs)
 //   node scripts/send_push.mjs reminders   -> podsetnici dan pred početak/kraj prijave (čita rokovi.json)
 //   node scripts/send_push.mjs nastava "Zimski 2026/27"
@@ -21,7 +22,7 @@ import { dirname, join } from 'node:path'
 import webpush from 'web-push'
 import { Redis } from '@upstash/redis'
 import { porukaOIzmeni } from './ciljanje.mjs'
-import { porukeONovimRokovima } from './poruke.mjs'
+import { porukeONovimRokovima, porukeOIzmenamaRokova, porukaOIzmeniRoka } from './poruke.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const SUBS_KEY = 'push:subs'
@@ -78,7 +79,16 @@ function newRokPayloads() {
     return []
   }
   const rokovi = existsSync(ROKOVI_FILE) ? JSON.parse(readFileSync(ROKOVI_FILE, 'utf-8')) : []
-  return porukeONovimRokovima(roks, rokovi)
+  return [...porukeONovimRokovima(roks, rokovi), ...porukeOIzmenamaRokova(roks, rokovi)]
+}
+
+// Nov rok ide svima isti; izmenjen samo onima koji prate promenjen predmet,
+// sa njihovim predmetima u tekstu (v. poruke.mjs).
+function zaRokove(payload, sub) {
+  if (!payload.izmena) return payload
+  const body = porukaOIzmeniRoka(payload.izmena, sub)
+  if (!body) return null
+  return { title: payload.title, body, url: payload.url, tag: payload.tag }
 }
 
 function reminderPayloads() {
@@ -245,7 +255,10 @@ async function dedupeNastava(payloads) {
 const mode = process.argv[2]
 let payloads = []
 let za
-if (mode === 'new') payloads = newRokPayloads()
+if (mode === 'new') {
+  payloads = newRokPayloads()
+  za = zaRokove
+}
 else if (mode === 'reminders') {
   if (hourBelgrade() < PODSETNICI_OD_SATA) {
     console.log(`Podsetnici idu od ${PODSETNICI_OD_SATA}h po Beogradu, sada je ranije.`)
