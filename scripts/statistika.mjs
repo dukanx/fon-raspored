@@ -70,6 +70,7 @@ export function daniZaKohorte(poDanu, danas) {
 // poDanu: { 'YYYY-MM-DD': { novi: '3', ... } | null } za izabrani period;
 // dodatniDani: isti oblik, dani van perioda (daniZaKohorte), samo za veličinu
 // kohorti; danas: za kohorte čija je nedelja starija od čuvanja.
+/** @param {string | null} [danas] */
 export function izvestaj(poDanu, pretplata, dodatniDani = {}, danas = null) {
   const redovi = []
   const ukupno = { novi: 0, izabrao: 0, izabrao_prvi_dan: 0, vratio: 0, notifikacije: 0 }
