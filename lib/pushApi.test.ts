@@ -47,6 +47,23 @@ describe('POST /api/push', () => {
     expect(sub.predmeti).toBeUndefined()
   })
 
+  it('pamti predmete sa Rokova (i iz prošlih godina), za poruku o izmenjenom roku', async () => {
+    const { sub } = await pretplati({ ...osnova, predmeti: ['Matematika 3'], rokPredmeti: ['Ekonomija', 'Matematika 3'] })
+    expect(sub.rokPredmeti).toEqual(['Ekonomija', 'Matematika 3'])
+  })
+
+  it('bez predmeta sa Rokova ih nema ni u pretplati (tada poruka o izmeni ide svima)', async () => {
+    const { sub } = await pretplati({ ...osnova, predmeti: ['Matematika 3'] })
+    expect(sub.rokPredmeti).toBeUndefined()
+  })
+
+  it('predmeta sa Rokova sme više nego čekiranih, ali ne neograničeno', async () => {
+    const sto = Array.from({ length: 100 }, (_, i) => `P${i}`)
+    expect((await pretplati({ ...osnova, rokPredmeti: sto })).sub.rokPredmeti).toEqual(sto)
+    const previse = Array.from({ length: 200 }, (_, i) => `P${i}`)
+    expect((await pretplati({ ...osnova, rokPredmeti: previse })).sub.rokPredmeti).toBeUndefined()
+  })
+
   it('bez endpoint-a odbija', async () => {
     expect((await pretplati({ keys: {} })).status).toBe(400)
   })

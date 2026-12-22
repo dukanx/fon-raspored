@@ -106,6 +106,102 @@ def promenjeni_rokovi(pre_spajanja, putanja):
     return [r for r in posle if r not in pre]
 
 
+# --- Šta javiti kad rok stigne (nov, izmenjen ili isti) ----------------------
+# Odluka se donosi po terminima u rokovi.json, ne po fajlu: FON ispravku nekad
+# okači pod novim imenom fajla (PrviZimskiKolokvijum-2026-27-ver2.docx), a
+# nekad zameni fajl pod istom adresom. Ranije je nov fajl uvek slao "Raspored
+# ispita" kao prvi put (izgledalo kao bag), a zamenjen nije slao ništa ni kad
+# su termini stvarno promenjeni.
+
+# Ako izmenjen rok ima manje od ove polovine termina koje je imao, fajl je
+# verovatno nepotpun ili pogrešno pročitan, pa se ne objavljuje.
+NAJMANJE_OD_STAROG = 0.5
+
+
+def kljuc_predmeta(naziv):
+    """Isti ključ kao merge_rok._subject_key: 'Matematika  3' i 'Matematika3'
+    su isti predmet, pa razlika samo u razmacima nije izmena."""
+    return re.sub(r'[^0-9a-zšđžčć]', '', (naziv or '').lower())
+
+
+def _termin(e):
+    """Termin bez naziva predmeta, sa salama u stalnom redu, za poređenje."""
+    t = {k: v for k, v in e.items() if k != 'subject'}
+    if isinstance(t.get('rooms'), list):
+        t['rooms'] = sorted(t['rooms'])
+    if isinstance(t.get('note'), str):
+        t['note'] = t['note'].strip()
+    return json.dumps(t, sort_keys=True, ensure_ascii=False)
+
+
+def _po_predmetu(rok):
+    """{ključ predmeta: (naziv, sortirani termini)}"""
+    out = {}
+    for e in rok.get('entries', []):
+        k = kljuc_predmeta(e.get('subject'))
+        naziv, termini = out.get(k, (e.get('subject'), []))
+        out[k] = (naziv, termini + [_termin(e)])
+    return {k: (n, sorted(t)) for k, (n, t) in out.items()}
+
+
+def izmena_roka(stari, novi):
+    """Šta se promenilo između dve verzije istog roka.
+
+    {'predmeti': [nazivi čiji su termini promenjeni, dodati ili uklonjeni],
+     'prijava': da li je promenjen datum prijave}, ili None kad je sve isto.
+    Prijava se računa kao promenjena samo kad nova verzija ima datume prijave:
+    ako ih parser ovaj put nije pročitao, to nije vest za studente."""
+    s, n = _po_predmetu(stari), _po_predmetu(novi)
+    predmeti = sorted(
+        (n.get(k) or s.get(k))[0]
+        for k in s.keys() | n.keys()
+        if s.get(k, (None, []))[1] != n.get(k, (None, []))[1]
+    )
+    nova_prijava = novi.get('prijava_datumi') or []
+    prijava = bool(nova_prijava) and nova_prijava != (stari.get('prijava_datumi') or [])
+    if not predmeti and not prijava:
+        return None
+    return {'predmeti': predmeti, 'prijava': prijava}
+
+
+def _stari_rok(pre, rok):
+    """Verzija istog roka pre spajanja (merge_rok čuva naziv iz JSON-a)."""
+    return next((r for r in pre if r.get('tip') == rok.get('tip') and r.get('rok') == rok.get('rok')), None)
+
+
+def sta_javiti(pre_spajanja, putanja):
+    """Notifikacije za rok koji je ovaj fajl upisao: nov rok -> {'rok', 'tip'}
+    (kao ranije), izmenjen -> isto plus 'izmena', a isti termini -> ništa."""
+    pre = json.loads(pre_spajanja) if pre_spajanja else []
+    out = []
+    for r in promenjeni_rokovi(pre_spajanja, putanja):
+        stari = _stari_rok(pre, r)
+        if stari is None:
+            out.append({'rok': r['rok'], 'tip': r['tip']})
+            continue
+        izmena = izmena_roka(stari, r)
+        if izmena:
+            out.append({'rok': r['rok'], 'tip': r['tip'], 'izmena': izmena})
+    return out
+
+
+def smanjeni_rokovi(pre_spajanja, putanja):
+    """Razlozi za zaustavljanje kad izmenjen rok izgubi više od polovine termina.
+    merge_rok zamenjuje ceo rok novim fajlom, pa bi nepotpun fajl obrisao
+    ostale termine i poslao "Izmenjen" za predmete kojih više nema."""
+    pre = json.loads(pre_spajanja) if pre_spajanja else []
+    razlozi = []
+    for r in promenjeni_rokovi(pre_spajanja, putanja):
+        stari = _stari_rok(pre, r)
+        if not stari:
+            continue
+        bilo, sada = len(stari.get('entries', [])), len(r.get('entries', []))
+        if bilo and sada < bilo * NAJMANJE_OD_STAROG:
+            razlozi.append(f"rok '{r['rok']}' je imao {bilo} termina, a nova verzija ima {sada}, "
+                           'verovatno je fajl nepotpun ili pogrešno pročitan')
+    return razlozi
+
+
 def set_commit_msg(msg):
     github_env = os.environ.get('GITHUB_ENV')
     if github_env:
@@ -143,6 +239,7 @@ def main():
     new_pdfs = 0
     total_entries = 0
     new_roks = []
+    novi_fajlovi = set()  # (naziv roka, tip) novih fajlova u ovom prolazu
     errors = []
     greske = []  # nepročitani PDF-ovi -> GRESKE_FILE
     GRESKE_FILE.unlink(missing_ok=True)
@@ -266,9 +363,10 @@ def main():
                 stop.append(f'{len(neprocitani)} redova tabele nije pročitano:\n' + '\n'.join(neprocitani[:20]))
             # Dva nova fajla sa istim nazivom roka: merge_rok bi drugim pregazio
             # termine prvog (decembar 2026: februarski je pročitan kao januarski).
-            if not izmenjen and any(r['rok'] == (rok_name or pdf_name) and r['tip'] == tip for r in new_roks):
+            if not izmenjen and (rok_name or pdf_name, tip) in novi_fajlovi:
                 stop.append(f"isti naziv roka '{rok_name}' kao drugi nov fajl u ovom prolazu, "
                             'pa bi termini prethodnog bili pregaženi')
+            stop.extend(smanjeni_rokovi(pre_spajanja, ROKOVI_FILE))
             # Proverava se rok koji je ovaj fajl dodao ili promenio (merge_rok
             # zadržava stari naziv iz JSON-a, pa se ne traži po rok_name).
             for r in promenjeni_rokovi(pre_spajanja, ROKOVI_FILE):
@@ -291,10 +389,12 @@ def main():
             if verzija(odgovor):
                 nove_verzije[href] = verzija(odgovor)
             new_pdfs += 1
-            # Izmenjen fajl samo osveži termine (bez notifikacije "Raspored ...").
+            # Nov rok, izmenjeni termini ili ništa, po onome što je fajl upisao
+            # (v. sta_javiti), bez obzira na to da li je fajl nov ili zamenjen.
+            new_roks.extend(sta_javiti(pre_spajanja, ROKOVI_FILE))
             if izmenjen:
                 continue
-            new_roks.append({'rok': rok_name or pdf_name, 'tip': tip})
+            novi_fajlovi.add((rok_name or pdf_name, tip))
             new_known.append(href)
 
     # --- Da otkaz ne bi prošao kao uredan prolaz -------------------------------
@@ -338,14 +438,16 @@ def main():
         print('Nema novih ni izmenjenih fajlova.')
         return
 
-    # Zapiši nove rokove da ih send_push.mjs pošalje kao notifikacije (izmenjen
-    # fajl pod istom adresom samo osveži termine, bez notifikacije).
+    # Zapiši nove i izmenjene rokove da ih send_push.mjs pošalje kao
+    # notifikacije (rok sa istim terminima se ne zapisuje, v. sta_javiti).
     if new_roks:
         PENDING_NOTIFY_FILE.write_text(
             json.dumps(new_roks, indent=2, ensure_ascii=False), encoding='utf-8'
         )
 
     commit_msg = f'auto: rokovi sa FON-a ({new_pdfs} fajl{"" if new_pdfs == 1 else "a"}, {total_entries} unosa)'
+    if not new_roks:
+        commit_msg += ' (termini isti, bez notifikacije)'
     if pruned:
         commit_msg += f' (+ očišćeno {len(pruned)} starih)'
     set_commit_msg(commit_msg)

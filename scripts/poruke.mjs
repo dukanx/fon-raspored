@@ -37,7 +37,8 @@ export function spojiNazive(nazivi) {
 // `novi`: [{ rok, tip }] iz pending_notify.json; `rokovi`: rokovi.json (datumi prijave).
 export function porukeONovimRokovima(novi, rokovi) {
   const poTipu = new Map()
-  for (const r of novi) {
+  // Izmenjeni rokovi imaju svoju poruku (porukeOIzmenamaRokova).
+  for (const r of novi.filter(x => !x.izmena)) {
     const nazivi = poTipu.get(r.tip) ?? []
     // Isti naziv dvaput ne sme da da "Januarski i januarski" (v. check_fon.py).
     if (!nazivi.includes(r.rok)) poTipu.set(r.tip, [...nazivi, r.rok])
@@ -68,4 +69,49 @@ export function porukeONovimRokovima(novi, rokovi) {
       tag: `rok-${nazivi.join('-')}`,
     }
   })
+}
+
+// --- Izmenjen rok (check_fon.py: sta_javiti) ----------------------------------
+//
+// Rok koji je FON ponovo okačio sa drugačijim terminima. `izmenjeni`: stavke iz
+// pending_notify.json sa `izmena: { predmeti, prijava }`. Rok sa istim
+// terminima ovde ni ne stiže. Tekst se piše za svaku pretplatu posebno
+// (porukaOIzmeniRoka), jer svako vidi samo svoje predmete.
+
+const NASLOV_IZMENE = { ispit: 'Izmenjen raspored ispita', kolokvijum: 'Izmenjen raspored kolokvijuma' }
+const NAJVISE_NAVEDENIH = 3
+
+function spisak(predmeti) {
+  const navedeni = predmeti.slice(0, NAJVISE_NAVEDENIH).join(', ')
+  const ostalo = predmeti.length - NAJVISE_NAVEDENIH
+  return ostalo > 0 ? `${navedeni} i još ${ostalo}` : navedeni
+}
+
+export function porukeOIzmenamaRokova(izmenjeni, rokovi) {
+  return izmenjeni.filter(r => r.izmena).map(r => ({
+    title: NASLOV_IZMENE[r.tip] ?? NASLOV_IZMENE.kolokvijum,
+    url: '/rokovi',
+    tag: `rok-izmena-${r.rok}`,
+    izmena: {
+      rok: r.rok,
+      predmeti: r.izmena.predmeti ?? [],
+      // Datumi prijave iz novog rokovi.json, samo kad su promenjeni.
+      prijava: r.izmena.prijava ? (rokovi.find(x => x.rok === r.rok && x.tip === r.tip)?.prijava_datumi ?? []) : [],
+    },
+  }))
+}
+
+// Tekst za jednu pretplatu, ili null kad se ništa njeno nije promenilo.
+// `rokPredmeti` (lib/push.ts) su predmeti koje student vidi na Rokovima:
+// čekirani, iz prošlih godina, iz drugog semestra i dodati termini. Pretplata
+// bez tog spiska (stara aplikacija, ili student još nije birao predmete) dobija
+// poruku uvek: bolje jedna poruka više nego propušten pomeren ispit.
+export function porukaOIzmeniRoka(izmena, sub) {
+  const prati = Array.isArray(sub?.rokPredmeti) ? new Set(sub.rokPredmeti) : null
+  const moji = prati ? izmena.predmeti.filter(p => prati.has(p)) : izmena.predmeti
+  const delovi = []
+  if (moji.length > 0) delovi.push(`Promenjeno: ${spisak(moji)}.`)
+  // Prijava važi za sve koji polažu u tom roku.
+  if (izmena.prijava.length > 0) delovi.push(`Nova prijava: ${opsegPrijave(izmena.prijava)}`)
+  return delovi.length > 0 ? `${izmena.rok}. ${delovi.join(' ')}` : null
 }
