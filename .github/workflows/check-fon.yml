@@ -29,10 +29,14 @@ jobs:
           cache: 'pip'
 
       - name: Install dependencies
-        run: pip install pdfplumber pymupdf requests beautifulsoup4
+        run: pip install pdfplumber pymupdf requests beautifulsoup4 "google-genai>=3.9,<4"
 
       - name: Check and parse new PDFs
         id: check
+        # Gemini druga provera ispitnih PDF-ova (scripts/llm_provera.py).
+        # Bez ovog secreta provera se preskače, a rokovi idu samo preko parsera.
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python scripts/check_fon.py
 
       # PDF koji je skinut, a nije pročitan, inače pada tiho svaki dan (ostaje u

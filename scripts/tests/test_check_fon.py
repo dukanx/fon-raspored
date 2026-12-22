@@ -104,7 +104,9 @@ def _postavi(monkeypatch, tmp_path, pdfovi, rezultat_spajanja):
     monkeypatch.setattr(cf, 'PAGES', {'ispit': 'https://oas.fon.bg.ac.rs/raspored-ispita/'})
     monkeypatch.setattr(cf, 'prune_rokovi', lambda: [])
     monkeypatch.setenv('GITHUB_ENV', str(tmp_path / 'env'))
+    monkeypatch.delenv('GEMINI_API_KEY', raising=False)
     monkeypatch.setattr('pathlib.Path.write_bytes', _samo_tmp(tmp_path), raising=True)
+    monkeypatch.setattr('pathlib.Path.read_bytes', _citaj_iz_tmp(tmp_path), raising=True)
 
     def get(url, timeout=None):
         html = ''.join(STRANICA.format(ime=i) for i in pdfovi)
@@ -125,6 +127,15 @@ def _postavi(monkeypatch, tmp_path, pdfovi, rezultat_spajanja):
 
 
 _pravi_write_bytes = cf.Path.write_bytes
+_pravi_read_bytes = cf.Path.read_bytes
+
+
+def _citaj_iz_tmp(tmp_path):
+    def read_bytes(self):
+        if str(self).startswith('/tmp/') and not str(self).startswith(str(tmp_path)):
+            self = tmp_path / self.name
+        return _pravi_read_bytes(self)
+    return read_bytes
 
 
 def _samo_tmp(tmp_path):
@@ -174,3 +185,101 @@ def test_ispravan_rok_ide_u_objavu_i_notifikaciju(monkeypatch, tmp_path):
     assert json.loads((tmp_path / 'pending.json').read_text(encoding='utf-8')) == [{'rok': 'Februarski', 'tip': 'ispit'}]
     assert not (tmp_path / 'greske.json').exists()
     assert 'feb.pdf' in (tmp_path / 'known.json').read_text()
+
+
+# --- Gemini druga provera (llm_provera.py) ---------------------------------
+
+import fon_exam_parser
+import llm_provera
+
+
+def _termin(subject='Matematika 1', date='2027-02-01', start='09:00', rooms=('Amfiteatar 1',)):
+    return {'subject': subject, 'type': 'P', 'date': date, 'start': start, 'end': '11:00',
+            'rooms': list(rooms), 'note': ''}
+
+
+def _gemini(monkeypatch, parser, gemini):
+    monkeypatch.setenv('GEMINI_API_KEY', 'test')
+    monkeypatch.setattr(fon_exam_parser, 'parse_ispit', lambda path, neprocitani=None: parser)
+    monkeypatch.setattr(llm_provera, 'pozovi_gemini', lambda pdf: gemini)
+
+
+def test_gemini_se_ne_slaze_zaustavlja_objavu(monkeypatch, tmp_path):
+    rokovi, pocetno = _postavi(monkeypatch, tmp_path, ['feb.pdf'],
+                               lambda ime: (_rok('Februarski', ['2027-02-01']), []))
+    _gemini(monkeypatch, [_termin()], [_termin(start='10:00')])
+    cf.main()
+    assert json.loads(rokovi.read_text(encoding='utf-8')) == pocetno
+    assert not (tmp_path / 'pending.json').exists()
+    razlog = json.loads((tmp_path / 'greske.json').read_text(encoding='utf-8'))[0]['razlog']
+    assert 'Gemini se ne slaže' in razlog and 'samo parser: matematika 1 P 2027-02-01 09:00' in razlog
+
+
+def test_gemini_se_slaze_rok_ide_u_objavu(monkeypatch, tmp_path):
+    rokovi, _ = _postavi(monkeypatch, tmp_path, ['feb.pdf'],
+                         lambda ime: (_rok('Februarski', ['2027-02-01']), []))
+    # Razlika samo u razmacima, velikim slovima, redosledu sala i napomeni nije greška.
+    g = _termin(subject='matematika  1', rooms=('amfiteatar 1',))
+    g['note'] = 'test'
+    _gemini(monkeypatch, [_termin()], [g])
+    cf.main()
+    assert json.loads((tmp_path / 'pending.json').read_text(encoding='utf-8')) == [{'rok': 'Februarski', 'tip': 'ispit'}]
+    assert not (tmp_path / 'greske.json').exists()
+
+
+def test_bez_kljuca_provera_se_preskace_i_rok_ide(monkeypatch, tmp_path):
+    _postavi(monkeypatch, tmp_path, ['feb.pdf'], lambda ime: (_rok('Februarski', ['2027-02-01']), []))
+    def ne_sme(*a, **k):
+        raise AssertionError('bez ključa se ne zove ni parser ni Gemini')
+    monkeypatch.setattr(fon_exam_parser, 'parse_ispit', ne_sme)
+    monkeypatch.setattr(llm_provera, 'pozovi_gemini', ne_sme)
+    cf.main()
+    assert json.loads((tmp_path / 'pending.json').read_text(encoding='utf-8')) == [{'rok': 'Februarski', 'tip': 'ispit'}]
+
+
+def test_gemini_ne_odgovara_rok_ide_samo_preko_parsera(monkeypatch, tmp_path):
+    _postavi(monkeypatch, tmp_path, ['feb.pdf'], lambda ime: (_rok('Februarski', ['2027-02-01']), []))
+    _gemini(monkeypatch, [_termin()], None)
+    pozivi = []
+    def zauzet(pdf):
+        pozivi.append(1)
+        raise RuntimeError('503 UNAVAILABLE high demand')
+    monkeypatch.setattr(llm_provera, 'pozovi_gemini', zauzet)
+    monkeypatch.setattr(llm_provera.time, 'sleep', lambda s: None)
+    cf.main()
+    assert len(pozivi) == len(llm_provera.PAUZE_PRE_PONOVNOG) + 1
+    assert json.loads((tmp_path / 'pending.json').read_text(encoding='utf-8')) == [{'rok': 'Februarski', 'tip': 'ispit'}]
+
+
+def test_ponavljanje_posle_503_pa_uspeh():
+    odgovori = [RuntimeError('503 UNAVAILABLE'), RuntimeError('429 RESOURCE_EXHAUSTED'), [_termin()]]
+    def poziv(pdf):
+        o = odgovori.pop(0)
+        if isinstance(o, Exception):
+            raise o
+        return o
+    pauze = []
+    assert llm_provera.procitaj_sa_ponavljanjem(b'', poziv, pauze.append) == [_termin()]
+    assert pauze == list(llm_provera.PAUZE_PRE_PONOVNOG[:2])
+
+
+def test_trajna_greska_se_ne_ponavlja():
+    pozivi = []
+    def poziv(pdf):
+        pozivi.append(1)
+        raise RuntimeError('400 INVALID_ARGUMENT API key not valid')
+    assert llm_provera.procitaj_sa_ponavljanjem(b'', poziv, lambda s: None) is None
+    assert len(pozivi) == 1
+
+
+def test_razlike_broji_duplikate():
+    # Isti termin dva puta kod parsera, jednom kod Gemini-ja: to je razlika.
+    assert llm_provera.razlike([_termin(), _termin()], [_termin()])
+    assert llm_provera.razlike([_termin()], [_termin()]) == []
+
+
+def test_cirilica_u_parseru_se_poredi_kao_latinica():
+    # Parser čuva П/У i ćirilične nazive kako pišu u PDF-u; Gemini vraća latinicu.
+    parser = [dict(_termin(subject='Математика 1', rooms=('Амфитеатар 1',)), type='П')]
+    assert llm_provera.razlike(parser, [_termin()]) == []
+    assert llm_provera.razlike([dict(_termin(), type='У')], [_termin()])
