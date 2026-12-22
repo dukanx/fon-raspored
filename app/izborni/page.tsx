@@ -328,13 +328,26 @@ export default function IzbornoPage() {
     !subjects.includes(p) && p.toLowerCase().includes(prevSearch.toLowerCase())
   )
 
-  // "izborni" tag ima smisla samo kad status razlikuje obavezne od izbornih za
-  // ovaj smer. Kad je sve izborno (fini moduli 4. godine), tag bi stajao na
-  // svakom predmetu, pa ga tada nema, a podnaslov to kaže.
+  // Odeljci Obavezni i Izborni umesto podnaslova koji to objašnjava: obavezni
+  // su već čekirani, pa se iz rasporeda vidi šta je ostalo da se izabere.
+  // Obavezni nisu zaključani (položen ili priznat predmet se odčekira).
+  // Podela samo kad status zaista razlikuje obavezne od izbornih za ovaj smer.
   const smartMode = subjects.some(s => status[s] === 'obavezan')
   // "Svi su izborni" samo kad to stvarno piše za svaki predmet, a ne kad meta
   // podataka nema (novi predmeti pre scrape-a).
   const allElective = subjects.length > 0 && subjects.every(s => status[s] === 'izborni')
+  // Bez statusa (novi predmeti pre scrape-a) jedan spisak bez naslova.
+  const odeljci: { naslov: string | null; predmeti: string[] }[] = (
+    smartMode
+      ? [
+          { naslov: 'Obavezni', predmeti: subjects.filter(s => status[s] === 'obavezan') },
+          { naslov: 'Izborni', predmeti: subjects.filter(s => status[s] === 'izborni') },
+          { naslov: 'Ostali', predmeti: subjects.filter(s => status[s] !== 'obavezan' && status[s] !== 'izborni') },
+        ]
+      : [{ naslov: allElective ? 'Izborni' : null, predmeti: subjects }]
+  ).filter(o => o.predmeti.length > 0)
+  // Redosled na ekranu, za ulaznu animaciju red po red kroz odeljke.
+  const redosled = odeljci.flatMap(o => o.predmeti)
 
   if (loadError) {
     return (
@@ -367,13 +380,6 @@ export default function IzbornoPage() {
             )}
           </div>
           <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Moji predmeti</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            {smartMode
-              ? 'Obavezni su već čekirani - čekiraj izborne koje slušaš'
-              : allElective
-                ? 'Na ovom modulu su svi predmeti izborni - čekiraj one koje slušaš'
-                : 'Čekiraj predmete koje slušaš'}
-          </p>
           {electivesPending && (
             <p className="mt-3 rounded-xl bg-amber-100/70 px-3 py-2 text-xs text-pretty text-amber-800 dark:bg-amber-900/30 dark:text-amber-200">
               Raspored izbornih predmeta za tvoj modul još nije objavljen. Kad FON dopuni raspored, stiže ti notifikacija i ovde ih biraš.
@@ -381,30 +387,37 @@ export default function IzbornoPage() {
           )}
         </div>
 
-        <div className="space-y-1 mb-4 max-h-72 overflow-y-auto">
-          {subjects.map((subject, i) => (
-            // Predmeti se pojave jedan za drugim, pošto kartica skoro uđe.
-            <label
-              key={subject}
-              style={stagger(i, 35, 10, 150)}
-              className="anim-up flex items-center gap-3 rounded-xl px-2 py-2.5
-                         hover:bg-white/70 dark:hover:bg-gray-800/60 cursor-pointer transition-colors"
-            >
-              <input
-                type="checkbox"
-                checked={checked[subject] ?? true}
-                onChange={() => toggle(subject)}
-                className="w-4 h-4 rounded accent-[#024c7d] dark:accent-[#60c3ad] shrink-0"
-              />
-              <span className={`flex-1 text-sm ${checked[subject] ? 'text-gray-900 dark:text-gray-100' : 'text-gray-400 dark:text-gray-500 line-through'}`}>
-                {subject}
-              </span>
-              {smartMode && status[subject] === 'izborni' && (
-                <span className="shrink-0 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
-                  izborni
-                </span>
+        <div className="mb-4 max-h-72 space-y-3 overflow-y-auto">
+          {odeljci.map(({ naslov, predmeti }) => (
+            <div key={naslov ?? 'svi'}>
+              {naslov && (
+                <p className="mb-1 px-2 text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-400">
+                  {naslov}
+                </p>
               )}
-            </label>
+              <div className="space-y-1">
+                {predmeti.map(subject => (
+                  // Predmeti se pojave jedan za drugim, pošto kartica skoro uđe.
+                  <label
+                    key={subject}
+                    style={stagger(redosled.indexOf(subject), 35, 10, 150)}
+                    className="anim-up flex items-center gap-3 rounded-xl px-2 py-2.5
+                               hover:bg-white/70 dark:hover:bg-gray-800/60 cursor-pointer transition-colors"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked[subject] ?? true}
+                      onChange={() => toggle(subject)}
+                      className="w-4 h-4 rounded accent-[#024c7d] dark:accent-[#60c3ad] shrink-0"
+                    />
+                    {/* Neizabran je samo bleđi: precrtan je izgledao kao obrisan. */}
+                    <span className={`flex-1 text-sm ${checked[subject] ? 'text-gray-900 dark:text-gray-100' : 'text-gray-500 dark:text-gray-400'}`}>
+                      {subject}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
 
