@@ -1,5 +1,11 @@
 """Prepoznavanje vrste i naziva roka iz uvodnog teksta PDF-a (parse_rok)."""
+from pathlib import Path
+
+import pytest
+
 import parse_rok as pr
+
+FIXTURES = Path(__file__).parent / "fixtures"
 
 
 def test_ispitni_rok():
@@ -66,6 +72,51 @@ def test_dodatni_rok_prijava_dalje_u_tekstu():
         "sluzba.oas@fon.bg.ac.rs Rok za prijavu: od petka 17.4.2026. do ponedeljka 20.4.2026. godine. "
         "Reklamacije na prijavu ispita studenti mogu podneti 21.04.2026. godine"
     ) == ("ispit", "Martovsko-aprilski", ["17.04.2026.", "20.04.2026."], "21.04.2026.")
+
+
+# Ispitni rokovi 2026/27: naslov tačke o reklamacijama nema datum, on je u
+# nastavku. Ranije se gledalo samo prvo pominjanje, pa je datum izostajao.
+ZAGLAVLJE_JANUARSKI_2027 = (
+    "ЈАНУАРСКИ ИСПИТНИ РОК 2026/2027 1. Редовна пријава испита. Пријава испита за јануарски испитни "
+    "рок биће омогућена путем система е-студент, у периоду од 21.12.2026. године (понедељак) до "
+    "24.12.2026. године (четвртак), до 23.59 часова. 2. Рекламације на пријаву испита. Уколико имате "
+    "проблем са пријавом испита или приметите неправилност у евиденцији пријављених испита, "
+    "рекламацију можете поднети: \uf0b7 лично, у Служби за основне студије, на шалтеру бр. 3, дана "
+    "25.12.2026. године (петак), у периоду од 11.00 до 13.00 часова; \uf0b7 путем мејла на адресу "
+    "studentska@fon.bg.ac.rs, најкасније до 25.12.2026. године у 14.00 часова. ВАЖНО: Све пријаве "
+    "испита поднете након истека редовног рока за пријаву и рекламације сматраће се накнадним "
+    "пријавама. 3. Посебно упутство за студенте који студирају по акредитацији из 2022. године"
+)
+
+
+def test_reklamacija_posle_naslova_tacke():
+    assert _meta(ZAGLAVLJE_JANUARSKI_2027) == (
+        "ispit", "Januarski", ["21.12.2026.", "24.12.2026."], "25.12.2026.")
+
+
+def test_reklamacije_smatrace_se_naknadnim_nije_datum_reklamacije():
+    # Ova rečenica pominje reklamacije, a datum posle nje (prijava za letnji
+    # semestar u tački 3) nije njihov.
+    tekst = (
+        "Januarski ispitni rok 2026/2027 Prijava putem sistema e-student od 21.12.2026. do 24.12.2026. "
+        "VAŽNO: prijave posle redovnog roka za prijavu i reklamacije smatraće se naknadnim prijavama, "
+        "od 21.12.2026. do 24.12.2026."
+    )
+    assert _meta(tekst)[3] is None
+
+
+@pytest.mark.parametrize("fajl, rok, reklamacija", [
+    ("ispit_jan_2027.pdf", "Januarski", "25.12.2026."),
+    ("ispit_feb_2027.pdf", "Februarski", "01.02.2027."),
+    ("ispit_feb.pdf", "Februarski", "03.03.2026."),
+    ("ispit_sept_crveno.pdf", "Septembarski", "18.08.2026."),
+    ("ispit_okt_precrtano.pdf", "Oktobarski", "07.09.2026."),
+    ("kolokvijum_drugi_zimski.pdf", "Drugi zimski kolokvijum 2025/26", "02.02.2026."),
+    ("kolokvijum_prvi_zimski_2026.docx", "Prvi zimski kolokvijum 2026/27", "09.11.2026."),
+])
+def test_reklamacija_iz_pravih_fajlova(fajl, rok, reklamacija):
+    meta = pr.detect_and_parse(pr.extract_text(str(FIXTURES / fajl)))
+    assert (meta["rok"], meta["reklamacija_datum"]) == (rok, reklamacija)
 
 
 def test_kolokvijum_cirilica_word():

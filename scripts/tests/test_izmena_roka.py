@@ -48,6 +48,13 @@ def test_drugi_redosled_termina_i_sala_nije_izmena():
     assert cf.izmena_roka(JAN, novi) is None
 
 
+def test_samo_datum_reklamacije_nije_izmena():
+    # Reklamacija je sitnica u zaglavlju: zbog nje ne ide "Izmenjen raspored".
+    assert cf.izmena_roka(JAN, _kopija(JAN, reklamacija_datum='25.12.2026.')) is None
+    assert cf.izmena_roka(_kopija(JAN, reklamacija_datum='25.12.2026.'),
+                          _kopija(JAN, reklamacija_datum='26.12.2026.')) is None
+
+
 def test_razlika_samo_u_razmacima_naziva_nije_izmena():
     # Slepljen ili razmaknut naziv iz PDF-a je isti predmet (kao u merge_rok).
     novi = _kopija(JAN)
