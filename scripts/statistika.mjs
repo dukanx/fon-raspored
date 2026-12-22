@@ -29,9 +29,48 @@ export function nedeljaOd(dan) {
 
 const broj = (h, polje) => Number(h?.[polje] ?? 0)
 
+// Dani se u Redisu čuvaju 400 dana (functions/api/stat.ts).
+const CUVA_SE_DANA = 400
+
+const plusDana = (dan, n) => {
+  const d = new Date(`${dan}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + n)
+  return d.toISOString().slice(0, 10)
+}
+
+// Kohorte (ponedeljci) koje se pominju u ovim danima: nedelje sa novima i
+// kohorte iz povrataka (nedelja:<kohorta>), bez "pre".
+function kohorteIz(poDanu) {
+  const k = new Set()
+  for (const [dan, h] of Object.entries(poDanu)) {
+    if (broj(h, 'novi')) k.add(nedeljaOd(dan))
+    for (const polje of Object.keys(h ?? {})) {
+      if (polje.startsWith('nedelja:') && polje !== 'nedelja:pre') k.add(polje.slice('nedelja:'.length))
+    }
+  }
+  return [...k]
+}
+
+// Dani van perioda koje treba pročitati da bi se znala cela veličina svake
+// kohorte (svih 7 dana njene nedelje). Dani stariji od čuvanja se ne traže.
+export function daniZaKohorte(poDanu, danas) {
+  const najstariji = plusDana(danas, -(CUVA_SE_DANA - 1))
+  const out = []
+  for (const k of kohorteIz(poDanu)) {
+    for (let i = 0; i < 7; i++) {
+      const dan = plusDana(k, i)
+      if (dan > danas || dan < najstariji || dan in poDanu || out.includes(dan)) continue
+      out.push(dan)
+    }
+  }
+  return out.sort()
+}
+
 // Tabela po danu i povratak po nedelji prvog ulaska.
-// po_danu: { 'YYYY-MM-DD': { novi: '3', ... } | null }
-export function izvestaj(poDanu, pretplata) {
+// poDanu: { 'YYYY-MM-DD': { novi: '3', ... } | null } za izabrani period;
+// dodatniDani: isti oblik, dani van perioda (daniZaKohorte), samo za veličinu
+// kohorti; danas: za kohorte čija je nedelja starija od čuvanja.
+export function izvestaj(poDanu, pretplata, dodatniDani = {}, danas = null) {
   const redovi = []
   const ukupno = { novi: 0, izabrao: 0, izabrao_prvi_dan: 0, vratio: 0, notifikacije: 0 }
   redovi.push('Dan          Novi  Izabrali (prvog dana)  Vratili se  Notifikacije')
@@ -53,14 +92,19 @@ export function izvestaj(poDanu, pretplata) {
 
   // Kohorta = nedelja prvog ulaska; za svaku nedelju posle nje: koliko telefona
   // iz kohorte se vratilo bar jednom (nedelja:<kohorta>).
+  // Veličina kohorte se računa iz cele njene nedelje (i dana van perioda), a
+  // povratak samo iz dana u periodu.
   const kohorte = {}
+  for (const [dan, h] of Object.entries({ ...dodatniDani, ...poDanu })) {
+    if (!broj(h, 'novi')) continue
+    const n = nedeljaOd(dan)
+    kohorte[n] ??= { velicina: 0, nedelje: {} }
+    kohorte[n].velicina += broj(h, 'novi')
+  }
   for (const [dan, h] of Object.entries(poDanu)) {
     const n = nedeljaOd(dan)
     for (const [polje, v] of Object.entries(h ?? {})) {
-      if (polje === 'novi') {
-        kohorte[n] ??= { velicina: 0, nedelje: {} }
-        kohorte[n].velicina += Number(v)
-      } else if (polje.startsWith('nedelja:')) {
+      if (polje.startsWith('nedelja:')) {
         const k = polje.slice('nedelja:'.length)
         kohorte[k] ??= { velicina: 0, nedelje: {} }
         kohorte[k].nedelje[n] = (kohorte[k].nedelje[n] ?? 0) + Number(v)
@@ -73,7 +117,9 @@ export function izvestaj(poDanu, pretplata) {
     redovi.push('Povratak po nedelji prvog ulaska (telefoni koji su se vratili bar jednom te nedelje):')
     for (const k of imena) {
       const { velicina, nedelje } = kohorte[k]
-      const naziv = k === 'pre' ? 'od pre brojanja' : `od ${k} (${velicina} novih)`
+      const istekla = danas && k < plusDana(danas, -(CUVA_SE_DANA - 1))
+      const naziv = k === 'pre' ? 'od pre brojanja'
+        : istekla ? `od ${k} (broj novih više nije sačuvan)` : `od ${k} (${velicina} novih)`
       const delovi = Object.keys(nedelje).sort().map(n => `${n}: ${nedelje[n]}`)
       redovi.push(`  ${naziv}: ${delovi.length ? delovi.join(', ') : 'još niko'}`)
     }
@@ -96,7 +142,15 @@ async function main() {
   p.hlen(SUBS_KEY)
   const rez = await p.exec()
   const poDanu = Object.fromEntries(spisak.map((d, i) => [d, rez[i] ?? {}]))
-  console.log(izvestaj(poDanu, rez.at(-1)))
+  const dodatni = daniZaKohorte(poDanu, danas)
+  let dodatniDani = {}
+  if (dodatni.length) {
+    const q = redis.pipeline()
+    for (const d of dodatni) q.hgetall(`stat:${d}`)
+    const r2 = await q.exec()
+    dodatniDani = Object.fromEntries(dodatni.map((d, i) => [d, r2[i] ?? {}]))
+  }
+  console.log(izvestaj(poDanu, rez.at(-1), dodatniDani, danas))
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main()

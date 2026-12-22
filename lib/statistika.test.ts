@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { posetaZaDanas, izborPredmeta, ukljuceneNotifikacije, nedeljaOd, type StanjeStatistike } from './statistika'
 import { danasBg } from './date'
 
@@ -64,11 +64,59 @@ describe('izborPredmeta', () => {
   it('telefon od pre brojanja je predmete već birao', () => {
     expect(izborPredmeta({ ...prazno, prvi: 'pre' }, '2026-12-22')).toBeNull()
   })
+
+  it('dok poseta nije zabeležena, izbor se ne broji (možda je telefon od pre brojanja)', () => {
+    expect(izborPredmeta(prazno, '2026-12-22')).toBeNull()
+  })
 })
 
 describe('ukljuceneNotifikacije', () => {
   it('jednom po telefonu', () => {
     expect(ukljuceneNotifikacije(prazno)).toEqual({ dogadjaj: 'notifikacije' })
     expect(ukljuceneNotifikacije({ ...prazno, notifikacije: true })).toBeNull()
+  })
+})
+
+// Browser deo: izbor predmeta čeka da se poseta zabeleži (Codex, PR 18).
+describe('zabeleziIzbor posle posete', () => {
+  function lazniTelefon(pocetno: Record<string, string>) {
+    const mapa = new Map(Object.entries(pocetno))
+    const localStorage = {
+      getItem: (k: string) => mapa.get(k) ?? null,
+      setItem: (k: string, v: string) => { mapa.set(k, v) },
+      removeItem: (k: string) => { mapa.delete(k) },
+    }
+    const poslato: unknown[] = []
+    vi.stubGlobal('window', { localStorage, sessionStorage: localStorage })
+    vi.stubGlobal('fetch', async (_url: string, init: { body: string }) => {
+      poslato.push(JSON.parse(init.body))
+      await new Promise(r => setTimeout(r, 20)) // server odgovara sa zakašnjenjem
+      return { ok: true }
+    })
+    vi.stubEnv('NODE_ENV', 'production')
+    return { poslato, mapa }
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
+    vi.resetModules()
+  })
+
+  it('stari korisnik koji potvrdi predmete odmah po otvaranju ne broji se kao nov izbor', async () => {
+    const { poslato } = lazniTelefon({ fon_saved_group: 'C13' })
+    const st = await import('./statistika')
+    const poseta = st.zabeleziPosetu()
+    await st.zabeleziIzbor()
+    await poseta
+    expect(poslato).toEqual([{ dogadjaj: 'vratio', kohorta: 'pre', prvaUNedelji: true }])
+  })
+
+  it('nov telefon koji izabere predmete prvog dana se broji, posle posete', async () => {
+    const { poslato } = lazniTelefon({})
+    const st = await import('./statistika')
+    void st.zabeleziPosetu()
+    await st.zabeleziIzbor()
+    expect(poslato).toEqual([{ dogadjaj: 'novi' }, { dogadjaj: 'izabrao', prviDan: true }])
   })
 })

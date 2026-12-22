@@ -50,9 +50,10 @@ export function posetaZaDanas(s: StanjeStatistike, danas: string, koristioRanije
 }
 
 // Prvi završen izbor predmeta na ovom telefonu. Telefon koji je predmete
-// birao pre brojanja se ne broji.
+// birao pre brojanja se ne broji, a ni telefon čija poseta još nije zabeležena
+// (ne zna se da li je nov ili od pre brojanja).
 export function izborPredmeta(s: StanjeStatistike, danas: string): Prijava | null {
-  if (s.izabrao || s.prvi === 'pre') return null
+  if (s.izabrao || !s.prvi || s.prvi === 'pre') return null
   return { dogadjaj: 'izabrao', prviDan: s.prvi === danas }
 }
 
@@ -81,9 +82,18 @@ async function javi(p: Prijava): Promise<boolean> {
   }
 }
 
+// Poseta koja se upravo javlja. Izbor predmeta je čeka, da bi znao da li je
+// telefon nov ili od pre brojanja.
+let posetaUToku: Promise<void> | null = null
+
 // Stanje se menja tek kad server primi prijavu, pa se poseta bez interneta
 // javi pri sledećem otvaranju.
-export async function zabeleziPosetu(): Promise<void> {
+export function zabeleziPosetu(): Promise<void> {
+  posetaUToku = javiPosetu()
+  return posetaUToku
+}
+
+async function javiPosetu(): Promise<void> {
   if (process.env.NODE_ENV !== 'production') return
   const s = stanje()
   const danas = danasBg()
@@ -96,6 +106,7 @@ export async function zabeleziPosetu(): Promise<void> {
 
 export async function zabeleziIzbor(): Promise<void> {
   if (process.env.NODE_ENV !== 'production') return
+  await (posetaUToku ?? zabeleziPosetu())
   const p = izborPredmeta(stanje(), danasBg())
   if (p && (await javi(p))) app.statistika.set({ ...stanje(), izabrao: true })
 }
