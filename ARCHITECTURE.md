@@ -33,13 +33,15 @@ flowchart TB
 
   subgraph gh["GitHub"]
     REPO[("Repo = data store<br/>public/data/*.json")]
-    A1["Action: check-fon.yml<br/>(cron, 3× / day)"]
+    A1["Action: check-fon.yml<br/>(every 2 h, 07-21 Belgrade)"]
+    A3["Action: podsetnici.yml<br/>(sign-up reminders, 3× / morning)"]
     A2["Action: update-nastava.yml<br/>(every 30 min in Sep/Oct/Feb/Mar,<br/>validates, publishes or opens PR)"]
     SEND["send_push.mjs"]
   end
 
   REDIS[("Upstash Redis<br/>push:subs")]
   GROQ["Groq LLM API"]
+  GEMINI["Gemini API<br/>(second reader of exam PDFs)"]
   FON["FON website + PDF schedules"]
 
   B <-->|"static JSON + HTML"| UI
@@ -48,8 +50,10 @@ flowchart TB
   SW -->|"shows notification"| B
 
   A1 -->|"scrape + parse"| FON
+  A1 -->|"re-read exam PDF"| GEMINI
   A1 -->|"commit changed JSON"| REPO
   A1 -->|"trigger"| SEND
+  A3 -->|"trigger"| SEND
   A2 -->|"scrape + parse"| FON
   A2 -->|"commit if valid, else PR"| REPO
   A2 -->|"trigger notify-nastava"| SEND
@@ -67,7 +71,7 @@ flowchart TB
 | **Frontend** | Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind 4 | Schedule/exam UI, offline-capable PWA, client-side personalization |
 | **Client state** | `localStorage` / `sessionStorage` via `lib/storage.ts` | Identity (group/year/program), subject selection, hidden slots, notes - no account required |
 | **Data store** | Static JSON in `public/data/` versioned in Git | Per-year schedule (`{year}god.json`), exam dates (`rokovi.json`), subject metadata (`subjects-meta.json`), study plan per module (`plan.json`), academic calendar (`kalendar.json`) |
-| **Ingestion pipeline** | Python (`check_fon.py`, `fon_parser`, `fon_docx`, `update_nastava.py`, `scrape_plan.py`, `scrape_kalendar.py`) run in GitHub Actions | Scrape FON PDFs/Word files/pages → parse → validate (`validate_data.py`) → commit JSON |
+| **Ingestion pipeline** | Python (`check_fon.py`, `fon_parser`, `fon_docx`, `update_nastava.py`, `scrape_plan.py`, `scrape_kalendar.py`, `llm_provera.py`) run in GitHub Actions | Scrape FON PDFs/Word files/pages → parse → validate (`validate_data.py`; for exam dates the pre-publish checks and the Gemini second read, ADR-12) → commit JSON |
 | **Notifications** | Web Push (VAPID) + Service Worker + `send_push.mjs` + Upstash Redis | Subscribe on the client, fan-out delivery from CI, prune dead endpoints |
 | **Offline** | Service Worker cache (`public/sw.js`) registered for every visitor | Precaches the app shell, hashed assets and `public/data/*.json`; serves them when the network fails |
 | **Server functions** | Cloudflare Pages Functions (`functions/api/*`) | Push subscriptions, feedback email (Resend), AI reason text |
@@ -95,24 +99,35 @@ sequenceDiagram
   participant Redis as Upstash Redis
   participant SW as User's Service Worker
 
-  Cron->>Chk: run (07:xx UTC, 3 attempts)
+  Cron->>Chk: run (xx:07, every 2 h, 07-21 Belgrade)
   Chk->>FON: fetch schedule / exam PDFs
-  alt new or changed
+  alt new or changed, and the checks pass
     Chk->>Repo: parse, validate, commit JSON
+    Chk->>Chk: wait until the site serves the new JSON
     Chk->>Send: node send_push.mjs new
     Send->>Redis: read push:subs
     Send->>SW: Web Push (VAPID)
     SW-->>SW: showNotification()
     Send->>Redis: prune endpoints returning 404/410
+  else a check fails
+    Chk->>Repo: nothing published, GitHub issue with the reason
   else nothing new
     Chk-->>Cron: no-op
   end
 ```
 
-The cron runs three times (`7 8,9,10 * * *`) because GitHub's scheduler is
-best-effort and often skips or delays runs on the hour; a dedup guard in
-`send_push.mjs` prevents duplicate notifications across the retries. The same
-daily job also refreshes the academic calendar (`kalendar.json`), which colors
+The cron runs every two hours from 07 to 21 Belgrade time (`7 5-19/2 * * *`),
+at minute 7 because GitHub's scheduler is best-effort and often skips or delays
+runs on the hour. A file FON replaces under the same URL is caught by its
+Last-Modified/ETag header (`scripts/known_versions.json`). A re-uploaded exam period notifies
+only when its slots actually changed, and then only subscribers who follow a
+changed subject ("Izmenjen raspored ispita"); identical slots send nothing.
+Sign-up reminders ("Prijava počinje danas", "Poslednji dan prijave") have their
+own job, `podsetnici.yml` (three morning attempts), because they read
+`rokovi.json` from the repo and must not depend on FON's site being up; a
+per-day dedup guard in Redis keeps the retries, and the fallback step in
+`check-fon.yml`, from sending a reminder twice. `check-fon.yml` also
+refreshes the academic calendar (`kalendar.json`), which colors
 exam periods, colloquium weeks and non-working days in the Rokovi calendar.
 
 The class schedule (`{year}god.json`) has its own job, `update-nastava.yml`,
@@ -306,6 +321,39 @@ model. Trade-off: no Next server features (Server Actions, ISR, image
 optimization), and local development of the functions needs `wrangler pages dev`.
 
 ---
+
+### ADR-12 - Exam dates are checked before they are published
+**Context:** exam periods are published straight from FON's PDFs and every new
+period notifies all subscribers, so a misread PDF (a February period read as
+January, a period that suddenly lost most of its slots) reaches hundreds of
+phones before anyone sees it. The sign-up dates also drive the reminders that go
+to everyone.
+**Decision:** `check_fon.py` refuses to publish a period that lost more than half
+of its slots or whose dates don't fall in the month of its name (or the month
+before). For exam PDFs a second, independent reader runs: Gemini reads the same
+PDF (`llm_provera.py`), and its slots, sign-up dates and complaint
+(reklamacija) date are compared with the parser's. Any disagreement stops the
+period: nothing is committed, no notification is sent, and a GitHub issue
+carries the differences. `scripts/proveri_gemini.py` runs the same comparison
+locally without publishing anything.
+**Consequences:** a wrong parse now costs a delayed period instead of a wrong
+notification. Trade-off: the second reader needs an API key (without
+`GEMINI_API_KEY` the check is skipped and the parser alone decides), adds a few
+seconds per PDF, and a Gemini misread can hold back a correct period until a
+human looks. Colloquium PDFs and Word files are not second-read yet.
+
+### ADR-13 - Changed exam slots are diffed on the phone
+**Context:** students want to see what changed when FON re-uploads a period, but
+the server keeps only the current `rokovi.json`.
+**Decision:** like the class-schedule banner (`lib/izmene.ts`), the phone stores
+a fingerprint of every period as the student last saw it (`lib/izmeneRokova.ts`)
+and shows a yellow window on Rokovi with the changes for the subjects the
+student follows. A one-time baseline (`public/data/rokovi-pre-22-12.json`, the two
+periods as they were before FON changed them on 22.12.2026) lets a phone that
+had stored nothing yet, but first saw those periods before that day, still see
+the change; it is used only until 11.01.2027 and can then be deleted.
+**Consequences:** no server state and no accounts (ADR-3); the cost is that a
+student who never opened Rokovi before a change has nothing to diff against.
 
 ## 5. Scaling & reliability notes
 
