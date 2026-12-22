@@ -764,7 +764,27 @@ export default function RokoviPage() {
     const [date, setDate] = useState(existing?.date ?? (state.mode === 'add' ? state.date : undefined) ?? todayStr)
     const [start, setStart] = useState(existing?.start ?? '')
     const [end, setEnd] = useState(existing?.end ?? '')
-    const [rooms, setRooms] = useState(existing?.rooms.join(', ') ?? '')
+    // Sale su čipovi: zarez ili Enter od otkucanog pravi salu, pa se pravilo
+    // vidi iz onoga što se desi umesto iz saveta u placeholderu.
+    const [rooms, setRooms] = useState<string[]>(() => [...new Set(existing?.rooms ?? [])])
+    const [roomDraft, setRoomDraft] = useState('')
+    const sale = (tekst: string) => tekst.split(',').map(r => r.trim()).filter(Boolean)
+    // Sve sale, i otkucana koja još nije postala čip (da se ne izgubi na Sačuvaj).
+    const sveSale = (draft = roomDraft) => [...new Set([...rooms, ...sale(draft)])]
+
+    function promeniSalu(value: string) {
+      // Zarez (i nalepljeno "012, 013") odmah pravi čipove, ostatak ostaje u polju.
+      const zarez = value.lastIndexOf(',')
+      if (zarez === -1) { setRoomDraft(value); return }
+      setRooms(sveSale(value.slice(0, zarez)))
+      setRoomDraft(value.slice(zarez + 1).trimStart())
+    }
+
+    function potvrdiSalu() {
+      if (!roomDraft.trim()) return
+      setRooms(sveSale())
+      setRoomDraft('')
+    }
     const [note, setNote] = useState(existing?.note ?? '')
     const [error, setError] = useState<string | null>(null)
 
@@ -787,7 +807,7 @@ export default function RokoviPage() {
         date,
         start,
         end,
-        rooms: rooms.split(',').map(r => r.trim()).filter(Boolean),
+        rooms: sveSale(),
         note: note.trim(),
       })
     }
@@ -862,14 +882,39 @@ export default function RokoviPage() {
         </div>
 
         <div>
-          <label className={labelClass}>Sala</label>
-          <input
-            type="text"
-            value={rooms}
-            onChange={e => setRooms(e.target.value)}
-            placeholder="npr. 012 (više sala odvoji zarezom)"
-            className={fieldClass}
-          />
+          <label htmlFor="sala" className={labelClass}>Sala</label>
+          <div
+            className="flex min-h-9 w-full min-w-0 flex-wrap items-center gap-1.5 rounded-xl border border-white/70 bg-white/70 px-2 py-1
+                       focus-within:ring-2 focus-within:ring-[#024c7d] dark:border-white/15 dark:bg-gray-900/65 dark:focus-within:ring-[#60c3ad]"
+          >
+            {rooms.map(r => (
+              <span key={r} className="inline-flex items-center gap-0.5 rounded-full bg-[#024c7d]/8 py-0.5 pr-0.5 pl-2.5 text-xs font-medium text-[#024c7d] dark:bg-[#60c3ad]/12 dark:text-[#60c3ad]">
+                {r}
+                <button
+                  type="button"
+                  onClick={() => setRooms(rooms.filter(x => x !== r))}
+                  aria-label={`Ukloni salu ${r}`}
+                  className="flex h-5 w-5 items-center justify-center rounded-full text-[10px] leading-none hover:bg-[#024c7d]/12 dark:hover:bg-white/10"
+                >
+                  ✕
+                </button>
+              </span>
+            ))}
+            <input
+              id="sala"
+              type="text"
+              value={roomDraft}
+              onChange={e => promeniSalu(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === 'Enter') { e.preventDefault(); potvrdiSalu() }
+                else if (e.key === 'Backspace' && !roomDraft && rooms.length) setRooms(rooms.slice(0, -1))
+              }}
+              onBlur={potvrdiSalu}
+              enterKeyHint="done"
+              placeholder={rooms.length ? '' : 'npr. 012'}
+              className="h-7 min-w-16 flex-1 bg-transparent px-1 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none dark:text-gray-100 dark:placeholder:text-gray-500"
+            />
+          </div>
         </div>
 
         <div>
