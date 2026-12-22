@@ -1,7 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { readFileSync } from 'node:fs'
 import {
   kljucRoka, otisakRoka, videniRokovi, promeneRoka, odlukaORokovima, opisPromeneRoka,
-  naslovIzmeneRokova, poRoku, type OdlukaORokovima, type VideniRokovi,
+  naslovIzmeneRokova, poRoku, koristiPrethodne, pocetnoVideno, PRE_IZMENE,
+  type OdlukaORokovima, type VideniRokovi,
 } from './izmeneRokova'
 import { brojPromena } from './izmene'
 import { byGroup } from './storage'
@@ -75,9 +77,9 @@ describe('odlukaORokovima', () => {
     const o = odlukaORokovima(ranije, [januarNovo], moji, DANAS)
     expect(o.tip).toBe('baner')
     expect(opisi(o)).toEqual([
-      'Matematika 3, usmeni: čet 21. 1. 09:00-14:30, Amfiteatar 2 → čet 21. 1. 08:00-10:30, Amfiteatar 2',
-      'Programiranje 1 (NA), pismeni: sre 20. 1. 14:00-15:15, 6 sala (I smena); sre 20. 1. 15:45-17:00, 6 sala (II smena)'
-        + ' → čet 14. 1. 09:15-10:30, 8 sala (I smena); čet 14. 1. 11:00-12:15, 8 sala (II smena)',
+      'Matematika 3, usmeni: čet, 21. jan 09:00-14:30, Amfiteatar 2 → čet, 21. jan 08:00-10:30, Amfiteatar 2',
+      'Programiranje 1 (NA), pismeni: sre, 20. jan 14:00-15:15, 6 sala (I smena); sre, 20. jan 15:45-17:00, 6 sala (II smena)'
+        + ' → čet, 14. jan 09:15-10:30, 8 sala (I smena); čet, 14. jan 11:00-12:15, 8 sala (II smena)',
     ])
     // Pamti se ceo novi rok, ali tek kad student zatvori prozor.
     if (o.tip === 'baner') expect(o.videno).toEqual(videniRokovi([januarNovo]))
@@ -86,20 +88,20 @@ describe('odlukaORokovima', () => {
   it('promenjena samo sala: i to je izmena', () => {
     const sala = rok([MAT_PISMENI, { ...MAT_STARO, rooms: ['Amfiteatar 1'] }, ...PROG_STARO, EKO, MARKETING])
     expect(opisi(odlukaORokovima(ranije, [sala], moji, DANAS))).toEqual([
-      'Matematika 3, usmeni: čet 21. 1. 09:00-14:30, Amfiteatar 2 → čet 21. 1. 09:00-14:30, Amfiteatar 1',
+      'Matematika 3, usmeni: čet, 21. jan 09:00-14:30, Amfiteatar 2 → čet, 21. jan 09:00-14:30, Amfiteatar 1',
     ])
   })
 
   it('dodat ispit predmetu koji prati: nov termin', () => {
     const dodat = T('Ekonomija', 'P', '2027-01-25', '09:00', '11:00', ['Amfiteatar 1'])
     const o = odlukaORokovima(ranije, [rok([...januarStaro.entries, dodat])], moji, DANAS)
-    expect(opisi(o)).toEqual(['Ekonomija, pismeni: nov termin pon 25. 1. 09:00-11:00, Amfiteatar 1'])
+    expect(opisi(o)).toEqual(['Ekonomija, pismeni: nov termin pon, 25. jan 09:00-11:00, Amfiteatar 1'])
   })
 
   it('uklonjen ispit predmetu koji prati: više nije u roku', () => {
     const bez = rok(januarStaro.entries.filter(e => e !== EKO))
     expect(opisi(odlukaORokovima(ranije, [bez], moji, DANAS)))
-      .toEqual(['Ekonomija, usmeni: više nije u roku (čet 14. 1. 11:00-17:00, Amfiteatar 4)'])
+      .toEqual(['Ekonomija, usmeni: više nije u roku (čet, 14. jan 11:00-17:00, Amfiteatar 4)'])
   })
 
   it('promena samo u predmetu koji ne prati: zapamti tiho', () => {
@@ -145,7 +147,7 @@ describe('odlukaORokovima', () => {
     const pre = rok([{ ...EKO, date: '2027-01-13' }])
     const posle = rok([{ ...EKO, date: '2027-01-20' }])
     const o = odlukaORokovima(videniRokovi([pre]), [posle], moji, '2027-01-15')
-    expect(opisi(o)).toEqual(['Ekonomija, usmeni: nov termin sre 20. 1. 11:00-17:00, Amfiteatar 4'])
+    expect(opisi(o)).toEqual(['Ekonomija, usmeni: nov termin sre, 20. jan 11:00-17:00, Amfiteatar 4'])
   })
 
   it('izmene u dva roka idu po roku, redom kako rokovi dolaze, ne kako su u fajlu', () => {
@@ -164,7 +166,7 @@ describe('kolokvijumi', () => {
 
   it('opis i naslov', () => {
     const o = odlukaORokovima(videniRokovi([k('2027-01-10')]), [k('2027-01-11')], moji, DANAS)
-    expect(opisi(o)).toEqual(['Ekonomija, kolokvijum: ned 10. 1. 10:00-11:30, Amfiteatar 1 → pon 11. 1. 10:00-11:30, Amfiteatar 1'])
+    expect(opisi(o)).toEqual(['Ekonomija, kolokvijum: ned, 10. jan 10:00-11:30, Amfiteatar 1 → pon, 11. jan 10:00-11:30, Amfiteatar 1'])
     if (o.tip === 'baner') expect(naslovIzmeneRokova(o.promene)).toBe('Kolokvijumi su izmenjeni')
   })
 
@@ -180,13 +182,13 @@ describe('kolokvijumi', () => {
 describe('promeneRoka', () => {
   it('termin bez kraja i bez sale', () => {
     const p = promeneRoka(januarStaro, [], otisakRoka([T('Ekonomija', 'U', '2027-01-14', '11:00', '', [])]), () => true, DANAS)
-    expect(p.map(opisPromeneRoka)).toEqual(['Ekonomija, usmeni: nov termin čet 14. 1. 11:00'])
+    expect(p.map(opisPromeneRoka)).toEqual(['Ekonomija, usmeni: nov termin čet, 14. jan 11:00'])
   })
 
   it('do tri sale po imenu, više kao broj', () => {
     const tri = T('Ekonomija', 'U', '2027-01-14', '11:00', '12:00', ['3', '1', '2'])
     expect(promeneRoka(januarStaro, [], otisakRoka([tri]), () => true, DANAS).map(opisPromeneRoka))
-      .toEqual(['Ekonomija, usmeni: nov termin čet 14. 1. 11:00-12:00, 1, 2, 3'])
+      .toEqual(['Ekonomija, usmeni: nov termin čet, 14. jan 11:00-12:00, 1, 2, 3'])
   })
 
   it('nepoznat zapis u zapamćenom se preskače', () => {
@@ -229,6 +231,85 @@ describe('zatvaranje prozora na ✕', () => {
   it('zapamćeno je čist JSON (preživi čuvanje u localStorage)', () => {
     const v: VideniRokovi = videniRokovi([januarNovo])
     expect(JSON.parse(JSON.stringify(v))).toEqual(v)
+  })
+})
+
+describe('jednokratno: izmena od 22. 12. (PRE_IZMENE)', () => {
+  const kolok = rok([T('Ekonomija', undefined, '2026-12-29', '10:00', '11:30', ['Amfiteatar 1'])], 'Drugi zimski', 'kolokvijum')
+  const febStaro = rok([{ ...PROG_STARO[0], date: '2027-02-10' }], 'Februarski')
+  const febNovo = rok([{ ...PROG_NOVO[0], date: '2027-02-04' }], 'Februarski')
+  const prethodni = [febStaro, januarStaro] // kao u fajlu: samo ta dva roka, stari termini
+  const sada = [kolok, febNovo, januarNovo]
+  const odluka = (ranije: VideniRokovi | null) => odlukaORokovima(ranije, sada, moji, DANAS)
+
+  it('fajl se preuzima samo kad telefon nema ništa zapamćeno, i samo do 11. 1.', () => {
+    expect(koristiPrethodne(null, DANAS)).toBe(true)
+    expect(koristiPrethodne(null, '2027-01-10')).toBe(true)
+    expect(koristiPrethodne(null, '2027-01-11')).toBe(false)
+    expect(koristiPrethodne(videniRokovi(sada), DANAS)).toBe(false)
+  })
+
+  it('video oba roka pre 22. 12: prozor sa izmenama oba, kolokvijum nije izmena', () => {
+    const ranije = pocetnoVideno(prethodni, sada, { Januarski: '2026-12-15', Februarski: '2026-12-15' }, DANAS)
+    expect(ranije?.[kljucRoka(kolok)]).toEqual(otisakRoka(kolok.entries))
+    const o = odluka(ranije)
+    expect(o.tip).toBe('baner')
+    if (o.tip !== 'baner') return
+    expect(poRoku(o.promene).map(g => [g.rok, g.promene.length])).toEqual([['Januarski', 2], ['Februarski', 1]])
+    // Posle ✕ se pamte novi termini, kao i inače.
+    expect(o.videno).toEqual(videniRokovi(sada))
+    expect(odlukaORokovima(o.videno, sada, moji, DANAS)).toEqual({ tip: 'nista' })
+  })
+
+  it('video samo januarski pre 22. 12: samo januarske izmene', () => {
+    const o = odluka(pocetnoVideno(prethodni, sada, { Januarski: '2026-12-20', Februarski: '2026-12-22' }, DANAS))
+    if (o.tip !== 'baner') throw new Error(o.tip)
+    expect([...new Set(o.promene.map(p => p.rok))]).toEqual(['Januarski'])
+  })
+
+  it('prvi put video rokove 22. 12. ili kasnije: bez prozora, samo zapamti', () => {
+    expect(pocetnoVideno(prethodni, sada, { Januarski: '2026-12-22', Februarski: '2026-12-23' }, DANAS)).toBeNull()
+    expect(odluka(null)).toEqual({ tip: 'zapamti', videno: videniRokovi(sada) })
+  })
+
+  it('nikad nije video te rokove: bez prozora', () => {
+    expect(pocetnoVideno(prethodni, sada, {}, DANAS)).toBeNull()
+    expect(pocetnoVideno(prethodni, sada, { 'Drugi zimski': '2026-12-01' }, DANAS)).toBeNull()
+  })
+
+  it('od 11. 1. se fajl ne koristi', () => {
+    expect(pocetnoVideno(prethodni, sada, { Januarski: '2026-12-15' }, '2027-01-11')).toBeNull()
+  })
+
+  it('fajl nije stigao ili je pokvaren: bez prozora', () => {
+    expect(pocetnoVideno(null, sada, { Januarski: '2026-12-15' }, DANAS)).toBeNull()
+    expect(pocetnoVideno({} as unknown as RokData[], sada, { Januarski: '2026-12-15' }, DANAS)).toBeNull()
+    const bezTermina = [{ rok: 'Januarski', tip: 'ispit' }] as unknown as RokData[]
+    expect(pocetnoVideno(bezTermina, sada, { Januarski: '2026-12-15' }, DANAS)).toBeNull()
+  })
+
+  it('rok iz fajla koga više nema u podacima se preskače', () => {
+    expect(pocetnoVideno(prethodni, [kolok], { Januarski: '2026-12-15', Februarski: '2026-12-15' }, DANAS)).toBeNull()
+  })
+
+  it('predmet koji ne prati: zapamti tiho i sa fajlom', () => {
+    const samoEkonomija = () => (p: string) => p === 'Ekonomija'
+    const ranije = pocetnoVideno(prethodni, sada, { Januarski: '2026-12-15', Februarski: '2026-12-15' }, DANAS)
+    expect(odlukaORokovima(ranije, sada, samoEkonomija, DANAS)).toEqual({ tip: 'zapamti', videno: videniRokovi(sada) })
+  })
+
+  it('fajl u repou: januarski i februarski ispitni rok, potpuni', () => {
+    const fajl = JSON.parse(readFileSync(new URL(`../public${PRE_IZMENE.url}`, import.meta.url), 'utf-8')) as RokData[]
+    expect(fajl.map(r => `${r.tip}|${r.rok}`).sort()).toEqual(['ispit|Februarski', 'ispit|Januarski'])
+    for (const r of fajl) {
+      expect(r.entries.length > 200).toBe(true)
+      for (const e of r.entries) {
+        expect(typeof e.subject === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && Array.isArray(e.rooms)).toBe(true)
+      }
+    }
+    // Termini koje je FON pomerio 22. 12. su u fajlu po starom.
+    const jan = fajl.find(r => r.rok === 'Januarski')!
+    expect(jan.entries.some(e => e.subject === 'Programiranje 1 (NA)' && e.date === '2027-01-20' && e.start === '14:00')).toBe(true)
   })
 })
 

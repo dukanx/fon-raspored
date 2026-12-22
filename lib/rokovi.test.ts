@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { aktivniRokovi, napraviICS, odgovaraFilteru, opisVrste, predmetiStudenta, skolskaGodinaRoka, skriveniTermini, type Termin } from './rokovi'
+import { aktivniRokovi, prviDatum, napraviICS, odgovaraFilteru, opisVrste, predmetiStudenta, skolskaGodinaRoka, skriveniTermini, type Termin } from './rokovi'
 import { app, byGroup } from './storage'
 import { postaviMemStorage, ukloniStorage } from './testStorage'
 import type { RokData, RokEntry } from './types'
@@ -135,5 +135,15 @@ describe('predmetiStudenta', () => {
 
   it('null dok student nije birao predmete', () => {
     expect(predmetiStudenta('B3', 2026)).toBeNull()
+  })
+})
+
+describe('prviDatum', () => {
+  const termini = [{ date: '2027-01-20' }, { date: '2027-01-12' }, { date: '2027-01-14' }]
+  it('najraniji datum', () => expect(prviDatum(termini)).toBe('2027-01-12'))
+  it('od zadatog dana', () => expect(prviDatum(termini, '2027-01-13')).toBe('2027-01-14'))
+  it('bez termina', () => {
+    expect(prviDatum([])).toBeUndefined()
+    expect(prviDatum(termini, '2027-02-01')).toBeUndefined()
   })
 })

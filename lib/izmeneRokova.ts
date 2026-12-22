@@ -10,7 +10,8 @@
 // prozor ni kad mu se termin promeni.
 
 import type { RokData, RokEntry } from './types'
-import { getDaySr } from './date'
+import { formatDateSr, getDaySr } from './date'
+import { prviDatum } from './rokovi'
 
 // Ključ roka u zapamćenom: isti naziv može da ima i ispit i kolokvijum.
 export const kljucRoka = (r: Pick<RokData, 'rok' | 'tip'>) => `${r.tip}|${r.rok}`
@@ -56,12 +57,11 @@ function procitaj(s: string): Termin | null {
   const d = s.split('|')
   if (d.length !== POLJA) return null
   const [predmet, vrsta, datum, start, end, sale, note] = d
-  const [, m, dan] = datum.split('-').map(Number)
   const vreme = end ? `${start}-${end}` : start
   const spisak = sale ? sale.split(',') : []
   const mesto = spisak.length === 0 ? '' : spisak.length <= 3 ? `, ${spisak.join(', ')}` : `, ${spisak.length} sala`
   const smena = note ? ` (${note})` : ''
-  return { predmet, vrsta, datum, opis: `${getDaySr(datum)} ${dan}. ${m}. ${vreme}${mesto}${smena}` }
+  return { predmet, vrsta, datum, opis: `${getDaySr(datum)}, ${formatDateSr(datum)} ${vreme}${mesto}${smena}` }
 }
 
 // Promene u jednom roku, po predmetu i vrsti (pismeni/usmeni), samo za
@@ -119,7 +119,7 @@ export function odlukaORokovima(
   if (nepromenjeno) return { tip: 'nista' }
   const promene: PromenaRoka[] = []
   // Rokovi redom kako dolaze (po prvom terminu), kao u Listi, a ne kako su u fajlu.
-  const prvi = (r: RokData) => r.entries.map(e => e.date).sort()[0] ?? ''
+  const prvi = (r: RokData) => prviDatum(r.entries) ?? ''
   for (const r of [...rokovi].sort((a, b) => prvi(a).localeCompare(prvi(b)))) {
     const stari = ranije[kljucRoka(r)]
     if (!stari) continue
@@ -132,7 +132,7 @@ export function odlukaORokovima(
 
 const VRSTA: Record<string, string> = { P: 'pismeni', U: 'usmeni' }
 
-// "Programiranje 1 (NA), pismeni: sre 20. 1. 14:00-15:15 → čet 14. 1. 09:15-10:30"
+// "Programiranje 1 (NA), pismeni: sre, 20. jan 14:00-15:15 → čet, 14. jan 09:15-10:30"
 export function opisPromeneRoka(p: PromenaRoka): string {
   const vrsta = p.tip === 'kolokvijum' ? 'kolokvijum' : VRSTA[p.vrsta]
   const naziv = vrsta ? `${p.predmet}, ${vrsta}` : p.predmet
@@ -157,4 +157,45 @@ export function poRoku(promene: PromenaRoka[]): { rok: string; promene: PromenaR
     else out.push({ rok: p.rok, promene: [p] })
   }
   return out
+}
+
+// --- Jednokratno: izmena januarskog i februarskog roka 22. 12. 2026. ---------
+//
+// Telefon počinje da pamti rokove tek kad ovo izađe, pa izmenu od 22. 12. ne bi
+// video niko. Zato za tu izmenu postoji fajl sa ta dva roka kakvi su bili pre
+// nje (public/data/rokovi-pre-22-12.json, iz git istorije pre 687fc35). Koristi
+// se samo kad telefon još nema ništa zapamćeno, samo za rok koji je student
+// prvi put video pre 22. 12. (app.rokFirstSeen, koji vodi baner prijave) i samo
+// do 11. 1, kad januarski rok počinje. Posle toga fajl i ovaj deo mogu da se
+// obrišu.
+export const PRE_IZMENE = {
+  url: '/data/rokovi-pre-22-12.json',
+  izmenjeno: '2026-12-22',
+  vaziDo: '2027-01-11',
+}
+
+// Da li uopšte vredi preuzeti fajl.
+export const koristiPrethodne = (zapamceno: VideniRokovi | null, danas: string) =>
+  !zapamceno && danas < PRE_IZMENE.vaziDo
+
+// Šta je student "video" pre izmene: rokovi iz fajla koje je prvi put video pre
+// izmene, a svi ostali onakvi kakvi su sada (da se ne jave kao izmena). null
+// kad nijedan rok iz fajla ne važi za ovog studenta, pa se samo pamti.
+export function pocetnoVideno(
+  prethodni: RokData[] | null,
+  rokovi: RokData[],
+  prviPutVidjen: Record<string, string>,
+  danas: string
+): VideniRokovi | null {
+  if (!Array.isArray(prethodni) || danas >= PRE_IZMENE.vaziDo) return null
+  const videno = videniRokovi(rokovi)
+  let iskorisceno = false
+  for (const r of prethodni) {
+    const k = kljucRoka(r)
+    const vidjen = prviPutVidjen[r.rok]
+    if (!(k in videno) || !vidjen || vidjen >= PRE_IZMENE.izmenjeno || !Array.isArray(r.entries)) continue
+    videno[k] = otisakRoka(r.entries)
+    iskorisceno = true
+  }
+  return iskorisceno ? videno : null
 }

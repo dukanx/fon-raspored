@@ -21,7 +21,10 @@ import { motion } from 'motion/react'
 import Modal from '@/components/Modal'
 import Expand from '@/components/Expand'
 import IzmenaBaner from '@/components/IzmenaBaner'
-import { odlukaORokovima, opisPromeneRoka, naslovIzmeneRokova, poRoku, type PromenaRoka, type VideniRokovi } from '@/lib/izmeneRokova'
+import {
+  odlukaORokovima, opisPromeneRoka, naslovIzmeneRokova, poRoku, koristiPrethodne, pocetnoVideno, PRE_IZMENE,
+  type PromenaRoka, type VideniRokovi,
+} from '@/lib/izmeneRokova'
 import Toast from '@/components/Toast'
 import { IconHidden, IconImage, IconEdit } from '@/components/Ikone'
 import { TabPrekidac } from '@/components/Navigacija'
@@ -344,17 +347,31 @@ export default function RokoviPage() {
   useEffect(() => {
     if (!isHydrated || !meta.group || loadError || !allRokovi.length) return
     const viden = byGroup.videniRokovi(meta.group)
-    const odluka = odlukaORokovima(viden.get(), allRokovi, r => {
-      const moji = predmetiStudenta(meta.group, skolskaGodinaRoka(r.entries))
-      return moji ? (p: string) => moji.has(p) : null
-    }, todayStr)
-    if (odluka.tip === 'baner') {
-      noviVideni.current = odluka.videno
-      setPromeneRokova(odluka.promene)
-    } else if (odluka.tip === 'zapamti') {
-      viden.set(odluka.videno)
+    const odluci = (ranije: VideniRokovi | null) => {
+      const odluka = odlukaORokovima(ranije, allRokovi, r => {
+        const moji = predmetiStudenta(meta.group, skolskaGodinaRoka(r.entries))
+        return moji ? (p: string) => moji.has(p) : null
+      }, todayStr)
+      if (odluka.tip === 'baner') {
+        noviVideni.current = odluka.videno
+        setPromeneRokova(odluka.promene)
+      } else if (odluka.tip === 'zapamti') {
+        viden.set(odluka.videno)
+      }
     }
-  }, [allRokovi, isHydrated, meta.group, loadError, todayStr])
+    const zapamceno = viden.get()
+    if (!koristiPrethodne(zapamceno, todayStr)) { odluci(zapamceno); return }
+    // Telefon još nema ništa zapamćeno: izmena od 22. 12. se poredi sa fajlom
+    // starih termina (v. PRE_IZMENE). Bez fajla se samo pamti, kao i inače.
+    let otkazano = false
+    fetch(PRE_IZMENE.url)
+      .then(r => (r.ok ? r.json() : null))
+      .catch(() => null)
+      .then((stari: RokData[] | null) => {
+        if (!otkazano) odluci(pocetnoVideno(stari, allRokovi, seenSnapshot, todayStr))
+      })
+    return () => { otkazano = true }
+  }, [allRokovi, isHydrated, meta.group, loadError, todayStr, seenSnapshot])
 
   function zatvoriIzmene() {
     if (noviVideni.current) byGroup.videniRokovi(meta.group).set(noviVideni.current)
