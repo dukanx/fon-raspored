@@ -3,12 +3,16 @@
 import { useEffect } from 'react'
 import { MotionConfig } from 'motion/react'
 import { primeniTemu, pratiSistemskuTemu } from '@/lib/theme'
+import { zabeleziPosetu } from '@/lib/statistika'
 
 export function Providers({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     primeniTemu()
     return pratiSistemskuTemu()
   }, [])
+
+  // Brojanje posetilaca bez ličnih podataka, najviše jednom dnevno (lib/statistika).
+  useEffect(() => { void zabeleziPosetu() }, [])
 
   // Service worker (offline keš). Push ga i dalje registruje nezavisno iz
   // lib/push.ts - register() je idempotentan po (scriptURL, scope) pa se ne

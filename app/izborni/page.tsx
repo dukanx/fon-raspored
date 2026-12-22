@@ -8,6 +8,7 @@ import { reconcileSemester, acknowledgeFlip } from '@/lib/semester'
 import { type SubjectMeta, programToTrack, defaultChecked } from '@/lib/subjects'
 import { planStatus, semesterKey, hasUnpublishedElectives, type StudyPlan } from '@/lib/plan'
 import { session, app, byGroup } from '@/lib/storage'
+import { zabeleziIzbor } from '@/lib/statistika'
 import { AnimatePresence, motion } from 'motion/react'
 import OfflineNotice from '@/components/OfflineNotice'
 import Collapsible from '@/components/Collapsible'
@@ -289,6 +290,7 @@ export default function IzbornoPage() {
       }
       app.subjectsHistory.set(hist)
     }
+    void zabeleziIzbor()
     router.push('/raspored')
   }
 

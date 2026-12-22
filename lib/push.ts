@@ -5,6 +5,7 @@
 import { subscribeUser, unsubscribeUser, type PushPodaci } from '@/lib/backend'
 import { app, byGroup, saved, session } from '@/lib/storage'
 import { predmetiStudenta } from '@/lib/rokovi'
+import { zabeleziNotifikacije } from '@/lib/statistika'
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
@@ -117,6 +118,7 @@ export async function enablePush(): Promise<PushResult> {
     const res = await subscribeUser(JSON.parse(JSON.stringify(sub)), podaci)
     if (!res.success) return { ok: false, error: res.error || 'Greška' }
     app.pushPodaci.set(oznaka(podaci))
+    void zabeleziNotifikacije()
     return { ok: true }
   } catch (e) {
     console.error(e)
