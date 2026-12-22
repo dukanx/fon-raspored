@@ -157,6 +157,9 @@ export const byGroup = {
   // Otisak rasporeda grupe kad ga je student poslednji put potvrdio (v. lib/izmene).
   videnRaspored: (g: string) =>
     json<{ semester: string; otisak: string[] } | null>('local', `fon_viden_raspored_${g}`, null),
+  // Otisak svakog roka kad ga je student poslednji put potvrdio (v. lib/izmeneRokova).
+  videniRokovi: (g: string) =>
+    json<Record<string, string[]> | null>('local', `fon_videni_rokovi_${g}`, null),
   hidden: (g: string) => json<ScheduleEntry[]>('local', `fon_hidden_${g}`, []),
   // Termini koje je student sam pomerio (v. lib/pomereniTermini).
   pomereni: (g: string) => json<PomerenTermin[]>('local', `fon_pomereni_${g}`, []),

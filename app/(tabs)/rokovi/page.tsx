@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { useSwipeable } from 'react-swipeable'
 import Link from 'next/link'
 import type { RokData, RokEntry, CustomRokEntry } from '@/lib/types'
@@ -20,6 +20,8 @@ import { canvasToFile, shareOrDownloadFile, preuzmiKalendar } from '@/lib/shareO
 import { motion } from 'motion/react'
 import Modal from '@/components/Modal'
 import Expand from '@/components/Expand'
+import IzmenaBaner from '@/components/IzmenaBaner'
+import { odlukaORokovima, opisPromeneRoka, naslovIzmeneRokova, poRoku, type PromenaRoka, type VideniRokovi } from '@/lib/izmeneRokova'
 import Toast from '@/components/Toast'
 import { IconHidden, IconImage, IconEdit } from '@/components/Ikone'
 import { TabPrekidac } from '@/components/Navigacija'
@@ -333,6 +335,32 @@ export default function RokoviPage() {
   const colorMap = useMemo(() => buildColorMap(allFilteredEntries), [allFilteredEntries])
 
   const imageMonths = useMemo(() => meseciSaTerminima(allFilteredEntries), [allFilteredEntries])
+
+  // Izmene termina od kad je student poslednji put video rokove (v.
+  // odlukaORokovima u lib/izmeneRokova): isti žuti prozor kao na Rasporedu.
+  // Novo stanje se pamti tek kad student zatvori prozor.
+  const [promeneRokova, setPromeneRokova] = useState<PromenaRoka[]>([])
+  const noviVideni = useRef<VideniRokovi | null>(null)
+  useEffect(() => {
+    if (!isHydrated || !meta.group || loadError || !allRokovi.length) return
+    const viden = byGroup.videniRokovi(meta.group)
+    const odluka = odlukaORokovima(viden.get(), allRokovi, r => {
+      const moji = predmetiStudenta(meta.group, skolskaGodinaRoka(r.entries))
+      return moji ? (p: string) => moji.has(p) : null
+    }, todayStr)
+    if (odluka.tip === 'baner') {
+      noviVideni.current = odluka.videno
+      setPromeneRokova(odluka.promene)
+    } else if (odluka.tip === 'zapamti') {
+      viden.set(odluka.videno)
+    }
+  }, [allRokovi, isHydrated, meta.group, loadError, todayStr])
+
+  function zatvoriIzmene() {
+    if (noviVideni.current) byGroup.videniRokovi(meta.group).set(noviVideni.current)
+    noviVideni.current = null
+    setPromeneRokova([])
+  }
 
   // Baner prijave se ranije prikazivao sve dok prijava ne prođe, pa je iskakao
   // pri svakom otvaranju aplikacije. Sad ima četiri povoda i van njih ćuti.
@@ -1032,6 +1060,24 @@ export default function RokoviPage() {
         </header>
 
         <div className={UZE}>
+
+        {/* Izmena rokova: tačne promene za predmete koje student prati. */}
+        {promeneRokova.length > 0 && !loadError && (
+          <IzmenaBaner naslov={naslovIzmeneRokova(promeneRokova)} broj={promeneRokova.length} onZatvori={zatvoriIzmene}>
+            <div className="mt-1.5 space-y-2 text-xs text-amber-700 dark:text-amber-400">
+              {poRoku(promeneRokova).map(g => (
+                <div key={`${g.promene[0].tip}|${g.rok}`}>
+                  <p className="font-medium text-amber-800 dark:text-amber-300">{g.rok}</p>
+                  <ul className="mt-0.5 space-y-1">
+                    {g.promene.map(p => (
+                      <li key={`${p.predmet}|${p.vrsta}`}>{opisPromeneRoka(p)}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </IzmenaBaner>
+        )}
 
         {/* Baner za prijavu ispita ili kolokvijuma */}
         {prijavaNotice && (

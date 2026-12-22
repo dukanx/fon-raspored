@@ -111,3 +111,9 @@ export function opisPromene(p: Promena): string {
   if (!p.bilo.length) return `${naziv}: nov termin ${p.sada.join('; ')}`
   return `${naziv}: ${p.bilo.join('; ')} → ${p.sada.join('; ')}`
 }
+
+// "1 promena", "2 promene", "5 promena", "12 promena", "22 promene"
+export function brojPromena(n: number): string {
+  const malo = [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)
+  return `${n} ${malo ? 'promene' : 'promena'}`
+}
