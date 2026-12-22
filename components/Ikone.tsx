@@ -64,3 +64,8 @@ export const IconClock = (p: IconProps) => (
 export const IconPomeri = (p: IconProps) => (
   <svg {...baseIcon(p)}><path d="M8 3 4 7l4 4" /><path d="M4 7h16" /><path d="m16 21 4-4-4-4" /><path d="M20 17H4" /></svg>
 )
+
+// Krug sa i: obaveštenje (izmena rasporeda i rokova, savet u turi).
+export const IconInfo = (p: IconProps) => (
+  <svg {...baseIcon(p)}><circle cx="12" cy="12" r="9" /><path d="M12 8h.01M11 11h1v5h1" /></svg>
+)

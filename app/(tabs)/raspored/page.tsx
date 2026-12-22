@@ -20,9 +20,9 @@ import { isStandalone, pushSupported } from '@/lib/push'
 import { canvasToFile, shareOrDownloadFile, preuzmiKalendar } from '@/lib/shareOrDownload'
 import Modal from '@/components/Modal'
 import PomeriTermin from '@/components/PomeriTermin'
-import Expand from '@/components/Expand'
 import Toast from '@/components/Toast'
-import { IconHidden, IconEdit, IconIzvoz, IconClose, IconClock, IconPomeri } from '@/components/Ikone'
+import { IconHidden, IconEdit, IconIzvoz, IconClose, IconClock, IconPomeri, IconInfo } from '@/components/Ikone'
+import IzmenaBaner from '@/components/IzmenaBaner'
 import { TabPrekidac } from '@/components/Navigacija'
 import { dugmeTrake, ikonaTrake, IzvozDugme, useIzvozPoruka, PORUKA_SLIKA, PORUKA_KALENDAR } from '@/components/Traka'
 import { stagger } from '@/lib/stagger'
@@ -77,9 +77,6 @@ const IconBell = (p: IconProps) => (
     <path d="M6 9a6 6 0 0 1 12 0v.75a8.97 8.97 0 0 0 2.31 6.02c.3.33.06.86-.38.98A23.85 23.85 0 0 1 12 18a23.85 23.85 0 0 1-7.93-1.25c-.44-.12-.68-.65-.38-.98A8.97 8.97 0 0 0 6 9.75Z" />
     <path d="M9.5 20a2.5 2.5 0 0 0 5 0" />
   </svg>
-)
-const IconInfo = (p: IconProps) => (
-  <svg {...baseIcon(p)}><circle cx="12" cy="12" r="9" /><path d="M12 8h.01M11 11h1v5h1" /></svg>
 )
 const IconBulb = (p: IconProps) => (
   <svg {...baseIcon(p)}><path d="M9 18h6" /><path d="M10 21h4" /><path d="M12 3a6 6 0 0 0-3.5 10.9c.3.3.5.7.5 1.1h6c0-.4.2-.8.5-1.1A6 6 0 0 0 12 3Z" /></svg>
@@ -179,7 +176,6 @@ export default function RasporedPage() {
   // Promene u rasporedu grupe od poslednjeg viđenja, i otisak koji se pamti
   // kad ih student potvrdi.
   const [promeneRasporeda, setPromeneRasporeda] = useState<Promena[]>([])
-  const [promeneOtvorene, setPromeneOtvorene] = useState(false)
   const noviOtisak = useRef<{ semester: string; otisak: string[] } | null>(null)
   // Podaci se nisu učitali (offline i nikad keširano) - razlikuje se od praznog
   // rasporeda, pa se ne sme mešati sa `isEmpty`.
@@ -950,46 +946,24 @@ export default function RasporedPage() {
 
         {/* Izmena rasporeda: tačne promene za predmete koje student prati. */}
         {promeneRasporeda.length > 0 && !loadError && (
-          <div className="anim-up mb-4 flex items-start gap-3 px-4 py-3 rounded-xl
-                          bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800">
-            <IconInfo className="mt-0.5 h-4 w-4 shrink-0 text-amber-500 dark:text-amber-400" />
-            {/* Sklopljeno: na telefonu bi spisak promena zauzeo pola ekrana. */}
-            <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
-                  Raspored je izmenjen
-                  <span className="font-normal text-amber-700 dark:text-amber-400">
-                    {' '}· {promeneRasporeda.length} {[2, 3, 4].includes(promeneRasporeda.length % 10) && ![12, 13, 14].includes(promeneRasporeda.length % 100) ? 'promene' : 'promena'}
-                  </span>
-                  <button
-                    onClick={() => setPromeneOtvorene(o => !o)}
-                    className="ml-2 text-xs font-medium text-amber-700 underline underline-offset-2 dark:text-amber-400"
-                  >
-                    {promeneOtvorene ? 'Sakrij' : 'Prikaži'}
-                  </button>
-                </p>
-                <Expand open={promeneOtvorene}>
-                  <ul className="mt-1.5 space-y-1 text-xs text-amber-700 dark:text-amber-400">
-                    {promeneRasporeda.map(p => (
-                      <li key={`${p.predmet}|${p.tip}`}>{opisPromene(p)}</li>
-                    ))}
-                  </ul>
-                  {/* Ko je izvezao raspored (slika, kalendar), ima staru verziju. */}
-                  <div className="mt-2">
-                    <IzvozDugme saNazivom natpis="Izvezi ponovo" {...izvoz} />
-                  </div>
-                </Expand>
+          <IzmenaBaner
+            naslov="Raspored je izmenjen"
+            broj={promeneRasporeda.length}
+            onZatvori={() => {
+              if (noviOtisak.current) byGroup.videnRaspored(meta.group).set(noviOtisak.current)
+              setPromeneRasporeda([])
+            }}
+          >
+            <ul className="mt-1.5 space-y-1 text-xs text-amber-700 dark:text-amber-400">
+              {promeneRasporeda.map(p => (
+                <li key={`${p.predmet}|${p.tip}`}>{opisPromene(p)}</li>
+              ))}
+            </ul>
+            {/* Ko je izvezao raspored (slika, kalendar), ima staru verziju. */}
+            <div className="mt-2">
+              <IzvozDugme saNazivom natpis="Izvezi ponovo" {...izvoz} />
             </div>
-            <button
-              onClick={() => {
-                if (noviOtisak.current) byGroup.videnRaspored(meta.group).set(noviOtisak.current)
-                setPromeneRasporeda([])
-              }}
-              className="text-amber-400 dark:text-amber-600 hover:text-amber-600 dark:hover:text-amber-400 transition-colors shrink-0 text-sm leading-none mt-0.5"
-              aria-label="Zatvori"
-            >
-              ✕
-            </button>
-          </div>
+          </IzmenaBaner>
         )}
 
         {loadError ? (

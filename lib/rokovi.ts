@@ -58,10 +58,16 @@ export const poDatumu = (a: RokEntry, b: RokEntry) =>
 export const odgovaraFilteru = (tip: Vrsta, filter: Filter) =>
   filter === 'sve' || (filter === 'ispiti') === (tip === 'ispit')
 
+// Prvi datum među terminima (ISO), ili undefined kad ih nema; `od` preskače
+// ranije datume.
+export function prviDatum(entries: { date: string }[], od = ''): string | undefined {
+  return entries.map(e => e.date).filter(d => d >= od).sort()[0]
+}
+
 // Rokovi sa bar jednim terminom od danas, po prvom sledećem terminu: u "Sve"
 // se ispiti i kolokvijumi ređaju onako kako dolaze.
 export function aktivniRokovi(svi: RokData[], filter: Filter, danas: string): RokData[] {
-  const prvi = (r: RokData) => r.entries.map(e => e.date).filter(d => d >= danas).sort()[0]
+  const prvi = (r: RokData) => prviDatum(r.entries, danas)!
   return svi
     .filter(r => odgovaraFilteru(r.tip, filter) && prvi(r))
     .sort((a, b) => prvi(a).localeCompare(prvi(b)))
@@ -72,7 +78,7 @@ export function aktivniRokovi(svi: RokData[], filter: Filter, danas: string): Ro
 // počela prethodne jeseni: januarski 2027. je 2026/27, a septembarski i
 // oktobarski 2026. još 2025/26 (ispiti iz te godine).
 export function skolskaGodinaRoka(entries: { date: string }[]): number | null {
-  const prvi = entries.map(e => e.date).sort()[0]
+  const prvi = prviDatum(entries)
   if (!prvi) return null
   const [godina, mesec] = prvi.split('-').map(Number)
   if (!godina || !mesec) return null
