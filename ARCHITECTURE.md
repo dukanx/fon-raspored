@@ -16,7 +16,7 @@ underlying data changes rarely (~4 times a year, plus exam dates during exam
 season). That single observation drives most of the architecture: the schedule
 is **precomputed into static JSON, versioned in Git, and served from a CDN**.
 There is no application database. The only stateful backend is a Redis store for
-push subscriptions.
+push subscriptions (plus anonymous daily usage counters, §3.5).
 
 ```mermaid
 flowchart TB
@@ -180,6 +180,24 @@ writes the reason.
 
 ---
 
+### 3.5 Anonymous usage counts
+Cloudflare Web Analytics counts visits and page views, not people, and knows
+nothing about the app's own steps. The app counts four events itself, with no
+account, cookie or identifier: a device opening the app for the first time
+(`novi`), its first finished subject choice (`izabrao`, plus `izabrao_prvi_dan`
+when it happened on the first day), a device opening the app on a later day
+(`vratio`, once per day, tagged with the Monday of its first visit so retention
+can be read per weekly cohort; `nedelja:<cohort>` counts it once per week), and
+its first push opt-in (`notifikacije`). What a device already reported lives in
+its own `localStorage` (`lib/statistika.ts`); `functions/api/stat.ts` only
+increments fields of `stat:<YYYY-MM-DD>` (Belgrade date, 400-day TTL) and
+rejects anything else. `scripts/statistika.mjs` reads the counters back.
+Known limits: Safari drops a site's storage after ~7 days without a visit
+(except home-screen installs), so such a device returns as "new"; phone and
+laptop are two devices; the endpoint is public, so counts can be inflated on
+purpose. Devices that used the app before counting began report as returning,
+cohort `pre`.
+
 ## 4. Architecture decision records
 
 ### ADR-1 - Git + static JSON as the data store (no database)
@@ -224,6 +242,9 @@ reach it over HTTP from both the Pages Function and the CI sender.
 **Consequences:** HTTP access works from edge functions and Actions alike,
 idempotent upserts, O(1) delete on prune. Trade-off: a second managed dependency,
 but scoped to a single tiny concern.
+*Later addition:* the same Redis holds anonymous daily usage counters
+(`stat:<date>` hashes, §3.5). They are plain integers with a TTL, so the store
+still holds no profile of anyone.
 
 ### ADR-6 - Web Push (VAPID) over email/SMS/native
 **Context:** reminders should reach an installed PWA on Android, desktop, and iOS.

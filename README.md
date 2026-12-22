@@ -46,6 +46,7 @@ app/
 functions/api/         # Serverski deo (Cloudflare Pages Functions)
   push.ts              # Upis/brisanje push pretplata, uz godinu i grupu (Upstash Redis)
   feedback.ts          # Feedback na mejl (Resend)
+  stat.ts              # Brojanje posetilaca po danu, bez ličnih podataka (Redis)
   preneseni.ts         # AI obrazloženje predloga termina (Groq)
 
 components/
@@ -99,6 +100,7 @@ scripts/
   validate_data.py      # Provera rasporeda pre objave (greške blokiraju, upozorenja idu u issue)
   scrape_plan.py        # Plan studija po modulima sa sajta → plan.json
   scrape_kalendar.py    # FON kalendar aktivnosti → kalendar.json
+  statistika.mjs        # Pregled brojanja posetilaca (npm run statistika)
   known_nastava.json    # Linkovi i otisci fajlova iz kojih je napravljen objavljeni raspored
   send_push.mjs         # Slanje Web Push notifikacija (rokovi, podsetnici, raspored nastave)
   izmenjene-grupe.ts    # Grupe kojima se raspored promenio, za ciljane notifikacije
@@ -198,6 +200,28 @@ Plutajuće dugme u aplikaciji šalje poruku na mejl preko [Resend](https://resen
 | `RESEND_API_KEY` | Cloudflare Pages | API ključ sa resend.com |
 | `FEEDBACK_EMAIL` | Cloudflare Pages | Mejl na koji stiže feedback |
 | `RESEND_FROM_EMAIL` | Cloudflare Pages (opciono) | Pošiljalac, npr. `FON Raspored <feedback@tvojdomen.com>`. Bez ovoga koristi se Resend-ov sandbox pošiljalac (`onboarding@resend.dev`), koji radi bez verifikacije domena. |
+
+## Statistika posetilaca
+
+Cloudflare Web Analytics broji posete i preglede stranica, ali ne zna koliko je to ljudi, ko je izabrao predmete ni ko se vraća. Zato aplikacija broji i sama, bez naloga, kolačića i ličnih podataka (`lib/statistika.ts` → `functions/api/stat.ts`):
+
+- **Novi:** telefon koji prvi put otvara aplikaciju
+- **Izabrali predmete:** prvi završen izbor predmeta na tom telefonu, i koliko njih već prvog dana
+- **Vratili se:** telefon koji je aplikaciju otvorio ranijeg dana, jednom dnevno; uz to i nedelja prvog ulaska, pa se vidi koliko se vraća iz svake nedelje
+- **Notifikacije:** prvo uključivanje notifikacija na tom telefonu (ukupan broj pretplatnika je i dalje u `push:subs`)
+
+Telefon javlja samo vrstu događaja, a šta je već javio pamti u `localStorage` (`fon_statistika`). Server sabira brojeve po danu u Redis hash-u `stat:<YYYY-MM-DD>` (čuva se 400 dana) i ne pamti ni IP, ni uređaj, ni bilo kakav ID. Telefon koji je aplikaciju koristio pre nego što je brojanje uvedeno broji se kao „vratio se", sa kohortom „pre".
+
+Ograničenja: Safari na iPhone-u briše podatke sajta posle oko 7 dana bez posete (osim kad je aplikacija dodata na početni ekran), pa se takav telefon pri sledećem ulasku broji kao nov. Isti student na telefonu i računaru su dva telefona. Ruta je javna, pa bi neko mogao namerno da naduva brojeve; za ovakvu statistiku to je prihvatljivo. Brojanje radi samo u produkciji.
+
+Pregled (samo čita):
+
+```bash
+npm run statistika        # poslednjih 14 dana
+npm run statistika -- 30  # poslednjih 30 dana
+```
+
+Treba mu `UPSTASH_REDIS_REST_URL` i `UPSTASH_REDIS_REST_TOKEN` u `.env.local` (isti kao za push, iz Upstash konzole).
 
 ## AI predlog termina
 
