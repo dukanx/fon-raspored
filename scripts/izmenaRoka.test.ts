@@ -62,9 +62,22 @@ describe('porukaOIzmeniRoka: ko dobija i šta piše', () => {
       .toBe('Januarski. Promenjeno: Matematika 3.')
   })
 
-  it('više od tri predmeta: tri i "još N"', () => {
+  it('student koji prati više od tri promenjena: tri i "još N"', () => {
     const mnogo = jedna(izmenaJan(['A', 'B', 'C', 'D', 'E']))
-    expect(porukaOIzmeniRoka(mnogo.izmena, {})).toBe('Januarski. Promenjeno: A, B, C i još 2.')
+    expect(porukaOIzmeniRoka(mnogo.izmena, { rokPredmeti: ['A', 'B', 'C', 'D', 'E'] }))
+      .toBe('Januarski. Promenjeno: A, B, C i još 2.')
+  })
+
+  it('stara pretplata i mnogo promenjenih: samo broj, ne nasumični predmeti po abecedi', () => {
+    const mnogo = jedna(izmenaJan(['A', 'B', 'C', 'D', 'E']))
+    expect(porukaOIzmeniRoka(mnogo.izmena, { predmeti: ['E'] }))
+      .toBe('Januarski. Promenjeni termini za 5 predmeta, proveri svoje.')
+  })
+
+  it('stara pretplata, mnogo promenjenih i nova prijava', () => {
+    const mnogo = jedna(izmenaJan(['A', 'B', 'C', 'D'], true))
+    expect(porukaOIzmeniRoka(mnogo.izmena, {}))
+      .toBe('Januarski. Promenjeni termini za 4 predmeta, proveri svoje. Nova prijava: 22-25. 12.')
   })
 
   it('promenjena prijava ide svima, i onima bez promenjenog predmeta', () => {

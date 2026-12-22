@@ -110,7 +110,11 @@ export function porukaOIzmeniRoka(izmena, sub) {
   const prati = Array.isArray(sub?.rokPredmeti) ? new Set(sub.rokPredmeti) : null
   const moji = prati ? izmena.predmeti.filter(p => prati.has(p)) : izmena.predmeti
   const delovi = []
-  if (moji.length > 0) delovi.push(`Promenjeno: ${spisak(moji)}.`)
+  // Bez spiska se ne zna šta student prati, pa bi prva tri predmeta po
+  // abecedi bila nasumična (22. 12: "Analitika lanaca snabdevanja, ... i još
+  // 60"). Tada samo broj, osim kad je promenjenih malo.
+  if (!prati && moji.length > NAJVISE_NAVEDENIH) delovi.push(`Promenjeni termini za ${moji.length} predmeta, proveri svoje.`)
+  else if (moji.length > 0) delovi.push(`Promenjeno: ${spisak(moji)}.`)
   // Prijava važi za sve koji polažu u tom roku.
   if (izmena.prijava.length > 0) delovi.push(`Nova prijava: ${opsegPrijave(izmena.prijava)}`)
   return delovi.length > 0 ? `${izmena.rok}. ${delovi.join(' ')}` : null
