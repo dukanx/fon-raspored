@@ -13,6 +13,7 @@ import BlurText from '@/components/BlurText'
 import TextType from '@/components/TextType'
 import InstallPrompt from '@/components/InstallPrompt'
 import WaitingForSchedule from '@/components/WaitingForSchedule'
+import { NaslovAnimacija } from '@/components/IntroAnimacija'
 
 const GLASS = 'liquid-glass'
 
@@ -51,7 +52,13 @@ function BlurHeading() {
   return (
     <div className="mb-4 lg:mb-[22px]">
       <div className="flex items-center gap-2.5 lg:gap-3">
-        <Logo />
+        {/* Računar: animacija sa logoom i natpisom umesto oba; naslov ispod
+            ostaje za pretraživač i čitač ekrana, samo se ne vidi. */}
+        <span className="flex lg:hidden"><Logo /></span>
+        <NaslovAnimacija
+          className="hidden lg:block"
+          rezerva={<span aria-hidden="true" className={`hidden items-center gap-3 lg:flex ${TITLE_CLASS}`}><Logo />FON Raspored</span>}
+        />
         {/* Ovo je pravi <h1> strane, ne dekoracija. Animacija je i dalje slovo po
             slovo, ali su spanovi u normalnom inline toku (v. BlurText), pa i
             čitač i pretraživač vide frazu "FON Raspored", a `ariaLabel` skida
@@ -60,11 +67,14 @@ function BlurHeading() {
           as="h1"
           ariaLabel="FON Raspored"
           text="FON Raspored"
-          animateBy="letters"
-          direction="top"
-          delay={60}
+          animateBy="words"
+          delay={0}
           stepDuration={0.3}
-          className={TITLE_CLASS}
+          // Samo se kratko pojavi, bez pomeranja: animira se logo pored, a dve
+          // animacije u isto vreme se takmiče za pažnju.
+          animationFrom={{ opacity: 0 }}
+          animationTo={[{ opacity: 1 }]}
+          className={`${TITLE_CLASS} lg:sr-only`}
         />
       </div>
       <p className="mt-2 text-[15px] leading-[22px] text-pretty text-gray-500 lg:mt-2.5 lg:text-base dark:text-gray-400">

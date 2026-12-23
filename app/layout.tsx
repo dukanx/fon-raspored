@@ -8,6 +8,7 @@ import "./globals.css";
 // history.pushState kao /react, koji je lomio navigaciju u Next 16.
 import { Analytics } from '@vercel/analytics/next'
 import Script from 'next/script'
+import IntroAnimacija from '@/components/IntroAnimacija'
 
 // Cloudflare Web Analytics. Token je javan po prirodi (stoji u HTML-u svakom
 // posetiocu, služi samo da se posete pripišu ovom sajtu), pa nije u env-u.
@@ -184,6 +185,14 @@ export default function RootLayout({
             __html: `try{if(location.pathname==='/'&&new URLSearchParams(location.search).get('edit')!=='1'&&(sessionStorage.getItem('fon_group')||(localStorage.getItem('fon_saved_group')&&localStorage.getItem('fon_saved_year'))))document.documentElement.classList.add('fon-booting')}catch(e){}`,
           }}
         />
+        {/* Splash animacija ide jednom po otvaranju aplikacije. Kad je već
+            prikazana, sakriva se pre prvog iscrtavanja, inače bi bljesnula
+            dok IntroAnimacija ne utvrdi isto (ključ: session.uvodViden). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem('fon_uvod_viden')==='1')document.documentElement.classList.add('fon-bez-uvoda')}catch(e){}`,
+          }}
+        />
         {/* Zamena `<` unicode escape-om: JSON.stringify ne beži HTML, pa bi
             zatvarajući script tag u nekom stringu prekinuo ovaj blok.
             Preporuka iz next/dist/docs/01-app/02-guides/json-ld.md. */}
@@ -196,6 +205,7 @@ export default function RootLayout({
         <Providers>
           {children}
         </Providers>
+        <IntroAnimacija />
         {/* Web Analytics je ugašen u Vercel dashboard-u (Hobby limit), pa bi
             skript samo dobijao 404. Pali se sa NEXT_PUBLIC_ENABLE_ANALYTICS=true
             (v. .env.example). */}
