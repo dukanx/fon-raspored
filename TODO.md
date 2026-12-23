@@ -30,9 +30,10 @@ manifest i favicon, ikonice cache-first u SW, Vercel Analytics iza `NEXT_PUBLIC_
    - Ponuda: jedna kartica "Sponzor" po semestru, nikad u notifikacijama, bez FON logoa
      ni "partner FON-a". Kartica: `SponsorCard` iz JSON-a sa od-do datumom, `rel="sponsored"`.
 8. [x] **Rokovi bez podele na Ispite/Kolokvijume** (2026-10-16, grana `feat/rokovi-bez-podele`).
-9. [ ] **Animacija logoa** (grana `feat/animacija-logoa`, nije spojena): na računaru v3 sa
-   natpisom umesto logoa i naslova, na telefonu kratak splash (v2). User isprobava pa odlučuje;
-   grana je od starijeg main-a, pre spajanja je uskladiti.
+9. [x] **Animacija logoa** (2026-12-23, PR #20) - SVG umesto videa: krugovi se iscrtaju u
+   FON logo, zadrže se, pa sklope u kalendar. Na telefonu splash pri prvoj poseti, na računaru
+   logo pored naslova. Uz to font Jost. Splash pri svakom hladnom startu instalirane
+   aplikacije je proban i vraćen (crn ekran na iOS-u, pa još čekanje).
 
 Odustali: tačkica na feedback ikonici za "Častiš kafu?" (prenapadno; donacija ostaje u
 feedback prozoru).

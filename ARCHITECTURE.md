@@ -68,13 +68,13 @@ flowchart TB
 
 | Layer | Tech | Responsibility |
 |-------|------|----------------|
-| **Frontend** | Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind 4 | Schedule/exam UI, offline-capable PWA, client-side personalization |
+| **Frontend** | Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind 4 | Schedule/exam UI, offline-capable PWA, client-side personalization; the logo intro is an SVG driven frame by frame from pure math in `lib/logoAnimacija.ts` (testable without a browser, works where video does not autoplay, e.g. iOS Low Power) |
 | **Client state** | `localStorage` / `sessionStorage` via `lib/storage.ts` | Identity (group/year/program), subject selection, hidden slots, notes - no account required |
 | **Data store** | Static JSON in `public/data/` versioned in Git | Per-year schedule (`{year}god.json`), exam dates (`rokovi.json`), subject metadata (`subjects-meta.json`), study plan per module (`plan.json`), academic calendar (`kalendar.json`) |
 | **Ingestion pipeline** | Python (`check_fon.py`, `fon_parser`, `fon_docx`, `update_nastava.py`, `scrape_plan.py`, `scrape_kalendar.py`, `llm_provera.py`) run in GitHub Actions | Scrape FON PDFs/Word files/pages → parse → validate (`validate_data.py`; for exam dates the pre-publish checks and the Gemini second read, ADR-12) → commit JSON |
 | **Notifications** | Web Push (VAPID) + Service Worker + `send_push.mjs` + Upstash Redis | Subscribe on the client, fan-out delivery from CI, prune dead endpoints |
 | **Offline** | Service Worker cache (`public/sw.js`) registered for every visitor | Precaches the app shell, hashed assets and `public/data/*.json`; serves them when the network fails |
-| **Server functions** | Cloudflare Pages Functions (`functions/api/*`) | Push subscriptions, feedback email (Resend), AI reason text |
+| **Server functions** | Cloudflare Pages Functions (`functions/api/*`) | Push subscriptions, feedback email (Resend), AI reason text, anonymous usage counts (`stat.ts`, §3.5) |
 | **AI helper** | `lib/predlog.ts` + `/api/preneseni` → Groq (LLM) | A deterministic algorithm picks the best lecture/lab slots for a carried-over course; the model only explains the pick |
 | **CI/CD** | GitHub Actions (`ci.yml`) + Cloudflare Pages | Lint, typecheck, unit tests (Vitest + pytest), build, deploy |
 
