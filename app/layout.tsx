@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Jost } from "next/font/google";
 import { Providers } from "./providers";
 import { SITE_URL } from "@/lib/site";
 import { PODRAZUMEVANA_TEMA } from "@/lib/temaOsnova";
@@ -8,14 +8,18 @@ import "./globals.css";
 // history.pushState kao /react, koji je lomio navigaciju u Next 16.
 import { Analytics } from '@vercel/analytics/next'
 import Script from 'next/script'
+import IntroAnimacija from '@/components/IntroAnimacija'
 
 // Cloudflare Web Analytics. Token je javan po prirodi (stoji u HTML-u svakom
 // posetiocu, služi samo da se posete pripišu ovom sajtu), pa nije u env-u.
 const CF_BEACON_TOKEN = 'c2b0ed64199a468695dc0626fe29e089'
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+// `subsets` bira šta se preload-uje (fajlovi za sve podskupove su ugrađeni
+// svakako). latin-ext nosi č, ć, š, ž, đ: bez preload-a bi ta slova pri prvom
+// učitavanju kratko trepnula u rezervnom fontu.
+const jost = Jost({
+  variable: "--font-jost",
+  subsets: ["latin", "latin-ext"],
 });
 
 const geistMono = Geist_Mono({
@@ -146,7 +150,7 @@ export default function RootLayout({
   return (
     <html
       lang="sr"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${jost.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
@@ -184,6 +188,16 @@ export default function RootLayout({
             __html: `try{if(location.pathname==='/'&&new URLSearchParams(location.search).get('edit')!=='1'&&(sessionStorage.getItem('fon_group')||(localStorage.getItem('fon_saved_group')&&localStorage.getItem('fon_saved_year'))))document.documentElement.classList.add('fon-booting')}catch(e){}`,
           }}
         />
+        {/* Splash animacija ide samo pri prvoj poseti, i nikad kad je uključeno
+            "smanji pokrete". Inače se sakriva pre prvog iscrtavanja, da ne
+            bljesne dok IntroAnimacija ne utvrdi isto (ključ: app.uvodViden).
+            Kad će se prikazati (telefon), dobija se fon-uvod-u-toku: mali logo
+            i naslov na početnoj čekaju da veliki logo sleti na njihovo mesto. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var h=document.documentElement;if(localStorage.getItem('fon_uvod_viden')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('fon-bez-uvoda');else if(matchMedia('(max-width: 1023px)').matches)h.classList.add('fon-uvod-u-toku')}catch(e){}`,
+          }}
+        />
         {/* Zamena `<` unicode escape-om: JSON.stringify ne beži HTML, pa bi
             zatvarajući script tag u nekom stringu prekinuo ovaj blok.
             Preporuka iz next/dist/docs/01-app/02-guides/json-ld.md. */}
@@ -196,6 +210,7 @@ export default function RootLayout({
         <Providers>
           {children}
         </Providers>
+        <IntroAnimacija />
         {/* Web Analytics je ugašen u Vercel dashboard-u (Hobby limit), pa bi
             skript samo dobijao 404. Pali se sa NEXT_PUBLIC_ENABLE_ANALYTICS=true
             (v. .env.example). */}

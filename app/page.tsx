@@ -13,6 +13,7 @@ import BlurText from '@/components/BlurText'
 import TextType from '@/components/TextType'
 import InstallPrompt from '@/components/InstallPrompt'
 import WaitingForSchedule from '@/components/WaitingForSchedule'
+import { AnimiraniLogo } from '@/components/IntroAnimacija'
 
 const GLASS = 'liquid-glass'
 
@@ -50,22 +51,35 @@ function Logo() {
 function BlurHeading() {
   return (
     <div className="mb-4 lg:mb-[22px]">
-      <div className="flex items-center gap-2.5 lg:gap-3">
-        <Logo />
-        {/* Ovo je pravi <h1> strane, ne dekoracija. Animacija je i dalje slovo po
-            slovo, ali su spanovi u normalnom inline toku (v. BlurText), pa i
-            čitač i pretraživač vide frazu "FON Raspored", a `ariaLabel` skida
-            rizik da je neki čitač ipak izgovori slovkajući. */}
-        <BlurText
-          as="h1"
-          ariaLabel="FON Raspored"
-          text="FON Raspored"
-          animateBy="letters"
-          direction="top"
-          delay={60}
-          stepDuration={0.3}
-          className={TITLE_CLASS}
-        />
+      <div className="flex items-center gap-2.5 lg:gap-4">
+        {/* Telefon: običan logo (animaciju je već video u splash-u, ako je
+            ovo prva poseta). Računar: krugovi se sklope u kalendar, pa se
+            pojavi naslov. Isti je znak, pa je i mesto isto (h-11, malo
+            podignut). */}
+        <span data-logo-meta className="flex lg:hidden"><Logo /></span>
+        <AnimiraniLogo className="hidden h-11 w-auto shrink-0 -translate-y-1 lg:block" />
+        {/* Naslov je na računaru malo podignut u odnosu na red: tako je
+            sredina velikih slova u ravni sa sredinom kalendara (bez karika),
+            a ne niže od nje. */}
+        <div className="naslov-posle-logoa lg:-translate-y-0.5">
+          {/* Ovo je pravi <h1> strane, ne dekoracija. Spanovi su u normalnom
+              inline toku (v. BlurText), pa i čitač i pretraživač vide frazu
+              "FON Raspored", a `ariaLabel` skida rizik da je neki čitač ipak
+              izgovori slovkajući. */}
+          <BlurText
+            as="h1"
+            ariaLabel="FON Raspored"
+            text="FON Raspored"
+            animateBy="words"
+            delay={0}
+            stepDuration={0.3}
+            // Samo se kratko pojavi, bez pomeranja: animira se logo pored, a
+            // dve animacije u isto vreme se takmiče za pažnju.
+            animationFrom={{ opacity: 0 }}
+            animationTo={[{ opacity: 1 }]}
+            className={TITLE_CLASS}
+          />
+        </div>
       </div>
       <p className="mt-2 text-[15px] leading-[22px] text-pretty text-gray-500 lg:mt-2.5 lg:text-base dark:text-gray-400">
         Tvoj raspored nastave, ispita i kolokvijuma
@@ -935,6 +949,14 @@ export default function OnboardingPage() {
           ispitni rokovi (januarski, februarski, junski, julski, septembarski i
           oktobarski) i kolokvijumske nedelje sa datumima prijave, podsetnici za
           prijavu ispita i izvoz u kalendar telefona ili kao slika.
+        </p>
+        {/* Aplikacija koristi ime i znak FON-a, pa jasno piše da nije zvanična.
+            Da su podaci sa sajta FON-a već piše gore, uz kvačicu. Druga
+            rečenica važi i kad FON objavi pogrešan datum ili ga parser
+            pogrešno pročita. */}
+        <p className="mx-auto max-w-md leading-relaxed text-pretty lg:max-w-3xl">
+          Nezvanična studentska aplikacija. Važne datume proveriti na sajtu
+          fakulteta.
         </p>
         <p>
           Made by{' '}

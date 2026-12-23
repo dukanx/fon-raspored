@@ -112,6 +112,8 @@ export const app = {
   notifIntroSeen: flag('local', 'fon_notif_intro_seen'),
   // Prvi-put tutorial (feature walkthrough) prikazan ili preskočen, jednom.
   tutorialSeen: flag('local', 'fon_tutorial_seen'),
+  // Splash animacija logoa na telefonu je već prikazana (ide samo pri prvoj poseti).
+  uvodViden: flag('local', 'fon_uvod_viden'),
   // Opšti feature-tur (deljenje/slika/kalendar/rokovi/notifikacije) na Rasporedu, jednom.
   appTourSeen: flag('local', 'fon_app_tour_seen'),
   // Slajd "idi u Izmenu da izabereš termin" - prikazan (kao deo tura ili

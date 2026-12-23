@@ -35,7 +35,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-jost);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -55,7 +55,8 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  /* --font-jost postavlja next/font na <html> (app/layout.tsx). */
+  font-family: var(--font-jost);
   color-scheme: light;
   position: relative;
   isolation: isolate;
@@ -350,6 +351,73 @@ a[href]:active {
    ekrana. */
 .fon-booting [data-onboarding] {
   display: none;
+}
+
+/* Splash animacija logoa: već viđena ili su uključeni smanjeni pokreti
+   (skripta u layout.tsx). */
+.fon-bez-uvoda [data-uvod] {
+  display: none;
+}
+
+/* Osigurač: ako JavaScript ne stigne (pa animacija ne krene ni ne završi),
+   splash se ipak skloni, da ne prekrije aplikaciju zauvek. */
+[data-uvod] {
+  animation: uvod-osigurac 0s 5s forwards;
+}
+
+@keyframes uvod-osigurac {
+  to { visibility: hidden; pointer-events: none; }
+}
+
+/* Dok splash traje, mali logo i naslov na početnoj su sakriveni: veliki logo
+   iz splash-a sleće na mesto malog, pa iz njega izađe naslov (v.
+   IntroAnimacija). Isti osigurač: posle 5 s se pokažu i bez JavaScript-a. */
+.fon-uvod-u-toku [data-logo-meta],
+.fon-uvod-u-toku [data-logo-meta] ~ .naslov-posle-logoa {
+  visibility: hidden;
+  animation: uvod-otkrij 0s 5s forwards;
+}
+
+@keyframes uvod-otkrij {
+  to { visibility: visible; }
+}
+
+/* Računar: kad se kalendar u logou sklopi, naslov "FON Raspored" izađe iz
+   njega: otkriva se sleva nadesno (clip-path) dok klizi udesno i izoštrava
+   se. Kreće dok se poslednje kockice još pojavljuju, pa deluje kao nastavak
+   istog pokreta. Isecanje ide malo preko ivica kutije, da ne odseče slova. */
+@keyframes naslov-posle-logoa {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+    transform: translateX(-18px);
+    filter: blur(4px);
+    opacity: 0.3;
+  }
+  to {
+    clip-path: inset(-20% -10% -20% 0);
+    transform: none;
+    filter: none;
+    opacity: 1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .naslov-posle-logoa {
+    animation: naslov-posle-logoa 0.6s 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* Telefon: isto izlaženje naslova, kad veliki logo iz splash-a sleti. */
+@media (max-width: 1023px) {
+  .fon-logo-sleteo .naslov-posle-logoa {
+    animation: naslov-posle-logoa 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .naslov-posle-logoa {
+    animation: none;
+  }
 }
 
 /* Datum/vreme polja (modal "Dodaj događaj") na iOS-u.
