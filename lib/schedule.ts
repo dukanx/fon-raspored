@@ -51,11 +51,15 @@ export function mergeSameSlot(list: ScheduleEntry[]): ScheduleEntry[] {
 // Inicijali predmeta: "Upravljanje projektima" -> "UP", "Matematika 2" -> "M2".
 // Preskače vezničke reči (za, na, i…).
 const INITIALS_STOP = new Set(['i', 'za', 'na', 'u', 'o', 'sa', 'od', 'do', 'iz'])
+// Slovo ili cifra (ES2017 nema \p{L}, pa su naša slova navedena).
+const ZNAK_INICIJALA = /[0-9A-Za-zČĆŠŽĐčćšžđ]/
 export function subjectInitials(subject: string): string {
-  const words = subject.split(/\s+/).filter(Boolean)
+  // Zagrada je dodatak uz naziv ("(NA)", "(projekat)"), ne deo imena, a reč
+  // bez slova (samostalna crta) ne daje inicijal. ".NET" daje N, ne tačku.
+  const words = subject.replace(/\([^)]*\)/g, ' ').split(/\s+/).filter(w => ZNAK_INICIJALA.test(w))
   const meaningful = words.filter(w => !INITIALS_STOP.has(w.toLowerCase()))
   const src = meaningful.length ? meaningful : words
-  return src.map(w => w[0]).join('').toUpperCase().slice(0, 3)
+  return src.map(w => w.match(ZNAK_INICIJALA)![0]).join('').toUpperCase().slice(0, 3)
 }
 
 // Sala za uzak prikaz: u "Amfiteatar 1" je broj ono što se odseče.
