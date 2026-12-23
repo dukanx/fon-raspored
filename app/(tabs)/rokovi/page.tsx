@@ -30,6 +30,7 @@ import { IconHidden, IconImage, IconEdit } from '@/components/Ikone'
 import { TabPrekidac } from '@/components/Navigacija'
 import { uniqueInitials } from '@/lib/schedule'
 import { dugmeTrake, ikonaTrake, IzvozDugme, useIzvozPoruka, PORUKA_SLIKA, PORUKA_KALENDAR } from '@/components/Traka'
+import { useEkran, zabeleziRadnju } from '@/lib/statistikaEkrana'
 import Popover, { POPOVER_STAVKA } from '@/components/Popover'
 import { stagger } from '@/lib/stagger'
 import { dayStyle, dayBadge, DAY_KIND_STYLE, type ActivityCalendar, type CalendarDay } from '@/lib/kalendar'
@@ -190,6 +191,8 @@ export default function RokoviPage() {
     setManualView(v)
     app.rokoviPrikaz.set(v)
   }
+  // Brojanje ekrana (lib/statistikaEkrana), tek kad se zna sačuvan prikaz.
+  useEkran(isHydrated ? (view === 'calendar' ? 'rokovi-kalendar' : 'rokovi-lista') : null)
   function izaberiFilter(f: Filter) {
     setManualFilter(f)
     app.rokoviFilter.set(f)
@@ -324,6 +327,7 @@ export default function RokoviPage() {
 
   function downloadICS() {
     if (!allFilteredEntries.length) return
+    zabeleziRadnju('izvoz-kalendar-rokovi')
     javiIzvoz(preuzmiKalendar(napraviICS(allFilteredEntries), `${imeFajla}-${meta.group}.ics`), PORUKA_KALENDAR)
   }
 
@@ -332,6 +336,7 @@ export default function RokoviPage() {
     const ident = `${meta.program ? `${meta.program} · ` : ''}Grupa ${meta.group}`
     const slika = await slikaRokova(allFilteredEntries, izbor, { naslov: FILTER_NAZIV[filter], ident, colorMap })
     if (!slika) return
+    zabeleziRadnju('izvoz-slika-rokovi')
     const file = await canvasToFile(slika.canvas, `${imeFajla}-${slika.ime}-${meta.group}.png`)
     javiIzvoz(await shareOrDownloadFile(file, FILTER_NAZIV[filter]), PORUKA_SLIKA)
   }

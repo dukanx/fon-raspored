@@ -22,3 +22,9 @@ export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 export function getDaySr(iso: string): string {
   return SR_DAYS_SHORT[(new Date(iso + 'T00:00:00').getDay() + 6) % 7]
 }
+
+// Današnji dan po Beogradu (YYYY-MM-DD), nezavisno od vremenske zone uređaja
+// ili servera.
+export function danasBg(sada = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Belgrade' }).format(sada)
+}

@@ -144,6 +144,13 @@ export const app = {
   // Kad je koji rok prvi put viđen ({ 'Junski rok': '2026-06-01' }). Služi samo
   // da se baner prijave prikaže na dan kad rok osvane, a ne zauvek posle toga.
   rokFirstSeen: json<Record<string, string>>('local', 'fon_rok_first_seen', {}),
+  // Šta je ovaj telefon već javio za brojanje posetilaca (v. lib/statistika).
+  statistika: json<{ prvi: string | null; poslednji: string | null; nedelja?: string | null; izabrao: boolean; notifikacije: boolean }>(
+    'local', 'fon_statistika', { prvi: null, poslednji: null, izabrao: false, notifikacije: false }
+  ),
+  // Ekrani koje je ovaj telefon već javio danas, da se broji i koliko telefona
+  // otvori koji ekran, a ne samo koliko puta (v. lib/statistikaEkrana).
+  statistikaEkrana: json<{ dan: string | null; ekrani: string[] }>('local', 'fon_statistika_ekrani', { dan: null, ekrani: [] }),
   // Baner prijave odbačen za taj rok i taj povod ('novo' | 'uskoro' | 'pocinje'
   // | 'poslednji'). U localStorage, ne u sesiji: odbaci jednom pa da se ne
   // vraća pri svakom otvaranju aplikacije - a naredni povod je zaseban ključ,

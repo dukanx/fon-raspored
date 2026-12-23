@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { submitFeedback } from '@/lib/backend'
 import Modal from './Modal'
+import { zabeleziRadnju } from '@/lib/statistikaEkrana'
 
 const GLASS = 'liquid-glass'
 
@@ -112,7 +113,7 @@ export default function FeedbackButton({ className = '' }: { className?: string 
   return (
     <>
       <button
-        onClick={() => setOpen(true)}
+        onClick={() => { setOpen(true); zabeleziRadnju('povratna-info') }}
         aria-label="Ostavi feedback"
         className={`flex h-9 w-9 items-center justify-center rounded-full text-gray-600 dark:text-gray-300 ${GLASS} hover:bg-white/80 dark:hover:bg-gray-800/70 transition-colors ${className}`}
       >

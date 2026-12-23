@@ -10,6 +10,7 @@ import {
   enablePush,
   disablePush,
 } from '@/lib/push'
+import { zabeleziRadnju } from '@/lib/statistikaEkrana'
 import Modal from './Modal'
 
 const GLASS = 'liquid-glass'
@@ -122,7 +123,7 @@ export default function NotificationBell({ className = '' }: { className?: strin
   if (isIOS && !isStandalone) {
     return (
       <div className={className}>
-        <button onClick={() => setShowIOSModal(true)} aria-label="Uključi notifikacije" className={btnClass(false)}>
+        <button onClick={() => { setShowIOSModal(true); zabeleziRadnju('notifikacije-meni') }} aria-label="Uključi notifikacije" className={btnClass(false)}>
           <IconBellOutline className="h-[18px] w-[18px]" />
         </button>
 
@@ -157,7 +158,7 @@ export default function NotificationBell({ className = '' }: { className?: strin
   if (!supported) {
     return (
       <div className={className}>
-        <button onClick={() => setShowIOSModal(true)} aria-label="Notifikacije" className={btnClass(false)}>
+        <button onClick={() => { setShowIOSModal(true); zabeleziRadnju('notifikacije-meni') }} aria-label="Notifikacije" className={btnClass(false)}>
           <IconBellOutline className="h-[18px] w-[18px]" />
         </button>
 
@@ -189,7 +190,7 @@ export default function NotificationBell({ className = '' }: { className?: strin
   return (
     <div className={className}>
       <button
-        onClick={() => setShowInfo(true)}
+        onClick={() => { setShowInfo(true); zabeleziRadnju('notifikacije-meni') }}
         aria-label={subscribed ? 'Notifikacije uključene - detalji' : 'Uključi notifikacije'}
         aria-pressed={subscribed}
         className={btnClass(subscribed)}
