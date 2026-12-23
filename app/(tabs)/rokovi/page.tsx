@@ -9,7 +9,7 @@ import { useIsDark, useIsHydrated } from '@/lib/theme'
 import { formatDateSr, getDaySr, SR_MONTHS, SR_DAYS_SHORT, cap } from '@/lib/date'
 import {
   COLORS, FILTER_NAZIV, aktivniRokovi, buildColorMap, eventTypeLabel, napraviICS, odgovaraFilteru,
-  opisVrste, poDatumu, predmetiStudenta, skolskaGodinaRoka, rokEntryKey, skriveniTermini, type Filter, type Termin,
+  jedanPoPredmetu, opisVrste, poDatumu, predmetiStudenta, skolskaGodinaRoka, rokEntryKey, skriveniTermini, type Filter, type Termin,
 } from '@/lib/rokovi'
 import { slikaRokova, meseciSaTerminima, type IzborSlike } from '@/lib/rokSlika'
 import { pickPrijavaPovod, SVI_POVODI, POVOD_NASLOV, type PrijavaPovod } from '@/lib/prijavaBanner'
@@ -28,6 +28,7 @@ import {
 import Toast from '@/components/Toast'
 import { IconHidden, IconImage, IconEdit } from '@/components/Ikone'
 import { TabPrekidac } from '@/components/Navigacija'
+import { uniqueInitials } from '@/lib/schedule'
 import { dugmeTrake, ikonaTrake, IzvozDugme, useIzvozPoruka, PORUKA_SLIKA, PORUKA_KALENDAR } from '@/components/Traka'
 import Popover, { POPOVER_STAVKA } from '@/components/Popover'
 import { stagger } from '@/lib/stagger'
@@ -336,6 +337,9 @@ export default function RokoviPage() {
   }
 
   const colorMap = useMemo(() => buildColorMap(allFilteredEntries), [allFilteredEntries])
+  // U ćeliji kalendara puno ime ne staje (tri „Modelovanje…" bila su „Mod…"),
+  // pa ide oznaka; puno ime je u listi ispod kalendara i u detaljima dana.
+  const oznake = useMemo(() => uniqueInitials(Object.keys(colorMap)), [colorMap])
 
   const imageMonths = useMemo(() => meseciSaTerminima(allFilteredEntries), [allFilteredEntries])
 
@@ -663,7 +667,9 @@ export default function RokoviPage() {
               {week.map((day, di) => {
                 if (!day) return <div key={di} />
                 const isoDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-                const dayEntries = byDate[isoDate] ?? []
+                // U ćeliji svaki predmet jednom, da tri termina jednog ne sakriju
+                // ostale; svi termini su u detaljima dana.
+                const dayEntries = jedanPoPredmetu(byDate[isoDate] ?? [])
                 const isToday = isoDate === todayStr
                 const hasEvents = dayEntries.length > 0
                 const isPast = isoDate < todayStr
@@ -699,6 +705,7 @@ export default function RokoviPage() {
                         {dayEntries.slice(0, 3).map((e, i) => (
                           <div
                             key={i}
+                            title={e.subject}
                             className="rounded-sm px-0.5 overflow-hidden"
                             style={{ background: isDark ? COLORS[colorMap[e.subject]].darkBg : COLORS[colorMap[e.subject]].bg }}
                           >
@@ -706,7 +713,8 @@ export default function RokoviPage() {
                               className="text-[10px] leading-tight truncate block font-medium"
                               style={{ color: isDark ? COLORS[colorMap[e.subject]].darkText : COLORS[colorMap[e.subject]].text }}
                             >
-                              {e.subject}
+                              <span aria-hidden="true">{oznake[e.subject] ?? e.subject}</span>
+                              <span className="sr-only">{e.subject}</span>
                             </span>
                           </div>
                         ))}
@@ -782,6 +790,7 @@ export default function RokoviPage() {
             {Object.entries(colorMap).map(([subject, idx]) => (
               <div key={subject} className="flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full shrink-0" style={{ background: COLORS[idx].bar }} />
+                <span className="min-w-10 shrink-0 text-xs font-semibold text-gray-700 dark:text-gray-300" aria-hidden="true">{oznake[subject]}</span>
                 <span className="text-xs text-gray-600 dark:text-gray-400 truncate">{subject}</span>
               </div>
             ))}
