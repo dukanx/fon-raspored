@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { aktivniRokovi, prviDatum, napraviICS, odgovaraFilteru, opisVrste, predmetiStudenta, skolskaGodinaRoka, skriveniTermini, type Termin } from './rokovi'
+import { aktivniRokovi, jedanPoPredmetu, prviDatum, napraviICS, odgovaraFilteru, opisVrste, predmetiStudenta, skolskaGodinaRoka, skriveniTermini, type Termin } from './rokovi'
 import { app, byGroup } from './storage'
 import { postaviMemStorage, ukloniStorage } from './testStorage'
 import type { RokData, RokEntry } from './types'
@@ -145,5 +145,17 @@ describe('prviDatum', () => {
   it('bez termina', () => {
     expect(prviDatum([])).toBeUndefined()
     expect(prviDatum(termini, '2027-02-01')).toBeUndefined()
+  })
+})
+
+describe('jedanPoPredmetu', () => {
+  it('ostavlja prvi termin svakog predmeta, redom', () => {
+    const t = (subject: string, start: string) => ({ subject, start })
+    const dan = [t('MPP', '09:00'), t('MPP', '11:00'), t('MPP', '13:00'), t('MLR', '09:00'), t('MLR', '12:00'), t('IT', '10:00'), t('IT', '14:00')]
+    expect(jedanPoPredmetu(dan)).toEqual([t('MPP', '09:00'), t('MLR', '09:00'), t('IT', '10:00')])
+  })
+
+  it('prazan dan ostaje prazan', () => {
+    expect(jedanPoPredmetu([])).toEqual([])
   })
 })

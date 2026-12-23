@@ -9,7 +9,7 @@ import { useIsDark, useIsHydrated } from '@/lib/theme'
 import { formatDateSr, getDaySr, SR_MONTHS, SR_DAYS_SHORT, cap } from '@/lib/date'
 import {
   COLORS, FILTER_NAZIV, aktivniRokovi, buildColorMap, eventTypeLabel, napraviICS, odgovaraFilteru,
-  opisVrste, poDatumu, predmetiStudenta, skolskaGodinaRoka, rokEntryKey, skriveniTermini, type Filter, type Termin,
+  jedanPoPredmetu, opisVrste, poDatumu, predmetiStudenta, skolskaGodinaRoka, rokEntryKey, skriveniTermini, type Filter, type Termin,
 } from '@/lib/rokovi'
 import { slikaRokova, meseciSaTerminima, type IzborSlike } from '@/lib/rokSlika'
 import { pickPrijavaPovod, SVI_POVODI, POVOD_NASLOV, type PrijavaPovod } from '@/lib/prijavaBanner'
@@ -667,7 +667,9 @@ export default function RokoviPage() {
               {week.map((day, di) => {
                 if (!day) return <div key={di} />
                 const isoDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-                const dayEntries = byDate[isoDate] ?? []
+                // U ćeliji svaki predmet jednom, da tri termina jednog ne sakriju
+                // ostale; svi termini su u detaljima dana.
+                const dayEntries = jedanPoPredmetu(byDate[isoDate] ?? [])
                 const isToday = isoDate === todayStr
                 const hasEvents = dayEntries.length > 0
                 const isPast = isoDate < todayStr
