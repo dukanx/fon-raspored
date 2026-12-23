@@ -190,10 +190,12 @@ export default function RootLayout({
         />
         {/* Splash animacija ide samo pri prvoj poseti, i nikad kad je uključeno
             "smanji pokrete". Inače se sakriva pre prvog iscrtavanja, da ne
-            bljesne dok IntroAnimacija ne utvrdi isto (ključ: app.uvodViden). */}
+            bljesne dok IntroAnimacija ne utvrdi isto (ključ: app.uvodViden).
+            Kad će se prikazati (telefon), dobija se fon-uvod-u-toku: mali logo
+            i naslov na početnoj čekaju da veliki logo sleti na njihovo mesto. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem('fon_uvod_viden')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('fon-bez-uvoda')}catch(e){}`,
+            __html: `try{var h=document.documentElement;if(localStorage.getItem('fon_uvod_viden')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('fon-bez-uvoda');else if(matchMedia('(max-width: 1023px)').matches)h.classList.add('fon-uvod-u-toku')}catch(e){}`,
           }}
         />
         {/* Zamena `<` unicode escape-om: JSON.stringify ne beži HTML, pa bi

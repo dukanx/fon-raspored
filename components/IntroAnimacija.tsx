@@ -69,11 +69,12 @@ function Kocka({ p, refFn, vidljivost, transform }: {
 // Sam znak. `smeDaKrene` se pita jednom, pre prvog kadra: kad vrati false,
 // animacija ne kreće (npr. splash koji je već viđen). Kad je uključeno
 // "smanji pokrete", odmah se prikaže gotov logo.
-export function AnimiraniLogo({ className, style, smeDaKrene, onKraj }: {
+export function AnimiraniLogo({ className, style, smeDaKrene, onKraj, naSvg }: {
   className?: string
   style?: CSSProperties
   smeDaKrene?: () => boolean
   onKraj?: () => void
+  naSvg?: (el: SVGSVGElement | null) => void // za merenje položaja (splash)
 }) {
   const svg = useRef<SVGSVGElement>(null)
   const delovi = useRef<Delovi>({ grupa: null, lukovi: [], karike: [], linija: null, kockice: [] })
@@ -107,7 +108,7 @@ export function AnimiraniLogo({ className, style, smeDaKrene, onKraj }: {
 
   const s = POCETAK
   return (
-    <svg ref={svg} viewBox={VIEWBOX} aria-hidden="true" overflow="visible" className={className} style={style}>
+    <svg ref={(el) => { svg.current = el; naSvg?.(el) }} viewBox={VIEWBOX} aria-hidden="true" overflow="visible" className={className} style={style}>
       <g transform={GRUPA}>
         <g ref={(el) => { delovi.current.grupa = el }} transform={grupaOkoCentra(s.uvecanje) || undefined}>
           {LUKOVI.map((l, i) => (
@@ -145,52 +146,120 @@ export function AnimiraniLogo({ className, style, smeDaKrene, onKraj }: {
   )
 }
 
-// Koliko gotov logo ostane na ekranu pre nego što splash počne da nestaje,
-// i koliko traje nestajanje.
-const ZADRZI_MS = 150
+// Koliko gotov logo ostane na ekranu pre nego što splash krene da nestaje,
+// koliko traje nestajanje (fade), i koliko let logoa u zaglavlje početne.
+const ZADRZI_MS = 120
 const NESTAJE_MS = 350
+const LET_MS = 550
+
+// Klase na <html> kojima se splash dogovara sa početnom (v. globals.css):
+// dok splash traje, mali logo i naslov u zaglavlju su sakriveni (skripta u
+// layout.tsx doda klasu još pre prvog iscrtavanja); kad veliki logo sleti,
+// mali se pokaže, a iz njega izađe naslov.
+const U_TOKU = 'fon-uvod-u-toku'
+const SLETEO = 'fon-logo-sleteo'
+
+// Mali logo u zaglavlju početne, ako je na ekranu. Na drugim stranama ga
+// nema (prva poseta može biti i deljeni link ili /raspored), pa splash tamo
+// samo nestane.
+function ciljLogoa(): DOMRect | null {
+  const img = document.querySelector('[data-logo-meta] img')
+  if (!img) return null
+  const r = img.getBoundingClientRect()
+  if (!r.width || r.bottom < 0 || r.top > window.innerHeight) return null
+  return r
+}
 
 // Splash na telefonu, samo pri prvoj poseti. Kad je već viđen (ili je
 // uključeno "smanji pokrete"), skripta u layout.tsx ga sakrije pre prvog
 // iscrtavanja, a ovde se animacija ni ne pokreće.
+//
+// Kraj na početnoj (FLIP): izmeri se gde je veliki logo (First) i gde je mali
+// u zaglavlju (Last), izračuna se pomeraj i smanjenje između njih (Invert), i
+// veliki logo se tim transform-om odveze na mesto malog dok pozadina nestaje
+// (Play). Poslednji kadar animacije je tačno statičan logo, pa se zamena ne
+// vidi. Na drugoj strani, ili kad se dodirom preskoči, splash samo nestane.
 export default function IntroAnimacija() {
-  const [faza, setFaza] = useState<'pusta' | 'nestaje' | 'gotovo'>('pusta')
+  const [faza, setFaza] = useState<'pusta' | 'leti' | 'nestaje' | 'gotovo'>('pusta')
+  const [let_, setLet] = useState<{ dx: number; dy: number; s: number } | null>(null)
   const zatvoren = useRef(false)
+  const logo = useRef<SVGSVGElement | null>(null)
 
-  const zatvori = () => {
+  const otkrijZaglavlje = (sleteo: boolean) => {
+    const html = document.documentElement
+    html.classList.remove(U_TOKU)
+    if (sleteo) html.classList.add(SLETEO)
+  }
+
+  // Dodir ili druga strana: samo fade, a zaglavlje se odmah otkrije ispod.
+  const nestani = () => {
     if (zatvoren.current) return
     zatvoren.current = true
+    otkrijZaglavlje(false)
     setFaza('nestaje')
     setTimeout(() => setFaza('gotovo'), NESTAJE_MS)
+  }
+
+  const zavrsi = () => {
+    if (zatvoren.current) return
+    const cilj = ciljLogoa()
+    const izvor = logo.current?.getBoundingClientRect()
+    if (!cilj || !izvor?.width) return nestani()
+    zatvoren.current = true
+    setLet({ dx: cilj.left - izvor.left, dy: cilj.top - izvor.top, s: cilj.width / izvor.width })
+    setFaza('leti')
+    setTimeout(() => {
+      // Mali logo se pokaže tačno ispod velikog, pa se splash skloni u
+      // sledećem kadru: između ta dva nema trenutka bez logoa.
+      otkrijZaglavlje(true)
+      requestAnimationFrame(() => setFaza('gotovo'))
+    }, LET_MS)
   }
 
   const smeDaKrene = () => {
     if (document.documentElement.classList.contains('fon-bez-uvoda')) return false
     // Na računaru splash ne postoji (lg:hidden), pa se ni ne pamti kao viđen.
-    if (window.matchMedia('(min-width: 1024px)').matches) return false
+    if (window.matchMedia('(min-width: 1024px)').matches) {
+      otkrijZaglavlje(false)
+      return false
+    }
     app.uvodViden.set()
     return true
   }
 
   if (faza === 'gotovo') return null
 
+  const leti = faza === 'leti' && let_
+  const kriva = 'cubic-bezier(0.65, 0, 0.35, 1)'
   return (
     <div
       data-uvod
-      onClick={zatvori}
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-background lg:hidden"
-      style={{ opacity: faza === 'nestaje' ? 0 : 1, transition: `opacity ${NESTAJE_MS}ms ease-out` }}
+      onClick={nestani}
+      className="fixed inset-0 z-[9999] flex items-center justify-center lg:hidden"
+      style={{
+        opacity: faza === 'nestaje' ? 0 : 1,
+        transition: `opacity ${NESTAJE_MS}ms ease-out`,
+        pointerEvents: leti ? 'none' : undefined,
+      }}
     >
+      {/* Pozadina je poseban sloj: dok logo leti, nestaje samo ona. */}
+      <div
+        className="absolute inset-0 bg-background"
+        style={{ opacity: leti ? 0 : 1, transition: `opacity ${LET_MS}ms ease-out` }}
+      />
       <AnimiraniLogo
         smeDaKrene={smeDaKrene}
-        onKraj={() => setTimeout(zatvori, ZADRZI_MS)}
-        className="w-[38vw] max-w-44"
+        onKraj={() => setTimeout(zavrsi, ZADRZI_MS)}
+        naSvg={(el) => { logo.current = el }}
+        className="relative w-[38vw] max-w-44"
         style={{
           // Centrira se telo kalendara, ne cela kutija sa karikama gore, pa i
           // krugovi na početku stoje tačno na sredini ekrana.
           translate: `0 ${(-POMAK_CENTRA * 100).toFixed(2)}%`,
           scale: faza === 'nestaje' ? '1.2' : '1',
-          transition: `scale ${NESTAJE_MS}ms ease-in`,
+          transformOrigin: leti ? '0 0' : undefined,
+          transform: leti ? `translate(${let_.dx}px, ${let_.dy}px) scale(${let_.s})` : undefined,
+          transition: leti ? `transform ${LET_MS}ms ${kriva}` : `scale ${NESTAJE_MS}ms ease-in`,
         }}
       />
     </div>

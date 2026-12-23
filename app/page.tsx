@@ -56,7 +56,7 @@ function BlurHeading() {
             ovo prva poseta). Računar: krugovi se sklope u kalendar, pa se
             pojavi naslov. Isti je znak, pa je i mesto isto (h-11, malo
             podignut). */}
-        <span className="flex lg:hidden"><Logo /></span>
+        <span data-logo-meta className="flex lg:hidden"><Logo /></span>
         <AnimiraniLogo className="hidden h-11 w-auto shrink-0 -translate-y-1 lg:block" />
         {/* Naslov je na računaru malo podignut u odnosu na red: tako je
             sredina velikih slova u ravni sa sredinom kalendara (bez karika),

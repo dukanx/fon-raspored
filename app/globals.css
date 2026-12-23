@@ -369,6 +369,19 @@ a[href]:active {
   to { visibility: hidden; pointer-events: none; }
 }
 
+/* Dok splash traje, mali logo i naslov na početnoj su sakriveni: veliki logo
+   iz splash-a sleće na mesto malog, pa iz njega izađe naslov (v.
+   IntroAnimacija). Isti osigurač: posle 5 s se pokažu i bez JavaScript-a. */
+.fon-uvod-u-toku [data-logo-meta],
+.fon-uvod-u-toku [data-logo-meta] ~ .naslov-posle-logoa {
+  visibility: hidden;
+  animation: uvod-otkrij 0s 5s forwards;
+}
+
+@keyframes uvod-otkrij {
+  to { visibility: visible; }
+}
+
 /* Računar: kad se kalendar u logou sklopi, naslov "FON Raspored" izađe iz
    njega: otkriva se sleva nadesno (clip-path) dok klizi udesno i izoštrava
    se. Kreće dok se poslednje kockice još pojavljuju, pa deluje kao nastavak
@@ -391,6 +404,13 @@ a[href]:active {
 @media (min-width: 1024px) {
   .naslov-posle-logoa {
     animation: naslov-posle-logoa 0.6s 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* Telefon: isto izlaženje naslova, kad veliki logo iz splash-a sleti. */
+@media (max-width: 1023px) {
+  .fon-logo-sleteo .naslov-posle-logoa {
+    animation: naslov-posle-logoa 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }
 
