@@ -111,18 +111,30 @@ def _prijava(text: str) -> list[str]:
     return []
 
 
+# "...nakon isteka redovnog roka za prijavu i reklamacije smatraće se naknadnim
+# prijavama": pominje reklamacije, ali ne daje njihov datum.
+RE_REKLAMACIJA_BEZ_DATUMA = re.compile(r"reklamacij\w*\s+smatra", re.IGNORECASE)
+
+
 def _reklamacija(text: str) -> str | None:
-    m = re.search(r"reklamacij", text, re.IGNORECASE)
-    if not m:
-        return None
-    deo = text[m.end():m.end() + 150]
-    kandidati = []
-    if (d := RE_DATUM.search(deo)):
-        kandidati.append((d.start(), fmt_date(*d.groups())))
-    if (d := RE_DATUM_MESEC.search(deo)):
-        dan, mes, god = d.groups()
-        kandidati.append((d.start(), fmt_date(dan, _MESEC_GEN_BROJ[mes.lower()], god)))
-    return min(kandidati)[1] if kandidati else None
+    """Datum reklamacije iz prvog pominjanja reklamacije posle kog ga ima.
+    Ispitni rokovi 2026/27 imaju naslov tačke bez datuma ("Reklamacije na
+    prijavu ispita. Ukoliko imate problem ..."), a datum je tek u nastavku
+    ("reklamaciju možete podneti: lično, ... dana 25.12.2026."), pa se ide redom,
+    kao kod prijave. Ranije se gledalo samo prvo pominjanje i datum je izostajao."""
+    for m in re.finditer(r"reklamacij", text, re.IGNORECASE):
+        if RE_REKLAMACIJA_BEZ_DATUMA.match(text, m.start()):
+            continue
+        deo = text[m.end():m.end() + 150]
+        kandidati = []
+        if (d := RE_DATUM.search(deo)):
+            kandidati.append((d.start(), fmt_date(*d.groups())))
+        if (d := RE_DATUM_MESEC.search(deo)):
+            dan, mes, god = d.groups()
+            kandidati.append((d.start(), fmt_date(dan, _MESEC_GEN_BROJ[mes.lower()], god)))
+        if kandidati:
+            return min(kandidati)[1]
+    return None
 
 
 def extract_text(pdf_path: str) -> str:
