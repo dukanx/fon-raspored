@@ -7,6 +7,7 @@ import type { RokEntry } from './types'
 import { COLORS, eventTypeLabel, poDatumu } from './rokovi'
 import { subjectInitials } from './schedule'
 import { SR_MONTHS, SR_DAYS_SHORT, cap } from './date'
+import { canvasFont } from './canvasFont'
 
 export type IzborSlike = 'all' | { year: number; month: number }
 
@@ -53,7 +54,7 @@ function truncate(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
 }
 
 // Crtanje deli mapu boja sa prikazom na strani, pa predmet ima istu boju.
-function crtac(ctx: CanvasRenderingContext2D, colorMap: Record<string, number>) {
+function crtac(ctx: CanvasRenderingContext2D, colorMap: Record<string, number>, font: string) {
   // Kalendar jednog meseca na (ox, oy). Vraća visinu (header + mreža).
   const drawGrid = (
     ox: number, oy: number, mo: Mesec,
@@ -62,7 +63,7 @@ function crtac(ctx: CanvasRenderingContext2D, colorMap: Record<string, number>) 
     const firstOffset = (new Date(mo.year, mo.month, 1).getDay() + 6) % 7
     const daysInMonth = new Date(mo.year, mo.month + 1, 0).getDate()
     ctx.textAlign = 'center'
-    ctx.font = `500 ${daySize}px system-ui, sans-serif`
+    ctx.font = `500 ${daySize}px ${font}`
     ctx.fillStyle = '#9ca3af'
     DAY_NAMES.forEach((d, i) => ctx.fillText(d, ox + cw * i + cw / 2, oy + daySize))
     const top = oy + daySize + 10
@@ -79,7 +80,7 @@ function crtac(ctx: CanvasRenderingContext2D, colorMap: Record<string, number>) 
         // broj dana u gornjem levom ćošku
         ctx.fillStyle = c.text
         ctx.globalAlpha = 0.7
-        ctx.font = `600 ${cornerSize}px system-ui, sans-serif`
+        ctx.font = `600 ${cornerSize}px ${font}`
         ctx.textAlign = 'left'
         ctx.fillText(String(day), cx + 6, cy + cornerSize + 5)
         ctx.globalAlpha = 1
@@ -87,17 +88,17 @@ function crtac(ctx: CanvasRenderingContext2D, colorMap: Record<string, number>) 
         const label = [...new Set(dayExams.map(e => subjectInitials(e.subject)))].join(', ')
         const maxW = cw - 10
         let size = initialsSize
-        ctx.font = `700 ${size}px system-ui, sans-serif`
+        ctx.font = `700 ${size}px ${font}`
         while (size > 7 && ctx.measureText(label).width > maxW) {
           size -= 1
-          ctx.font = `700 ${size}px system-ui, sans-serif`
+          ctx.font = `700 ${size}px ${font}`
         }
         ctx.fillStyle = c.text
         ctx.textAlign = 'center'
         ctx.fillText(truncate(ctx, label, maxW), cx + cw / 2, cy + ch / 2 + size / 2 + 3)
       } else {
         ctx.fillStyle = '#9ca3af'
-        ctx.font = `${numSize}px system-ui, sans-serif`
+        ctx.font = `${numSize}px ${font}`
         ctx.textAlign = 'center'
         ctx.fillText(String(day), cx + cw / 2, cy + ch / 2 + numSize / 3)
       }
@@ -129,7 +130,7 @@ function crtac(ctx: CanvasRenderingContext2D, colorMap: Record<string, number>) 
       const d = new Date(grp[0].date + 'T00:00:00')
       ctx.textAlign = 'left'
       ctx.fillStyle = '#111827'
-      ctx.font = `600 ${dateSize}px system-ui, sans-serif`
+      ctx.font = `600 ${dateSize}px ${font}`
       ctx.fillText(`${SR_DAYS_SHORT[(d.getDay() + 6) % 7]} ${d.getDate()}.`, ox, ly + 10)
       grp.forEach(e => {
         const c = COLORS[colorMap[e.subject] ?? 0]
@@ -138,12 +139,12 @@ function crtac(ctx: CanvasRenderingContext2D, colorMap: Record<string, number>) 
         ctx.beginPath(); ctx.arc(rx + 4, ly + 6, 3.5, 0, Math.PI * 2); ctx.fill()
         ctx.textAlign = 'left'
         ctx.fillStyle = '#1f2937'
-        ctx.font = `600 ${subjSize}px system-ui, sans-serif`
+        ctx.font = `600 ${subjSize}px ${font}`
         ctx.fillText(truncate(ctx, e.subject, textW), rx + 14, ly + 10)
         const typeLabel = e.type ? eventTypeLabel(e.type).toLowerCase() : ''
         const details = [e.start, e.rooms.join(', '), typeLabel].filter(Boolean).join(' · ')
         ctx.fillStyle = '#6b7280'
-        ctx.font = `${detailSize}px system-ui, sans-serif`
+        ctx.font = `${detailSize}px ${font}`
         ctx.fillText(truncate(ctx, details, textW), rx + 14, ly + 10 + detailSize + 5)
         ly += rowH
       })
@@ -155,11 +156,11 @@ function crtac(ctx: CanvasRenderingContext2D, colorMap: Record<string, number>) 
 
 // Crta sliku; null ako u izboru nema termina. `ime` je deo imena fajla
 // ("ceo-rok" ili "novembar-2026").
-export function slikaRokova(
+export async function slikaRokova(
   termini: RokEntry[],
   izbor: IzborSlike,
   { naslov, ident, colorMap }: { naslov: string; ident: string; colorMap: Record<string, number> }
-): { canvas: HTMLCanvasElement; ime: string } | null {
+): Promise<{ canvas: HTMLCanvasElement; ime: string } | null> {
   const monthsMap = new Map<string, Mesec>()
   for (const e of [...termini].sort(poDatumu)) {
     const d = new Date(e.date + 'T00:00:00')
@@ -170,6 +171,7 @@ export function slikaRokova(
   const allMonths = [...monthsMap.values()]
   const selected = izbor === 'all' ? allMonths : allMonths.filter(m => m.year === izbor.year && m.month === izbor.month)
   if (!selected.length) return null
+  const font = await canvasFont()
 
   let canvas: HTMLCanvasElement
 
@@ -177,8 +179,8 @@ export function slikaRokova(
     // Svi meseci kao kolone jedan pored drugog.
     const pad = 24
     const cw = 40, ch = 40, gridW = cw * 7
-    const daySize = 11, numSize = 13, initialsSize = 10
-    const rowH = 32, dateSize = 11, subjSize = 12, detailSize = 11, dateColW = 44
+    const daySize = 12, numSize = 13, initialsSize = 11
+    const rowH = 33, dateSize = 12, subjSize = 13, detailSize = 12, dateColW = 44
     const gap = 30
     const colTop = pad + 34
 
@@ -193,19 +195,21 @@ export function slikaRokova(
     const s = setup(W, H)
     canvas = s.canvas
     const ctx = s.ctx
-    const { drawGrid, drawList } = crtac(ctx, colorMap)
+    const { drawGrid, drawList } = crtac(ctx, colorMap, font)
     ctx.textAlign = 'left'
     ctx.fillStyle = '#111827'
-    ctx.font = '600 16px system-ui, sans-serif'
+    ctx.font = `600 16px ${font}`
     ctx.fillText(naslov, pad, pad + 16)
+    // Širina se meri dok je još font naslova, inače grupa uđe u naslov.
+    const naslovW = ctx.measureText(naslov).width
     ctx.fillStyle = '#6b7280'
-    ctx.font = '12px system-ui, sans-serif'
-    ctx.fillText(ident, pad + ctx.measureText(naslov).width + 10, pad + 16)
+    ctx.font = `13px ${font}`
+    ctx.fillText(ident, pad + naslovW + 10, pad + 16)
 
     measure.forEach(({ mo, calH }, i) => {
       const ox = pad + i * (gridW + gap)
       ctx.fillStyle = '#111827'
-      ctx.font = '600 14px system-ui, sans-serif'
+      ctx.font = `600 14px ${font}`
       ctx.textAlign = 'left'
       ctx.fillText(`${cap(SR_MONTHS[mo.month])} ${mo.year}`, ox, colTop + 12)
       const gy = colTop + 24
@@ -217,9 +221,9 @@ export function slikaRokova(
     const mo = selected[0]
     const pad = 26
     const cw = 54, ch = 48, gridW = cw * 7
-    const daySize = 12, numSize = 15, initialsSize = 13
+    const daySize = 13, numSize = 15, initialsSize = 13
     const agendaW = 320, gap = 32
-    const rowH = 40, dateSize = 13, subjSize = 13, detailSize = 12, dateColW = 58
+    const rowH = 40, dateSize = 14, subjSize = 14, detailSize = 13, dateColW = 58
     const titleH = 50
 
     const calH = daySize + 10 + monthWeeks(mo) * ch
@@ -230,13 +234,13 @@ export function slikaRokova(
     const s = setup(W, H)
     canvas = s.canvas
     const ctx = s.ctx
-    const { drawGrid, drawList } = crtac(ctx, colorMap)
+    const { drawGrid, drawList } = crtac(ctx, colorMap, font)
     ctx.textAlign = 'left'
     ctx.fillStyle = '#111827'
-    ctx.font = '600 20px system-ui, sans-serif'
+    ctx.font = `600 20px ${font}`
     ctx.fillText(`${cap(SR_MONTHS[mo.month])} ${mo.year}`, pad, pad + 18)
     ctx.fillStyle = '#6b7280'
-    ctx.font = '13px system-ui, sans-serif'
+    ctx.font = `13px ${font}`
     ctx.fillText(`${naslov} · ${ident}`, pad, pad + 40)
 
     const bodyY = pad + titleH

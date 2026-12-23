@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Jost } from "next/font/google";
 import { Providers } from "./providers";
 import { SITE_URL } from "@/lib/site";
 import { PODRAZUMEVANA_TEMA } from "@/lib/temaOsnova";
@@ -14,9 +14,12 @@ import IntroAnimacija from '@/components/IntroAnimacija'
 // posetiocu, služi samo da se posete pripišu ovom sajtu), pa nije u env-u.
 const CF_BEACON_TOKEN = 'c2b0ed64199a468695dc0626fe29e089'
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+// `subsets` bira šta se preload-uje (fajlovi za sve podskupove su ugrađeni
+// svakako). latin-ext nosi č, ć, š, ž, đ: bez preload-a bi ta slova pri prvom
+// učitavanju kratko trepnula u rezervnom fontu.
+const jost = Jost({
+  variable: "--font-jost",
+  subsets: ["latin", "latin-ext"],
 });
 
 const geistMono = Geist_Mono({
@@ -147,7 +150,7 @@ export default function RootLayout({
   return (
     <html
       lang="sr"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${jost.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">

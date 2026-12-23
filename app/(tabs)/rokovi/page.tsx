@@ -329,7 +329,7 @@ export default function RokoviPage() {
   // Izvoz kao PNG: jedan mesec ili ceo rok (v. lib/rokSlika).
   async function downloadRokImage(izbor: IzborSlike) {
     const ident = `${meta.program ? `${meta.program} · ` : ''}Grupa ${meta.group}`
-    const slika = slikaRokova(allFilteredEntries, izbor, { naslov: FILTER_NAZIV[filter], ident, colorMap })
+    const slika = await slikaRokova(allFilteredEntries, izbor, { naslov: FILTER_NAZIV[filter], ident, colorMap })
     if (!slika) return
     const file = await canvasToFile(slika.canvas, `${imeFajla}-${slika.ime}-${meta.group}.png`)
     javiIzvoz(await shareOrDownloadFile(file, FILTER_NAZIV[filter]), PORUKA_SLIKA)
@@ -592,7 +592,7 @@ export default function RokoviPage() {
     const kinds = (Object.keys(DAY_KIND_STYLE) as (keyof typeof DAY_KIND_STYLE)[]).filter(k => present.has(k))
     if (kinds.length === 0) return null
     return (
-      <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] text-gray-500 dark:text-gray-400">
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-gray-500 dark:text-gray-400">
         {kinds.map(k => (
           <span key={k} className="flex items-center gap-1.5">
             <span className={`h-2.5 w-2.5 rounded-sm ${DAY_KIND_STYLE[k].dot}`} />
@@ -687,12 +687,12 @@ export default function RokoviPage() {
                       ${tooltip?.date === isoDate ? 'ring-2 ring-[#024c7d]/30 dark:ring-[#60c3ad]/30' : ''}
                     `}
                   >
-                    <span className={`text-xs font-medium block leading-none mb-1
+                    <span className={`text-[13px] font-medium block leading-none mb-1
                       ${isToday ? 'text-[#024c7d] dark:text-[#60c3ad]' : hasEvents ? 'text-gray-900 dark:text-gray-100' : 'text-gray-300 dark:text-gray-700'}`}>
                       {day}
                     </span>
                     {badge && !hasEvents && (
-                      <span className="block text-[9px] leading-tight font-medium text-[#024c7d]/70 dark:text-[#60c3ad]/70">{badge}</span>
+                      <span className="block text-[10px] leading-tight font-medium text-[#024c7d]/70 dark:text-[#60c3ad]/70">{badge}</span>
                     )}
                     {hasEvents && (
                       <div className="flex flex-col gap-px mt-0.5">
@@ -703,7 +703,7 @@ export default function RokoviPage() {
                             style={{ background: isDark ? COLORS[colorMap[e.subject]].darkBg : COLORS[colorMap[e.subject]].bg }}
                           >
                             <span
-                              className="text-[9px] leading-tight truncate block font-medium"
+                              className="text-[10px] leading-tight truncate block font-medium"
                               style={{ color: isDark ? COLORS[colorMap[e.subject]].darkText : COLORS[colorMap[e.subject]].text }}
                             >
                               {e.subject}
@@ -711,7 +711,7 @@ export default function RokoviPage() {
                           </div>
                         ))}
                         {dayEntries.length > 3 && (
-                          <span className="text-[9px] text-gray-400 dark:text-gray-500 px-0.5">+{dayEntries.length - 3}</span>
+                          <span className="text-[10px] text-gray-400 dark:text-gray-500 px-0.5">+{dayEntries.length - 3}</span>
                         )}
                       </div>
                     )}
