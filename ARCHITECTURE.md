@@ -198,6 +198,15 @@ laptop are two devices; the endpoint is public, so counts can be inflated on
 purpose. Devices that used the app before counting began report as returning,
 cohort `pre`.
 
+Screens and features are counted the same way (`lib/ekrani.ts`,
+`lib/statistikaEkrana.ts`): opens per screen (Raspored and Rokovi split by
+view), rough time on screen, and a few actions (export, share link, bell,
+feedback). To keep it off the critical path nothing is sent while the app is in
+use: totals stay in memory and leave as one `navigator.sendBeacon` when the page
+is hidden or closed. The server adds `ekran:`, `sekunde:`, `telefona:` (first
+open of that screen on that device that day) and `radnja:` fields to the same
+daily hash, with per-packet caps. One continuous view counts at most 30 minutes.
+
 ## 4. Architecture decision records
 
 ### ADR-1 - Git + static JSON as the data store (no database)

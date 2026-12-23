@@ -46,7 +46,7 @@ app/
 functions/api/         # Serverski deo (Cloudflare Pages Functions)
   push.ts              # Upis/brisanje push pretplata, uz godinu i grupu (Upstash Redis)
   feedback.ts          # Feedback na mejl (Resend)
-  stat.ts              # Brojanje posetilaca po danu, bez ličnih podataka (Redis)
+  stat.ts              # Brojanje posetilaca i ekrana po danu, bez ličnih podataka (Redis)
   preneseni.ts         # AI obrazloženje predloga termina (Groq)
 
 components/
@@ -211,6 +211,12 @@ Cloudflare Web Analytics broji posete i preglede stranica, ali ne zna koliko je 
 - **Notifikacije:** prvo uključivanje notifikacija na tom telefonu (ukupan broj pretplatnika je i dalje u `push:subs`)
 
 Telefon javlja samo vrstu događaja, a šta je već javio pamti u `localStorage` (`fon_statistika`). Server sabira brojeve po danu u Redis hash-u `stat:<YYYY-MM-DD>` (čuva se 400 dana) i ne pamti ni IP, ni uređaj, ni bilo kakav ID. Telefon koji je aplikaciju koristio pre nego što je brojanje uvedeno broji se kao „vratio se", sa kohortom „pre".
+
+### Ekrani i vreme
+
+Uz to se broji koliko se koji ekran otvara i koliko se na njemu ostaje (`lib/ekrani.ts` → `lib/statistikaEkrana.ts`): Početna (samo kad se zaista vidi), Izbor predmeta, Raspored (sedmica i lista posebno), Rokovi (kalendar i lista posebno), Preneseni i tuđi podeljen raspored. Prelaz sa liste na kalendar se broji kao otvaranje kalendara. Broje se i radnje: izvoz slike i izvoz u kalendar (posebno za Raspored i Rokove), „Podeli raspored", otvoreno zvonce i otvoren prozor za utisak.
+
+Dok se aplikacija koristi, ništa se ne šalje; zbirovi se drže u memoriji i šalju jednim `navigator.sendBeacon` zahtevom kad aplikacija ode u pozadinu ili se zatvori. Ni tu nema ID-a: server dodaje `ekran:<x>` (otvaranja), `sekunde:<x>` (ukupno vreme), `telefona:<x>` (telefon koji je ekran tog dana otvorio prvi put; telefon to pamti u `fon_statistika_ekrani`) i `radnja:<x>`. Jedno neprekidno gledanje se računa najviše 30 minuta, a vreme dok je aplikacija u pozadini se ne računa. Ako slanje ne uspe, ti brojevi se gube.
 
 Ograničenja: Safari na iPhone-u briše podatke sajta posle oko 7 dana bez posete (osim kad je aplikacija dodata na početni ekran), pa se takav telefon pri sledećem ulasku broji kao nov. Isti student na telefonu i računaru su dva telefona. Ruta je javna, pa bi neko mogao namerno da naduva brojeve; za ovakvu statistiku to je prihvatljivo. Brojanje radi samo u produkciji.
 

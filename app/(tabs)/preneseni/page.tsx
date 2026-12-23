@@ -17,6 +17,7 @@ import PomeriTermin from '@/components/PomeriTermin'
 import { najboljiPar, razlogPoSablonu, type Par } from '@/lib/predlog'
 import { AnimatePresence, motion } from 'motion/react'
 import { stagger } from '@/lib/stagger'
+import { useEkran } from '@/lib/statistikaEkrana'
 
 const GLASS = 'liquid-glass'
 
@@ -117,6 +118,7 @@ function AnimatedRow({ children }: { children: React.ReactNode }) {
 type Predlog = Par & { razlog: string; pise: boolean }
 
 export default function PreneseniPage() {
+  useEkran('preneseni')
   const router = useRouter()
   const tema = useTema()
   const [godina, setGodina] = useState<number | null>(null)

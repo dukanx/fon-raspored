@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import type { SemesterData, ScheduleEntry } from '@/lib/types'
 import { uniqueSubjectsForGroup } from '@/lib/schedule'
 import { decodeShare } from '@/lib/share'
+import { useEkran } from '@/lib/statistikaEkrana'
 import { session, saved, byGroup } from '@/lib/storage'
 import InstallPrompt from '@/components/InstallPrompt'
 
@@ -27,6 +28,7 @@ type Ready = {
 type State = { kind: 'loading' } | { kind: 'invalid' } | Ready
 
 export default function DeliPage() {
+  useEkran('deli')
   const router = useRouter()
   const [state, setState] = useState<State>({ kind: 'loading' })
 

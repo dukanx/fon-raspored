@@ -13,6 +13,7 @@ import BlurText from '@/components/BlurText'
 import TextType from '@/components/TextType'
 import InstallPrompt from '@/components/InstallPrompt'
 import WaitingForSchedule from '@/components/WaitingForSchedule'
+import { udjiNaEkran, izadjiSaEkrana } from '@/lib/statistikaEkrana'
 
 const GLASS = 'liquid-glass'
 
@@ -449,10 +450,13 @@ export default function OnboardingPage() {
     // strane - inače bi klijentska navigacija nazad na `/` zatekla klasu i
     // ostavila prazan ekran.
     const showOnboarding = () => document.documentElement.classList.remove('fon-booting')
+    // Početna se broji (lib/statistikaEkrana) samo kad se zaista vidi, a ne
+    // kad povratnog korisnika odmah preusmeri na Raspored.
+    const prikazi = () => { showOnboarding(); udjiNaEkran('pocetna') }
 
     // Korisnik je svesno došao da izmeni podatke (klik na "1. Podaci") - ne preusmeravaj.
     if (new URLSearchParams(window.location.search).get('edit') === '1') {
-      showOnboarding()
+      prikazi()
       return
     }
 
@@ -476,11 +480,11 @@ export default function OnboardingPage() {
       void decision().then(({ dest, pending }) => {
         if (pending) {
           setPending(pending)
-          showOnboarding()
+          prikazi()
         } else if (redirect) {
           router.replace(dest)
         } else {
-          showOnboarding()
+          prikazi()
         }
       })
     }
@@ -510,9 +514,11 @@ export default function OnboardingPage() {
 
     // Nov korisnik - nema identiteta ni preusmerenja. Onboarding se odmah
     // prikazuje, a ekran čekanja ga zameni ako je period čekanja.
-    showOnboarding()
+    prikazi()
     boot(false)
   }, [isHydrated, router])
+
+  useEffect(() => () => izadjiSaEkrana('pocetna'), [])
 
   // Drugi korak vodi na /izborni - učitaj je unapred, da posle animacije
   // odlaska ne bi bilo čekanja na mrežu. Samo kad je onboarding stvarno na

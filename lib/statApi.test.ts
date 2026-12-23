@@ -2,13 +2,13 @@
 // Pages bi svaki fajl u functions/ objavio kao rutu.
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-const upisano: { kljuc: string; polje: string }[] = []
+const upisano: { kljuc: string; polje: string; koliko: number }[] = []
 const istice: string[] = []
 vi.mock('@upstash/redis', () => ({
   Redis: class {
     pipeline() {
       const p = {
-        hincrby(kljuc: string, polje: string) { upisano.push({ kljuc, polje }); return p },
+        hincrby(kljuc: string, polje: string, koliko: number) { upisano.push({ kljuc, polje, koliko }); return p },
         expire(kljuc: string) { istice.push(kljuc); return p },
         async exec() { return [] },
       }
@@ -49,6 +49,30 @@ describe('POST /api/stat', () => {
     expect((await posalji({ dogadjaj: 'bilo-sta' })).status).toBe(400)
     expect((await posalji({ dogadjaj: 'vratio', kohorta: 'x:y' })).status).toBe(400)
     expect((await posalji({ dogadjaj: 'vratio' })).status).toBe(400)
+    expect(upisano).toHaveLength(0)
+  })
+
+  it('paket ekrana (sendBeacon, text/plain) dodaje zbirove', async () => {
+    const res = await onRequestPost({
+      request: new Request('https://x/api/stat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ dogadjaj: 'ekrani', ekrani: { 'rokovi-kalendar': { n: 3, s: 140, u: true } }, radnje: { 'izvoz-kalendar-rokovi': 1 } }),
+      }),
+      env,
+    })
+    expect(res.status).toBe(200)
+    expect(upisano.map(u => [u.polje, u.koliko])).toEqual([
+      ['ekran:rokovi-kalendar', 3],
+      ['sekunde:rokovi-kalendar', 140],
+      ['telefona:rokovi-kalendar', 1],
+      ['radnja:izvoz-kalendar-rokovi', 1],
+    ])
+  })
+
+  it('pokvareno telo se odbija', async () => {
+    const res = await onRequestPost({ request: new Request('https://x/api/stat', { method: 'POST', body: '{nije json' }), env })
+    expect(res.status).toBe(400)
     expect(upisano).toHaveLength(0)
   })
 

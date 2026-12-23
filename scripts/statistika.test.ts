@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { dani, izvestaj, daniZaKohorte } from './statistika.mjs'
+import { dani, izvestaj, daniZaKohorte, izvestajEkrana } from './statistika.mjs'
 
 describe('statistika.mjs', () => {
   it('dani unazad, najstariji prvi', () => {
@@ -44,5 +44,22 @@ describe('veličina kohorte van perioda', () => {
   it('kohorta starija od čuvanja piše da broj novih nije sačuvan', () => {
     const tekst = izvestaj({ '2026-12-24': { 'nedelja:2025-01-06': '1' } }, null, {}, '2026-12-24')
     expect(tekst).toContain('od 2025-01-06 (broj novih više nije sačuvan): 2026-12-21: 1')
+  })
+})
+
+describe('izveštaj ekrana', () => {
+  it('sabira ekrane i radnje, udeo poseta i prosečno vreme', () => {
+    const tekst = izvestajEkrana({
+      '2026-12-23': { novi: '2', vratio: '8', 'ekran:rokovi-kalendar': '12', 'telefona:rokovi-kalendar': '5', 'sekunde:rokovi-kalendar': '900', 'radnja:izvoz-kalendar-rokovi': '3' },
+      '2026-12-24': { vratio: '10', 'ekran:rokovi-kalendar': '8', 'telefona:rokovi-kalendar': '5', 'sekunde:rokovi-kalendar': '300', 'ekran:raspored-sedmica': '30' },
+    })
+    expect(tekst).toMatch(/Raspored, sedmica\s+30\s+0\s+0%\s+0 s/)
+    expect(tekst).toMatch(/Rokovi, kalendar\s+20\s+10\s+50%\s+1 min 00 s/)
+    expect(tekst).toMatch(/Izvoz rokova u kalendar\s+3/)
+    expect(tekst.indexOf('Raspored, sedmica')).toBeLessThan(tekst.indexOf('Rokovi, kalendar'))
+  })
+
+  it('bez podataka o ekranima ne piše ništa', () => {
+    expect(izvestajEkrana({ '2026-12-23': { novi: '1' } })).toBe('')
   })
 })

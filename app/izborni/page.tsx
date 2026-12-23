@@ -9,6 +9,7 @@ import { type SubjectMeta, programToTrack, defaultChecked } from '@/lib/subjects
 import { planStatus, semesterKey, hasUnpublishedElectives, type StudyPlan } from '@/lib/plan'
 import { session, app, byGroup } from '@/lib/storage'
 import { zabeleziIzbor } from '@/lib/statistika'
+import { useEkran } from '@/lib/statistikaEkrana'
 import { AnimatePresence, motion } from 'motion/react'
 import OfflineNotice from '@/components/OfflineNotice'
 import Collapsible from '@/components/Collapsible'
@@ -125,6 +126,7 @@ const NAZAD: Record<string, [string, string]> = {
 }
 
 export default function IzbornoPage() {
+  useEkran('izborni')
   const router = useRouter()
   const isHydrated = useSyncExternalStore(
     () => () => { },

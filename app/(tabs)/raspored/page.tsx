@@ -26,6 +26,7 @@ import IzmenaBaner from '@/components/IzmenaBaner'
 import { TabPrekidac } from '@/components/Navigacija'
 import { dugmeTrake, ikonaTrake, IzvozDugme, useIzvozPoruka, PORUKA_SLIKA, PORUKA_KALENDAR } from '@/components/Traka'
 import { stagger } from '@/lib/stagger'
+import { useEkran, zabeleziRadnju } from '@/lib/statistikaEkrana'
 import { bootDecision, type BootDecision } from '@/lib/waiting'
 import { DAY_KIND_STYLE } from '@/lib/kalendar'
 import { otisak, odlukaOIzmeni, opisPromene, type Promena } from '@/lib/izmene'
@@ -195,6 +196,9 @@ export default function RasporedPage() {
     setManualView(v)
     app.rasporedPrikaz.set(v)
   }
+  // Brojanje ekrana (lib/statistikaEkrana): tek kad se zna sačuvan prikaz i
+  // kad je raspored učitan, da preusmerenje ne bi izgledalo kao otvaranje.
+  useEkran(isHydrated && loaded ? (view === 'grid' ? 'raspored-sedmica' : 'raspored-lista') : null)
   const meta = isHydrated
     ? {
       group: session.group.get() ?? '',
@@ -568,6 +572,7 @@ export default function RasporedPage() {
   async function shareSchedule(includeExtras: boolean) {
     setShowShareChoice(false)
     if (!meta.group || !meta.year || allSubjects.length === 0) return
+    zabeleziRadnju('deli-link')
     const checked = byGroup.subjects(meta.group).get()
     const s = allSubjects
       .map((_, i) => i)
@@ -674,6 +679,7 @@ export default function RasporedPage() {
   }
 
   async function downloadPNG() {
+    zabeleziRadnju('izvoz-slika-raspored')
     const canvas = document.createElement('canvas')
     const dpr = 2
     const colW = 160
@@ -804,6 +810,7 @@ export default function RasporedPage() {
   }
 
   function downloadICS() {
+    zabeleziRadnju('izvoz-kalendar-raspored')
     const lines: string[] = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',

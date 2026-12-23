@@ -6,9 +6,13 @@
 // jednom u nedelji), izabrao, izabrao_prvi_dan, notifikacije.
 // Kohorta je ponedeljak nedelje prvog ulaska, ili "pre" za telefon koji je
 // aplikaciju koristio pre brojanja. Pregled: node scripts/statistika.mjs.
+//
+// Paket ekrana (dogadjaj "ekrani", lib/ekrani.ts) dodaje i ekran:<x>,
+// telefona:<x>, sekunde:<x> i radnja:<x>, svako za koliko je javljeno.
 import { Redis } from '@upstash/redis'
 import { json, type Ctx } from '../../lib/funkcije'
 import { danasBg } from '../../lib/date'
+import { uvecanjaZa } from '../../lib/ekrani'
 
 const DOGADJAJI = ['novi', 'vratio', 'izabrao', 'notifikacije'] as const
 const KOHORTA = /^(pre|\d{4}-\d{2}-\d{2})$/
@@ -28,15 +32,26 @@ export function poljaZa(telo: unknown): string[] | null {
   return polja
 }
 
+// Koliko koje polje raste: događaj po jedan, a paket ekrana za zbir.
+export function uvecanja(telo: unknown): Record<string, number> | null {
+  const polja = poljaZa(telo)
+  if (polja) return Object.fromEntries(polja.map(p => [p, 1]))
+  return uvecanjaZa(telo)
+}
+
 export async function onRequestPost({ request, env }: Ctx) {
-  const polja = poljaZa(await request.json().catch(() => null))
+  // Paket ekrana stiže preko sendBeacon kao text/plain, pa se telo čita kao tekst.
+  const tekst = await request.text().catch(() => '')
+  let telo: unknown = null
+  try { telo = JSON.parse(tekst) } catch { /* ostaje null */ }
+  const polja = uvecanja(telo)
   if (!polja) return json({ success: false }, 400)
   if (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN) return json({ success: false }, 503)
   try {
     const r = new Redis({ url: env.UPSTASH_REDIS_REST_URL, token: env.UPSTASH_REDIS_REST_TOKEN })
     const kljuc = `stat:${danasBg()}`
     const p = r.pipeline()
-    for (const polje of polja) p.hincrby(kljuc, polje, 1)
+    for (const [polje, koliko] of Object.entries(polja)) p.hincrby(kljuc, polje, koliko)
     p.expire(kljuc, TRAJANJE_S)
     await p.exec()
     return json({ success: true })

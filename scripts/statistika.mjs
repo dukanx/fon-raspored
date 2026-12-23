@@ -128,6 +128,63 @@ export function izvestaj(poDanu, pretplata, dodatniDani = {}, danas = null) {
   return redovi.join('\n')
 }
 
+// Nazivi za izveštaj; ključevi su iz lib/ekrani.ts.
+const NAZIV_EKRANA = {
+  'pocetna': 'Početna (izbor grupe)',
+  'izborni': 'Izbor predmeta',
+  'raspored-sedmica': 'Raspored, sedmica',
+  'raspored-lista': 'Raspored, lista',
+  'rokovi-kalendar': 'Rokovi, kalendar',
+  'rokovi-lista': 'Rokovi, lista',
+  'preneseni': 'Preneseni',
+  'deli': 'Tuđi podeljen raspored',
+}
+const NAZIV_RADNJE = {
+  'izvoz-slika-raspored': 'Izvoz slike rasporeda',
+  'izvoz-kalendar-raspored': 'Izvoz rasporeda u kalendar',
+  'izvoz-slika-rokovi': 'Izvoz slike rokova',
+  'izvoz-kalendar-rokovi': 'Izvoz rokova u kalendar',
+  'deli-link': 'Podeli raspored (link)',
+  'notifikacije-meni': 'Otvoreno zvonce',
+  'povratna-info': 'Otvoren utisak/greška',
+}
+
+const trajanje = s => (s < 60 ? `${Math.round(s)} s` : `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')} s`)
+
+// Ekrani i radnje za ceo period. "Telefona" je zbir po danima (isti telefon
+// dva dana su dva), pa je udeo = telefona / dnevnih poseta (novi + vratili se).
+export function izvestajEkrana(poDanu) {
+  const ekrani = {}
+  const radnje = {}
+  let posete = 0
+  for (const h of Object.values(poDanu)) {
+    posete += broj(h, 'novi') + broj(h, 'vratio')
+    for (const [polje, v] of Object.entries(h ?? {})) {
+      const [vrsta, ime] = polje.split(':')
+      if (vrsta === 'radnja') radnje[ime] = (radnje[ime] ?? 0) + Number(v)
+      else if (vrsta === 'ekran' || vrsta === 'telefona' || vrsta === 'sekunde') {
+        ekrani[ime] ??= { ekran: 0, telefona: 0, sekunde: 0 }
+        ekrani[ime][vrsta] += Number(v)
+      }
+    }
+  }
+  const imena = Object.keys(ekrani).sort((a, b) => ekrani[b].ekran - ekrani[a].ekran)
+  if (!imena.length && !Object.keys(radnje).length) return ''
+  const redovi = ['', 'Ekrani (otvaranja, telefona po danu, udeo dnevnih poseta, prosečno vreme po otvaranju):']
+  for (const k of imena) {
+    const e = ekrani[k]
+    const udeo = posete ? `${Math.round((100 * e.telefona) / posete)}%` : '-'
+    const prosek = e.ekran ? trajanje(e.sekunde / e.ekran) : '-'
+    redovi.push(`  ${(NAZIV_EKRANA[k] ?? k).padEnd(24)} ${String(e.ekran).padStart(6)}  ${String(e.telefona).padStart(6)}  ${udeo.padStart(4)}  ${prosek}`)
+  }
+  const r = Object.keys(radnje).sort((a, b) => radnje[b] - radnje[a])
+  if (r.length) {
+    redovi.push('', 'Radnje (koliko puta):')
+    for (const k of r) redovi.push(`  ${(NAZIV_RADNJE[k] ?? k).padEnd(28)} ${String(radnje[k]).padStart(6)}`)
+  }
+  return redovi.join('\n')
+}
+
 async function main() {
   const brojDana = Number(process.argv[2] ?? 14)
   if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
@@ -152,6 +209,8 @@ async function main() {
     dodatniDani = Object.fromEntries(dodatni.map((d, i) => [d, r2[i] ?? {}]))
   }
   console.log(izvestaj(poDanu, rez.at(-1), dodatniDani, danas))
+  const ekrani = izvestajEkrana(poDanu)
+  if (ekrani) console.log(ekrani)
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main()
