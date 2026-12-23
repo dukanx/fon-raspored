@@ -237,4 +237,9 @@ describe('uniqueInitials', () => {
     expect(new Set(Object.values(a)).size).toBe(predmeti.length)
     expect(uniqueInitials([...predmeti].reverse())).toEqual(a)
   })
+
+  it('broj dodat zbog sudara ne pravi novi sudar', () => {
+    const predmeti = ['Advanced B1 Object (y)', 'Advanced Basic Oa', 'Alfa B 1 One 2.', 'Arbitrary B 1 Organization (x)']
+    expect(new Set(Object.values(uniqueInitials(predmeti))).size).toBe(predmeti.length)
+  })
 })

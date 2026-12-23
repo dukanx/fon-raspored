@@ -133,13 +133,13 @@ export function uniqueInitials(subjects: Iterable<string>): Record<string, strin
     if (grupa.length < 2) continue
     razresiSudar(grupa).forEach((o, i) => { out[grupa[i]] = o })
   }
-  // Duža oznaka može da se poklopi sa tuđom običnom; tada broj.
-  const zauzeto = new Map<string, number>()
+  // Duža oznaka može da se poklopi sa tuđom običnom; tada prvi slobodan broj.
+  const zauzeto = new Set<string>()
   for (const s of list) {
-    const o = out[s]
-    const n = (zauzeto.get(o) ?? 0) + 1
-    zauzeto.set(o, n)
-    if (n > 1) out[s] = `${o}${n}`
+    let o = out[s]
+    for (let n = 2; zauzeto.has(o); n++) o = `${out[s]}${n}`
+    zauzeto.add(o)
+    out[s] = o
   }
   return out
 }
