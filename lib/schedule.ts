@@ -65,6 +65,85 @@ export function subjectInitials(subject: string): string {
 // Sala za uzak prikaz: u "Amfiteatar 1" je broj ono što se odseče.
 export const kratkaSala = (room: string): string => room.replace(/Amfiteatar/g, 'Amf')
 
+// Reči naziva koje nose inicijale, očišćene od znakova ispred slova (".NET" -> "NET").
+function reciInicijala(subject: string): string[] {
+  const words = subject.replace(/\([^)]*\)/g, ' ').split(/\s+/).filter(w => ZNAK_INICIJALA.test(w))
+  const meaningful = words.filter(w => !INITIALS_STOP.has(w.toLowerCase()))
+  return (meaningful.length ? meaningful : words).map(w => w.slice(w.search(ZNAK_INICIJALA)))
+}
+
+const sviRazliciti = (labele: string[]) => new Set(labele).size === labele.length
+
+// Predmeti istih inicijala ("Upravljanje projektima" i "Upravljanje promenama"
+// su oba UP) dobijaju duže oznake, redom od najkraće koja ih razlikuje.
+function razresiSudar(predmeti: string[]): string[] {
+  const reci = predmeti.map(reciInicijala)
+  const pune = reci.map(r => r.map(w => w[0]).join('').toUpperCase())
+
+  // 1) Svi inicijali bez reza na 3: "Engleski jezik struke 1" -> EJS1.
+  if (sviRazliciti(pune) && pune.every(p => p.length <= 5)) return pune
+
+  // 2) Prva reč po kojoj se nazivi razlikuju dobije još slova:
+  //    UP -> UProj / UProm, M -> Men / Mar / Mul.
+  const najduzi = Math.max(...reci.map(r => r.length))
+  let j = -1
+  for (let k = 0; k < najduzi && j < 0; k++) {
+    if (new Set(reci.map(r => (r[k] ?? '').toLowerCase())).size > 1) j = k
+  }
+  if (j >= 0 && j < 3) {
+    const slova = (w: string) => [...w].filter(ch => ZNAK_INICIJALA.test(ch)).join('')
+    const maxN = Math.max(...reci.map(r => slova(r[j] ?? '').length))
+    for (let n = 2; n <= maxN; n++) {
+      const labele = reci.map(r => r.slice(0, Math.max(3, j + 1)).map((w, k) => {
+        if (k !== j) return w[0].toUpperCase()
+        const s = slova(w).slice(0, n)
+        return s[0].toUpperCase() + s.slice(1).toLowerCase()
+      }).join(''))
+      if (sviRazliciti(labele)) return labele
+    }
+  }
+
+  // 3) Svi inicijali, ma koliko dugi.
+  if (sviRazliciti(pune)) return pune
+
+  // 4) Isti naziv, razlika samo u zagradi: "Programiranje 1 (NA)" -> P1NA.
+  const saZagradom = predmeti.map(p => {
+    const z = p.match(/\(([^)]*)\)/)?.[1].trim()
+    if (!z) return subjectInitials(p)
+    const dodatak = z.length <= 3 ? z : subjectInitials(z)
+    return subjectInitials(p) + dodatak.toUpperCase()
+  })
+  if (sviRazliciti(saZagradom)) return saZagradom
+
+  return predmeti.map((p, i) => `${subjectInitials(p)}${i + 1}`)
+}
+
+// Oznaka svakog predmeta iz skupa, različita za različite predmete. Uglavnom
+// su to obični inicijali; duže su samo gde bi se dva predmeta isto zvala.
+export function uniqueInitials(subjects: Iterable<string>): Record<string, string> {
+  const list = [...new Set(subjects)].sort((a, b) => a.localeCompare(b, 'sr'))
+  const out: Record<string, string> = {}
+  const poOznaci = new Map<string, string[]>()
+  for (const s of list) {
+    const o = subjectInitials(s) || s
+    out[s] = o
+    poOznaci.set(o, [...(poOznaci.get(o) ?? []), s])
+  }
+  for (const grupa of poOznaci.values()) {
+    if (grupa.length < 2) continue
+    razresiSudar(grupa).forEach((o, i) => { out[grupa[i]] = o })
+  }
+  // Duža oznaka može da se poklopi sa tuđom običnom; tada broj.
+  const zauzeto = new Map<string, number>()
+  for (const s of list) {
+    const o = out[s]
+    const n = (zauzeto.get(o) ?? 0) + 1
+    zauzeto.set(o, n)
+    if (n > 1) out[s] = `${o}${n}`
+  }
+  return out
+}
+
 const SR_MAP: Record<string, string> = {
   'a':'01', 'b':'02', 'v':'03', 'g':'04', 'd':'05',
   'đ':'06', 'dj':'06',

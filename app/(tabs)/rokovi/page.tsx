@@ -28,6 +28,7 @@ import {
 import Toast from '@/components/Toast'
 import { IconHidden, IconImage, IconEdit } from '@/components/Ikone'
 import { TabPrekidac } from '@/components/Navigacija'
+import { uniqueInitials } from '@/lib/schedule'
 import { dugmeTrake, ikonaTrake, IzvozDugme, useIzvozPoruka, PORUKA_SLIKA, PORUKA_KALENDAR } from '@/components/Traka'
 import Popover, { POPOVER_STAVKA } from '@/components/Popover'
 import { stagger } from '@/lib/stagger'
@@ -336,6 +337,9 @@ export default function RokoviPage() {
   }
 
   const colorMap = useMemo(() => buildColorMap(allFilteredEntries), [allFilteredEntries])
+  // U ćeliji kalendara puno ime ne staje (tri „Modelovanje…" bila su „Mod…"),
+  // pa ide oznaka; puno ime je u listi ispod kalendara i u detaljima dana.
+  const oznake = useMemo(() => uniqueInitials(Object.keys(colorMap)), [colorMap])
 
   const imageMonths = useMemo(() => meseciSaTerminima(allFilteredEntries), [allFilteredEntries])
 
@@ -699,6 +703,7 @@ export default function RokoviPage() {
                         {dayEntries.slice(0, 3).map((e, i) => (
                           <div
                             key={i}
+                            title={e.subject}
                             className="rounded-sm px-0.5 overflow-hidden"
                             style={{ background: isDark ? COLORS[colorMap[e.subject]].darkBg : COLORS[colorMap[e.subject]].bg }}
                           >
@@ -706,7 +711,8 @@ export default function RokoviPage() {
                               className="text-[9px] leading-tight truncate block font-medium"
                               style={{ color: isDark ? COLORS[colorMap[e.subject]].darkText : COLORS[colorMap[e.subject]].text }}
                             >
-                              {e.subject}
+                              <span aria-hidden="true">{oznake[e.subject] ?? e.subject}</span>
+                              <span className="sr-only">{e.subject}</span>
                             </span>
                           </div>
                         ))}
@@ -782,6 +788,7 @@ export default function RokoviPage() {
             {Object.entries(colorMap).map(([subject, idx]) => (
               <div key={subject} className="flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full shrink-0" style={{ background: COLORS[idx].bar }} />
+                <span className="min-w-10 shrink-0 text-xs font-semibold text-gray-700 dark:text-gray-300" aria-hidden="true">{oznake[subject]}</span>
                 <span className="text-xs text-gray-600 dark:text-gray-400 truncate">{subject}</span>
               </div>
             ))}

@@ -5,7 +5,7 @@
 
 import type { RokEntry } from './types'
 import { COLORS, eventTypeLabel, poDatumu } from './rokovi'
-import { subjectInitials } from './schedule'
+import { subjectInitials, uniqueInitials } from './schedule'
 import { SR_MONTHS, SR_DAYS_SHORT, cap } from './date'
 
 export type IzborSlike = 'all' | { year: number; month: number }
@@ -55,6 +55,8 @@ function truncate(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
 // Crtanje deli mapu boja sa prikazom na strani, pa predmet ima istu boju.
 function crtac(ctx: CanvasRenderingContext2D, colorMap: Record<string, number>) {
   // Kalendar jednog meseca na (ox, oy). Vraća visinu (header + mreža).
+  // Iste oznake kao u kalendaru na strani (predmeti istih inicijala dobiju duže).
+  const oznake = uniqueInitials(Object.keys(colorMap))
   const drawGrid = (
     ox: number, oy: number, mo: Mesec,
     cw: number, ch: number, numSize: number, daySize: number, initialsSize: number
@@ -84,7 +86,7 @@ function crtac(ctx: CanvasRenderingContext2D, colorMap: Record<string, number>) 
         ctx.fillText(String(day), cx + 6, cy + cornerSize + 5)
         ctx.globalAlpha = 1
         // inicijali svih predmeta tog dana (zarezom), uz auto-smanjenje da stanu
-        const label = [...new Set(dayExams.map(e => subjectInitials(e.subject)))].join(', ')
+        const label = [...new Set(dayExams.map(e => oznake[e.subject] ?? subjectInitials(e.subject)))].join(', ')
         const maxW = cw - 10
         let size = initialsSize
         ctx.font = `700 ${size}px system-ui, sans-serif`
