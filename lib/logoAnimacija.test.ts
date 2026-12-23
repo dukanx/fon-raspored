@@ -14,8 +14,8 @@ describe('animacija logoa', () => {
 
   it('pun FON logo stoji pre nego što krene u kalendar', () => {
     // Između ovih trenutaka se ništa ne pomera: isti kadar.
-    expect(stanje(0.6)).toEqual(stanje(0.75))
-    expect(stanje(0.6).lukovi.every((l) => l.d !== '' && l.vidljivost === 1)).toBe(true)
+    expect(stanje(0.46)).toEqual(stanje(0.54))
+    expect(stanje(0.46).lukovi.every((l) => l.d !== '' && l.vidljivost === 1)).toBe(true)
   })
 
   it('na kraju je tačno statičan logo', () => {
@@ -28,7 +28,7 @@ describe('animacija logoa', () => {
 
   it('pred kraj prelaza svaki luk počinje tačno gde i njegova ivica', () => {
     // Malo pre kraja prelaza putanja je još izlomljena linija, ali već na ivici.
-    const s = stanje(1.299)
+    const s = stanje(1.049)
     LUKOVI.forEach((l, i) => {
       if (!('d' in l.cilj)) return
       const [x, y] = pocetak(s.lukovi[i].d)
