@@ -352,9 +352,37 @@ a[href]:active {
   display: none;
 }
 
-/* Splash animacija je već prikazana u ovom otvaranju (skripta u layout.tsx). */
+/* Splash animacija logoa: već viđena ili su uključeni smanjeni pokreti
+   (skripta u layout.tsx). */
 .fon-bez-uvoda [data-uvod] {
   display: none;
+}
+
+/* Osigurač: ako JavaScript ne stigne (pa animacija ne krene ni ne završi),
+   splash se ipak skloni, da ne prekrije aplikaciju zauvek. */
+[data-uvod] {
+  animation: uvod-osigurac 0s 5s forwards;
+}
+
+@keyframes uvod-osigurac {
+  to { visibility: hidden; pointer-events: none; }
+}
+
+/* Računar: naslov "FON Raspored" se pojavi kad se kalendar u logou sklopi. */
+@keyframes naslov-posle-logoa {
+  from { opacity: 0; transform: translateX(-6px); }
+}
+
+@media (min-width: 1024px) {
+  .naslov-posle-logoa {
+    animation: naslov-posle-logoa 0.35s 0.95s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .naslov-posle-logoa {
+    animation: none;
+  }
 }
 
 /* Datum/vreme polja (modal "Dodaj događaj") na iOS-u.

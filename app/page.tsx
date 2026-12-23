@@ -13,7 +13,7 @@ import BlurText from '@/components/BlurText'
 import TextType from '@/components/TextType'
 import InstallPrompt from '@/components/InstallPrompt'
 import WaitingForSchedule from '@/components/WaitingForSchedule'
-import { NaslovAnimacija } from '@/components/IntroAnimacija'
+import { AnimiraniLogo } from '@/components/IntroAnimacija'
 
 const GLASS = 'liquid-glass'
 
@@ -51,31 +51,35 @@ function Logo() {
 function BlurHeading() {
   return (
     <div className="mb-4 lg:mb-[22px]">
-      <div className="flex items-center gap-2.5 lg:gap-3">
-        {/* Računar: animacija sa logoom i natpisom umesto oba; naslov ispod
-            ostaje za pretraživač i čitač ekrana, samo se ne vidi. */}
+      <div className="flex items-center gap-2.5 lg:gap-4">
+        {/* Telefon: običan logo (animaciju je već video u splash-u, ako je
+            ovo prva poseta). Računar: krugovi se sklope u kalendar, pa se
+            pojavi naslov. Isti je znak, pa je i mesto isto (h-11, malo
+            podignut). */}
         <span className="flex lg:hidden"><Logo /></span>
-        <NaslovAnimacija
-          className="hidden lg:block"
-          rezerva={<span aria-hidden="true" className={`hidden items-center gap-3 lg:flex ${TITLE_CLASS}`}><Logo />FON Raspored</span>}
-        />
-        {/* Ovo je pravi <h1> strane, ne dekoracija. Animacija je i dalje slovo po
-            slovo, ali su spanovi u normalnom inline toku (v. BlurText), pa i
-            čitač i pretraživač vide frazu "FON Raspored", a `ariaLabel` skida
-            rizik da je neki čitač ipak izgovori slovkajući. */}
-        <BlurText
-          as="h1"
-          ariaLabel="FON Raspored"
-          text="FON Raspored"
-          animateBy="words"
-          delay={0}
-          stepDuration={0.3}
-          // Samo se kratko pojavi, bez pomeranja: animira se logo pored, a dve
-          // animacije u isto vreme se takmiče za pažnju.
-          animationFrom={{ opacity: 0 }}
-          animationTo={[{ opacity: 1 }]}
-          className={`${TITLE_CLASS} lg:sr-only`}
-        />
+        <AnimiraniLogo className="hidden h-11 w-auto shrink-0 -translate-y-1 lg:block" />
+        {/* Naslov je na računaru malo podignut u odnosu na red: tako je
+            sredina velikih slova u ravni sa sredinom kalendara (bez karika),
+            a ne niže od nje. */}
+        <div className="naslov-posle-logoa lg:-translate-y-0.5">
+          {/* Ovo je pravi <h1> strane, ne dekoracija. Spanovi su u normalnom
+              inline toku (v. BlurText), pa i čitač i pretraživač vide frazu
+              "FON Raspored", a `ariaLabel` skida rizik da je neki čitač ipak
+              izgovori slovkajući. */}
+          <BlurText
+            as="h1"
+            ariaLabel="FON Raspored"
+            text="FON Raspored"
+            animateBy="words"
+            delay={0}
+            stepDuration={0.3}
+            // Samo se kratko pojavi, bez pomeranja: animira se logo pored, a
+            // dve animacije u isto vreme se takmiče za pažnju.
+            animationFrom={{ opacity: 0 }}
+            animationTo={[{ opacity: 1 }]}
+            className={TITLE_CLASS}
+          />
+        </div>
       </div>
       <p className="mt-2 text-[15px] leading-[22px] text-pretty text-gray-500 lg:mt-2.5 lg:text-base dark:text-gray-400">
         Tvoj raspored nastave, ispita i kolokvijuma

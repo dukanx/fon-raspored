@@ -86,8 +86,6 @@ export const session = {
   lastName: str('session', 'fon_lastName'),
   program: str('session', 'fon_program'),
   semester: str('session', 'fon_semester'),
-  // Splash animacija je već prikazana u ovom otvaranju aplikacije.
-  uvodViden: flag('session', 'fon_uvod_viden'),
 }
 
 // Trajni „zapamćeni" podaci - vraćaju korisnika u raspored bez ponovnog onboardinga.
@@ -114,6 +112,8 @@ export const app = {
   notifIntroSeen: flag('local', 'fon_notif_intro_seen'),
   // Prvi-put tutorial (feature walkthrough) prikazan ili preskočen, jednom.
   tutorialSeen: flag('local', 'fon_tutorial_seen'),
+  // Splash animacija logoa na telefonu je već prikazana (ide samo pri prvoj poseti).
+  uvodViden: flag('local', 'fon_uvod_viden'),
   // Opšti feature-tur (deljenje/slika/kalendar/rokovi/notifikacije) na Rasporedu, jednom.
   appTourSeen: flag('local', 'fon_app_tour_seen'),
   // Slajd "idi u Izmenu da izabereš termin" - prikazan (kao deo tura ili
