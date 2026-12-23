@@ -209,9 +209,8 @@ increments fields of `stat:<YYYY-MM-DD>` (Belgrade date, 400-day TTL) and
 rejects anything else. `scripts/statistika.mjs` reads the counters back.
 Known limits: Safari drops a site's storage after ~7 days without a visit
 (except home-screen installs), so such a device returns as "new"; phone and
-laptop are two devices; the endpoint is public, so counts can be inflated on
-purpose. Devices that used the app before counting began report as returning,
-cohort `pre`.
+laptop are two devices. Devices that used the app before counting began report
+as returning, cohort `pre`.
 
 Screens and features are counted the same way (`lib/ekrani.ts`,
 `lib/statistikaEkrana.ts`): opens per screen (Raspored and Rokovi split by

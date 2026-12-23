@@ -110,7 +110,7 @@ scripts/
   validate_data.py      # Provera rasporeda pre objave (greške blokiraju, upozorenja idu u issue)
   scrape_plan.py        # Plan studija po modulima sa sajta → plan.json
   scrape_kalendar.py    # FON kalendar aktivnosti → kalendar.json
-  statistika.mjs        # Pregled brojanja posetilaca (npm run statistika)
+  statistika.mjs        # Pregled brojanja posetilaca
   known_nastava.json    # Linkovi i otisci fajlova iz kojih je napravljen objavljeni raspored
   send_push.mjs         # Slanje Web Push notifikacija (rokovi, izmene rokova, podsetnici, raspored nastave)
   poruke.mjs            # Tekst notifikacija o novim i izmenjenim rokovima (čista logika, sa testovima)
@@ -137,7 +137,7 @@ npm install
 npm run dev
 ```
 
-Aplikacija se otvara na [http://localhost:3000](http://localhost:3000), a sa telefona na istoj kućnoj mreži na adresi računara (npr. `http://192.168.0.12:3000`); dev server to dozvoljava za `192.168.0.*` (`allowedDevOrigins` u `next.config.ts`). Serverske funkcije (notifikacije, feedback, AI obrazloženje) rade samo uz Cloudflare-ov lokalni server: `npm run build && npx wrangler pages dev out`.
+Aplikacija se otvara na [http://localhost:3000](http://localhost:3000). Serverske funkcije (notifikacije, feedback, AI obrazloženje) rade samo uz Cloudflare-ov lokalni server: `npm run build && npx wrangler pages dev out`.
 
 ## Testovi i CI
 
@@ -251,16 +251,7 @@ Uz to se broji koliko se koji ekran otvara i koliko se na njemu ostaje (`lib/ekr
 
 Dok se aplikacija koristi, ništa se ne šalje; zbirovi se drže u memoriji i šalju jednim `navigator.sendBeacon` zahtevom kad aplikacija ode u pozadinu ili se zatvori. Ni tu nema ID-a: server dodaje `ekran:<x>` (otvaranja), `sekunde:<x>` (ukupno vreme), `telefona:<x>` (telefon koji je ekran tog dana otvorio prvi put; telefon to pamti u `fon_statistika_ekrani`) i `radnja:<x>`. Jedno neprekidno gledanje se računa najviše 30 minuta, a vreme dok je aplikacija u pozadini se ne računa. Ako slanje ne uspe, ti brojevi se gube.
 
-Ograničenja: Safari na iPhone-u briše podatke sajta posle oko 7 dana bez posete (osim kad je aplikacija dodata na početni ekran), pa se takav telefon pri sledećem ulasku broji kao nov. Isti student na telefonu i računaru su dva telefona. Ruta je javna, pa bi neko mogao namerno da naduva brojeve; za ovakvu statistiku to je prihvatljivo. Brojanje radi samo u produkciji.
-
-Pregled (samo čita):
-
-```bash
-npm run statistika        # poslednjih 14 dana
-npm run statistika -- 30  # poslednjih 30 dana
-```
-
-Treba mu `UPSTASH_REDIS_REST_URL` i `UPSTASH_REDIS_REST_TOKEN` u `.env.local` (isti kao za push, iz Upstash konzole).
+Ograničenja: Safari na iPhone-u briše podatke sajta posle oko 7 dana bez posete (osim kad je aplikacija dodata na početni ekran), pa se takav telefon pri sledećem ulasku broji kao nov. Isti student na telefonu i računaru su dva telefona. Brojanje radi samo u produkciji.
 
 ## AI predlog termina
 
@@ -336,7 +327,7 @@ Kad FON pomeri termin, student sam upisuje novo vreme i salu, a dodati termini p
 Pre objave roka scraper proverava da rok nije izgubio više od polovine termina i da datumi odgovaraju nazivu roka, a ispitni PDF još jednom čita Gemini i poredi termine, datume prijave i reklamacije sa parserom. Kad nešto ne prolazi, rok se ne objavljuje i notifikacija ne ide. Rok koji FON ponovo okači javlja se samo kad su termini promenjeni („Izmenjen raspored ispita", onima koji prate te predmete), a na vrhu Rokova žuti prozor pokazuje šta se promenilo. Podsetnici za prijavu idu iz posebnog workflow-a, pa ne kasne kad FON sajt ne radi. Datum reklamacije se čita i iz ispitnih rokova, a u Mojim predmetima su obavezni i izborni u odvojenim odeljcima.
 
 ### v2.20 - Animacija logoa, inicijali u kalendaru i statistika
-Nova animacija logoa kao SVG: FON-ovi krugovi se iscrtaju u FON logo, zadrže se, pa se sklope u kalendar. Na telefonu je splash pri prvoj poseti, na računaru logo pored naslova. Font aplikacije je Jost, i na PNG slikama. U podnožju piše da je aplikacija nezvanična i da se važni datumi proveravaju na sajtu fakulteta. U kalendaru Rokova ćelije pokazuju inicijale predmeta, svaki predmet jednom, a svi termini su u detaljima dana. Aplikacija broji posetioce, ekrane, vreme na ekranu i radnje bez naloga i ID-a, a pregled daje `npm run statistika`.
+Nova animacija logoa kao SVG: FON-ovi krugovi se iscrtaju u FON logo, zadrže se, pa se sklope u kalendar. Na telefonu je splash pri prvoj poseti, na računaru logo pored naslova. Font aplikacije je Jost, i na PNG slikama. U podnožju piše da je aplikacija nezvanična i da se važni datumi proveravaju na sajtu fakulteta. U kalendaru Rokova ćelije pokazuju inicijale predmeta, svaki predmet jednom, a svi termini su u detaljima dana. Aplikacija broji posetioce, ekrane, vreme na ekranu i radnje bez naloga i ID-a.
 
 ---
 
