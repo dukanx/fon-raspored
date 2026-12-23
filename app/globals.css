@@ -369,14 +369,28 @@ a[href]:active {
   to { visibility: hidden; pointer-events: none; }
 }
 
-/* Računar: naslov "FON Raspored" se pojavi kad se kalendar u logou sklopi. */
+/* Računar: kad se kalendar u logou sklopi, naslov "FON Raspored" izađe iz
+   njega: otkriva se sleva nadesno (clip-path) dok klizi udesno i izoštrava
+   se. Kreće dok se poslednje kockice još pojavljuju, pa deluje kao nastavak
+   istog pokreta. Isecanje ide malo preko ivica kutije, da ne odseče slova. */
 @keyframes naslov-posle-logoa {
-  from { opacity: 0; transform: translateX(-6px); }
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+    transform: translateX(-18px);
+    filter: blur(4px);
+    opacity: 0.3;
+  }
+  to {
+    clip-path: inset(-20% -10% -20% 0);
+    transform: none;
+    filter: none;
+    opacity: 1;
+  }
 }
 
 @media (min-width: 1024px) {
   .naslov-posle-logoa {
-    animation: naslov-posle-logoa 0.35s 1.75s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: naslov-posle-logoa 0.6s 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }
 

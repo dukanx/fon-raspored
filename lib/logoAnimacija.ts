@@ -132,20 +132,20 @@ export const KOCKICE: (Pravougaonik & { kol: number; red: number })[] = [
 ].map(([x, y, w, h, rx, boja, kol, red]) => ({ x, y, w, h, rx, boja, kol, red }) as Pravougaonik & { kol: number; red: number })
 
 // ---- Vremenska linija (sekunde) ----
-const CRTANJE = 0.5 // krugovi se iscrtaju (potez pera)
-const CRTANJE_RAZMAK = 0.05 // svaki sledeći prsten kreće malo kasnije
-const OKRET_DO = 0.65 // do tada se prstenovi zaustave u položaju FON logoa
+const CRTANJE = 0.42 // krugovi se iscrtaju (potez pera)
+const CRTANJE_RAZMAK = 0.04 // svaki sledeći prsten kreće malo kasnije
+const OKRET_DO = 0.54 // do tada se prstenovi zaustave u položaju FON logoa
 // Pun FON logo stoji od OKRET_DO do MORF_OD, da se prepozna.
-const MORF_OD = 1.15
-const MORF_DO = 1.7 // krugovi -> ivice kalendara
-const KARIKE_OD = 1.6
-const LINIJA_OD = 1.65
-const KOCKICE_OD = 1.65
+const MORF_OD = 0.8
+const MORF_DO = 1.3 // krugovi -> ivice kalendara
+const KARIKE_OD = 1.2
+const LINIJA_OD = 1.25
+const KOCKICE_OD = 1.25
 const KOCKICE_KORAK = 0.03
 const POJAVA = 0.2 // koliko traje pojava jedne kockice ili karike
 const UVECANJE = 1.06 // FON logo je malo veći, kalendar se na kraju smesti u svoje mesto
 
-export const TRAJANJE = KOCKICE_OD + KOCKICE_KORAK * 5 + POJAVA // ~2 s
+export const TRAJANJE = KOCKICE_OD + KOCKICE_KORAK * 5 + POJAVA // ~1,6 s
 
 // ---- Pomoćne funkcije ----
 const ogranici = (x: number) => Math.min(1, Math.max(0, x))
