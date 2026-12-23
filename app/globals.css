@@ -369,28 +369,6 @@ a[href]:active {
   to { visibility: hidden; pointer-events: none; }
 }
 
-/* Kratak splash (hladan start instalirane aplikacije, v. layout.tsx): gotov
-   logo se pojavi i ceo splash nestane za 0,6 s. Samo CSS, pa radi od prvog
-   iscrtavanja, i dok se JavaScript još učitava. */
-.fon-uvod-kratak [data-uvod] {
-  animation: uvod-kratak 0.6s ease-in forwards;
-}
-
-.fon-uvod-kratak [data-uvod-kratak] {
-  display: block;
-  animation: uvod-kratak-logo 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-
-@keyframes uvod-kratak {
-  0%, 55% { opacity: 1; }
-  99% { opacity: 0; visibility: visible; }
-  100% { opacity: 0; visibility: hidden; pointer-events: none; }
-}
-
-@keyframes uvod-kratak-logo {
-  from { opacity: 0; scale: 0.92; }
-}
-
 /* Dok splash traje, mali logo i naslov na početnoj su sakriveni: veliki logo
    iz splash-a sleće na mesto malog, pa iz njega izađe naslov (v.
    IntroAnimacija). Isti osigurač: posle 5 s se pokažu i bez JavaScript-a. */

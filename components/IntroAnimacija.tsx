@@ -151,7 +151,6 @@ export function AnimiraniLogo({ className, style, smeDaKrene, onKraj, naSvg }: {
 const ZADRZI_MS = 120
 const NESTAJE_MS = 350
 const LET_MS = 550
-const KRATAK_MS = 650 // malo duže od CSS animacije kratkog splash-a (0,6 s)
 
 // Klase na <html> kojima se splash dogovara sa početnom (v. globals.css):
 // dok splash traje, mali logo i naslov u zaglavlju su sakriveni (skripta u
@@ -218,14 +217,7 @@ export default function IntroAnimacija() {
   }
 
   const smeDaKrene = () => {
-    const html = document.documentElement
-    if (html.classList.contains('fon-bez-uvoda')) return false
-    // Kratak splash (hladan start instalirane aplikacije) ide samo kroz CSS,
-    // od prvog iscrtavanja; ovde se posle njega samo skloni iz DOM-a.
-    if (html.classList.contains('fon-uvod-kratak')) {
-      setTimeout(() => setFaza('gotovo'), KRATAK_MS)
-      return false
-    }
+    if (document.documentElement.classList.contains('fon-bez-uvoda')) return false
     // Na računaru splash ne postoji (lg:hidden), pa se ni ne pamti kao viđen.
     if (window.matchMedia('(min-width: 1024px)').matches) {
       otkrijZaglavlje(false)
@@ -255,20 +247,11 @@ export default function IntroAnimacija() {
         className="absolute inset-0 bg-background"
         style={{ opacity: leti ? 0 : 1, transition: `opacity ${LET_MS}ms ease-out` }}
       />
-      {/* Kratak splash: gotov logo se samo pojavi, pa splash nestane (CSS). */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        data-uvod-kratak
-        src="/logo.svg"
-        alt=""
-        className="relative hidden w-[38vw] max-w-44"
-        style={{ translate: `0 ${(-POMAK_CENTRA * 100).toFixed(2)}%` }}
-      />
       <AnimiraniLogo
         smeDaKrene={smeDaKrene}
         onKraj={() => setTimeout(zavrsi, ZADRZI_MS)}
         naSvg={(el) => { logo.current = el }}
-        className="relative w-[38vw] max-w-44 [.fon-uvod-kratak_&]:hidden"
+        className="relative w-[38vw] max-w-44"
         style={{
           // Centrira se telo kalendara, ne cela kutija sa karikama gore, pa i
           // krugovi na početku stoje tačno na sredini ekrana.

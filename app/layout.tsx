@@ -192,13 +192,10 @@ export default function RootLayout({
             "smanji pokrete". Inače se sakriva pre prvog iscrtavanja, da ne
             bljesne dok IntroAnimacija ne utvrdi isto (ključ: app.uvodViden).
             Kad će se prikazati (telefon), dobija se fon-uvod-u-toku: mali logo
-            i naslov na početnoj čekaju da veliki logo sleti na njihovo mesto.
-            Instalirana aplikacija posle prve posete pri svakom hladnom startu
-            (iOS je ugasio proces, pa je sessionStorage prazan) dobija
-            fon-uvod-kratak: samo se kalendar pojavi i nestane, oko 0,6 s. */}
+            i naslov na početnoj čekaju da veliki logo sleti na njihovo mesto. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var h=document.documentElement,m=function(q){return matchMedia(q).matches},viden=localStorage.getItem('fon_uvod_viden')==='1',pokrenuta=sessionStorage.getItem('fon_pokrenuta')==='1',pwa=m('(display-mode: standalone)')||navigator.standalone===true,uzak=m('(max-width: 1023px)');sessionStorage.setItem('fon_pokrenuta','1');if(m('(prefers-reduced-motion: reduce)'))h.classList.add('fon-bez-uvoda');else if(!viden){if(uzak)h.classList.add('fon-uvod-u-toku')}else if(pwa&&!pokrenuta&&uzak)h.classList.add('fon-uvod-kratak');else h.classList.add('fon-bez-uvoda')}catch(e){}`,
+            __html: `try{var h=document.documentElement;if(localStorage.getItem('fon_uvod_viden')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('fon-bez-uvoda');else if(matchMedia('(max-width: 1023px)').matches)h.classList.add('fon-uvod-u-toku')}catch(e){}`,
           }}
         />
         {/* Zamena `<` unicode escape-om: JSON.stringify ne beži HTML, pa bi
