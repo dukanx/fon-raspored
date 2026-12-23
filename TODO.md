@@ -63,7 +63,11 @@ feedback prozoru).
 - [x] **GitHub Actions verzije** (2026-10-15) - checkout, setup-python i setup-node na v7,
   create-pull-request na v8 (sve na Node 24), Node za skripte 24. Python 3.11 ima build za
   Ubuntu 26.
-- [ ] **AI druga provera rasporeda ispita** - eksperiment na grani `eksperiment/ai-provera-slika`:
+- [x] **AI druga provera rasporeda ispita** (2026-12-20, zaglavlje 2026-12-22) - Gemini čita
+  isti ispitni PDF pre objave (`llm_provera.py`) i poredi termine, datume prijave i datum
+  reklamacije sa parserom; razlika zaustavlja objavu i push i otvara issue. Lokalno:
+  `python scripts/proveri_gemini.py`. Kolokvijumi i Word još nisu u proveri.
+  Raniji eksperiment na grani `eksperiment/ai-provera-slika`:
   Groq qwen3.8-27b čita sliku strane, ali na celim PDF-ovima izmišlja sale i kvari nazive
   (19 i 32 lažne razlike na 2 PDF-a, $0.45). Ako se radi: jači model za slike (Claude, GPT,
   Gemini, novi ključ), isti eval, i tek uz malo lažnih uzbuna u check-fon kao issue.
@@ -195,14 +199,17 @@ feedback prozoru).
 ## Tok automatizacije
 
 ```
-1) check-fon.yml  -  svaki dan (cron 10:07/11:07/12:07 po Beogradu)
+1) check-fon.yml  -  na dva sata, 7-21h po Beogradu (cron 7 5-19/2 * * * UTC)
    |
    v
    check_fon.py (scraper)
    |  otvori FON: raspored-kolokvijuma + raspored-ispita
-   |  za svaki PDF koji NIJE u known_pdfs.json:
+   |  za svaki PDF koji NIJE u known_pdfs.json (ili ga je FON zamenio, known_versions.json):
    |     skini → parsiraj → merge_rok.py (kanonski nazivi po nastavi) → rokovi.json
-   |  ako ima novih → zapiši ih u pending_notify.json (nije u repou)
+   |     provera pre objave: rok ne gubi više od pola termina, datumi po nazivu roka,
+   |     za ispitni PDF i Gemini (termini, prijava, reklamacija); pada → vrati stari
+   |     rokovi.json, bez push-a, GitHub issue
+   |  nov rok ili izmenjeni termini → pending_notify.json (nije u repou); isti termini → ništa
    v
    scrape_kalendar.py → kalendar.json (ako padne: stari ostaje + GitHub issue)
    v
@@ -210,9 +217,9 @@ feedback prozoru).
    v
    ako ima novih rokova: čekaj da sajt servira novi rokovi.json, pa još 10 min (keš browsera)
    v
-   send_push.mjs new        → "Novi raspored…" svima (iz pending_notify.json)
-   send_push.mjs reminders  → podsetnik ako prijava nekog roka počinje/ističe danas
-                              (dedup preko Upstash: jednom dnevno)
+   send_push.mjs new        → "Raspored ispita/kolokvijuma" svima, a "Izmenjen raspored …"
+                              samo onima koji prate promenjen predmet (iz pending_notify.json)
+   send_push.mjs reminders  → rezerva za podsetnike, ako GitHub preskoči podsetnici.yml
    [koraci za notifikacije rade samo ako su secrets podešeni → HAS_PUSH]
 
 2) update-nastava.yml  -  na 30 min u sep/okt/feb/mar, i ručno
@@ -222,6 +229,11 @@ feedback prozoru).
    v
    provera prošla → objava direktno na main → pokrene notify-nastava.yml
    provera pala  → PR sa izveštajem; upozorenja → GitHub issue
+
+1b) podsetnici.yml  -  u 9, 11 i 13h po Beogradu (cron 17 8,10,12 * * * UTC)
+   send_push.mjs reminders  → "Prijava počinje danas" / "Poslednji dan prijave"
+                              (iz rokovi.json u repou, ne zavisi od FON sajta;
+                              dedup preko Upstash: jednom dnevno)
 
 3) notify-nastava.yml  -  posle objave god.json na main
    nov semestar → "Objavljen je raspored", svima; isti semestar, a izmenjeni termini, sale ili
@@ -233,11 +245,12 @@ feedback prozoru).
 ```
 
 Gde se šta čuva:
-- `public/data/rokovi.json` - ispiti/kolokvijumi + `prijava_datumi` po roku
+- `public/data/rokovi.json` - ispiti/kolokvijumi + `prijava_datumi` i `reklamacija_datum` po roku
+- `public/data/rokovi-pre-22-12.json` - jednokratno: januarski i februarski rok pre izmene od 22.12.2026, za žuti prozor na Rokovima (do 11.1.2027, posle može da se obriše)
 - `public/data/{1..4}god.json` - raspored nastave (izvor izbornih predmeta); `god-{sem}.json` arhiva po semestru
 - `public/data/kalendar.json` - FON kalendar aktivnosti (boje dana u Rokovima)
 - `public/data/plan.json`, `subjects-meta.json` - plan modula i podaci o predmetima
-- `scripts/known_pdfs.json`, `scripts/known_nastava.json` - već viđeni PDF-ovi (da zna šta je „novo")
+- `scripts/known_pdfs.json`, `scripts/known_versions.json`, `scripts/known_nastava.json` - već viđeni PDF-ovi i njihove verzije (Last-Modified/ETag) (da zna šta je „novo" ili zamenjeno)
 - Upstash Redis - pretplate sa godinom i grupom (`push:subs`) + dedup markeri (`sent:<datum>:<tag>` za podsetnike, `sent:<tag>` za nastavu)
 
 

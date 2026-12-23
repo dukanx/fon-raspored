@@ -44,6 +44,12 @@ Pravila:
 - Ako je isti termin (predmet, P/U, datum, vreme, napomena) u dva reda koji se
   razlikuju samo po sali, vrati jedan unos sa salama iz oba reda.
 - Ne izmišljaj ništa čega nema u tabeli i ne preskači redove.
+
+Iz uvodnog teksta iznad tabele vrati još:
+- prijava_datumi: prvi i poslednji dan redovne prijave ispita, svaki u obliku
+  DD.MM.YYYY. (npr. "21.12.2026."). Prazna lista ako ih nema.
+- reklamacija_datum: dan kada se podnose reklamacije na prijavu ispita, u obliku
+  DD.MM.YYYY., ili "" ako ga nema.
 """
 
 SEMA = {
@@ -65,15 +71,18 @@ SEMA = {
                 'required': ['subject', 'type', 'date', 'start', 'end', 'rooms', 'note'],
                 'additionalProperties': False,
             },
-        }
+        },
+        'prijava_datumi': {'type': 'array', 'items': {'type': 'string'}},
+        'reklamacija_datum': {'type': 'string'},
     },
-    'required': ['entries'],
+    'required': ['entries', 'prijava_datumi', 'reklamacija_datum'],
     'additionalProperties': False,
 }
 
 
 def pozovi_gemini(pdf_bajtovi):
-    """Jedan poziv Gemini API-ja; vraća listu termina. Ključ čita iz GEMINI_API_KEY."""
+    """Jedan poziv Gemini API-ja; vraća {entries, prijava_datumi, reklamacija_datum}.
+    Ključ čita iz GEMINI_API_KEY."""
     from google import genai
     from google.genai import types
 
@@ -88,11 +97,12 @@ def pozovi_gemini(pdf_bajtovi):
             media_resolution=types.MediaResolution.MEDIA_RESOLUTION_HIGH,
         ),
     )
-    return json.loads(odgovor.text)['entries']
+    return json.loads(odgovor.text)
 
 
 def procitaj_sa_ponavljanjem(pdf_bajtovi, poziv=None, spavaj=None):
-    """Termini po Gemini-ju, ili None ako ne odgovori. Prolazne greške se ponavljaju."""
+    """Odgovor Gemini-ja (v. pozovi_gemini), ili None ako ne odgovori.
+    Prolazne greške se ponavljaju."""
     poziv = poziv or pozovi_gemini
     spavaj = spavaj or time.sleep
     for pauza in (*PAUZE_PRE_PONOVNOG, None):
@@ -152,9 +162,64 @@ def razlike(parser, gemini, najvise=15):
     return redovi
 
 
-def proveri_ispit(pdf_path, citaj_parserom, poziv=None, spavaj=None):
+# --- Zaglavlje: datumi prijave i reklamacije ---------------------------------
+# Parser ih čita iz uvodnog teksta (parse_rok), a od datuma prijave zavise
+# podsetnici koji idu svima, pa ih Gemini proverava kao i termine.
+
+def _datum_zaglavlja(s):
+    """"21.12.2026.", "21. 12. 2026" -> (2026, 12, 21); bez datuma -> None."""
+    brojevi = re.findall(r'\d+', s or '')
+    if len(brojevi) != 3:
+        return (s or '').strip() or None
+    d, m, g = (int(x) for x in brojevi)
+    return (g, m, d)
+
+
+def _prijava(datumi):
+    """Prvi i poslednji dan; jedan dan je isto što i od-do istog dana."""
+    datumi = [_datum_zaglavlja(d) for d in datumi or [] if _datum_zaglavlja(d)]
+    return (datumi[0], datumi[-1]) if datumi else None
+
+
+def _tekst(datum):
+    if datum is None:
+        return 'nema'
+    if isinstance(datum, tuple):
+        g, m, d = datum
+        return f'{d:02d}.{m:02d}.{g}.'
+    return str(datum)
+
+
+def razlike_zaglavlja(parser, gemini):
+    """Razlike u datumima prijave i reklamacije. Prazna lista znači da se slažu.
+    parser i gemini: {'prijava_datumi': [...], 'reklamacija_datum': str | None}."""
+    redovi = []
+    p, g = _prijava(parser.get('prijava_datumi')), _prijava(gemini.get('prijava_datumi'))
+    if p != g:
+        od_do = lambda v: 'nema' if v is None else f'{_tekst(v[0])} - {_tekst(v[1])}'
+        redovi.append(f'Gemini se ne slaže sa parserom u datumima prijave: parser {od_do(p)}, Gemini {od_do(g)}.')
+    p, g = _datum_zaglavlja(parser.get('reklamacija_datum')), _datum_zaglavlja(gemini.get('reklamacija_datum'))
+    if p != g:
+        redovi.append(f'Gemini se ne slaže sa parserom u datumu reklamacije: parser {_tekst(p)}, Gemini {_tekst(g)}.')
+    return redovi
+
+
+def _odgovor(odgovor):
+    """(termini, zaglavlje ili None). Stari oblik odgovora (samo lista termina)
+    nema zaglavlje, pa se ono tada ne proverava."""
+    if isinstance(odgovor, list):
+        return odgovor, None
+    return odgovor.get('entries', []), {
+        'prijava_datumi': odgovor.get('prijava_datumi') or [],
+        'reklamacija_datum': odgovor.get('reklamacija_datum') or None,
+    }
+
+
+def proveri_ispit(pdf_path, citaj_parserom, poziv=None, spavaj=None, zaglavlje_parsera=None):
     """Razlike (lista; prazna = slaže se) ili None kad provera nije urađena.
-    citaj_parserom() vraća termine parsera; zove se tek kad ključ postoji."""
+    citaj_parserom() vraća termine parsera; zove se tek kad ključ postoji.
+    zaglavlje_parsera: datumi prijave i reklamacije koje je parser upisao u rok;
+    None znači da se zaglavlje ne proverava."""
     if not os.environ.get('GEMINI_API_KEY'):
         print('::notice::Gemini provera preskočena: GEMINI_API_KEY nije podešen u GitHub secrets.')
         return None
@@ -164,8 +229,11 @@ def proveri_ispit(pdf_path, citaj_parserom, poziv=None, spavaj=None):
     if gemini is None:
         print('::warning::Gemini nije odgovorio, pa je rok objavljen samo na osnovu parsera.')
         return None
+    gemini, gemini_zaglavlje = _odgovor(gemini)
     parser_termini = citaj_parserom()
     rezultat = razlike(parser_termini, gemini)
+    if zaglavlje_parsera is not None and gemini_zaglavlje is not None:
+        rezultat += razlike_zaglavlja(zaglavlje_parsera, gemini_zaglavlje)
     if not rezultat:
         print(f'  Gemini se slaže sa parserom ({len(parser_termini)} termina).')
     return rezultat

@@ -14,7 +14,7 @@ Personalizovani pregled rasporeda nastave, ispita i kolokvijuma za Fakultet orga
 - **Rokovi kroz oba semestra** - septembarski i oktobarski rok mešaju predmete oba semestra; aplikacija pamti izbor po semestru i (u letnjem) nudi dodavanje zimskih predmeta radi ponavljanja u septembru
 - **Promena semestra** - kad se objavi raspored za novi semestar, aplikacija podseća studenta da ponovo izabere predmete, a kad se promeni grupa (npr. ISiT grupe u zimskom su po prezimenu, a u letnjem po modulu) sama nađe novu po modulu i prezimenu; na početku nove školske godine vraća studenta na izbor godine, uz zapamćeno prezime
 - **Čekamo raspored** - između kraja ispitnog roka i objave novog rasporeda početna jasno kaže da raspored još nije objavljen, umesto da prikazuje stari, i nudi uključivanje notifikacija da student sazna čim izađe
-- **Obavezni i izborni po modulu** - pri izboru predmeta čekirani su samo obavezni predmeti za studentov modul, po planu sa sajta modula; ako FON još nije objavio raspored nekog izbornog bloka, aplikacija to napomene
+- **Obavezni i izborni po modulu** - pri izboru predmeta čekirani su samo obavezni predmeti za studentov modul, po planu sa sajta modula; ako FON još nije objavio raspored nekog izbornog bloka, aplikacija to napomene; u Mojim predmetima su obavezni i izborni u odvojenim odeljcima
 - **Izborni, preneseni i drugosemestralni predmeti** - tok pri onboardingu za izbor izbornih predmeta, dodavanje prenesenih predmeta iz prethodnih godina i štikliranje predmeta iz drugog semestra (radi tačnih rokova); sve se kasnije može menjati i iz Izmena taba ("Moji predmeti"), ne samo pri onboardingu; tu je i red "Grupa" za promenu grupe (godina, smer i prezime su već popunjeni)
 - **Izmena rasporeda** - ručno biranje termina (predavanje/vežbe) za prenesene predmete ili alternativnog termina za tekući predmet, uz predlog termina bez preklapanja (algoritam bira, AI objasni izbor); dodati termini prate FON-ove izmene, pa pomeren termin sam dobije novo vreme i salu
 - **Onboarding tur** - posle prvog izbora predmeta, četiri kratka slajda (Izmena, deljenje i izvoz, notifikacije, korisne sitnice); ako korisnik ima prenesene predmete, dodatni slajd ga upućuje da im ručno podesi termin
@@ -22,7 +22,8 @@ Personalizovani pregled rasporeda nastave, ispita i kolokvijuma za Fakultet orga
 - **Tema** - svetla, tamna ili automatski po telefonu, bira se u Izmeni
 - **Glass dizajn** - responzivni "liquid glass" UI, mobilni donji navbar i jasnije razdvojene akcije za raspored, rokove i izmenu termina
 - **Notifikacija o prijavi** - baner na stranici ispita/kolokvijuma koji se prikazuje kada se bliži ili otvori period prijave; sadrži datume prijave i reklamacija; može se odbaciti za sesiju
-- **Push notifikacije (PWA)** - aplikacija se može instalirati na home screen (iOS 16.4+, Android, desktop) i primati Web Push obaveštenja: kada scraper doda nov ispitni/kolokvijumski rok, na dan početka i na dan kraja prijave (u 10h, sa linkom ka eStudentu), kad izađe raspored nastave, i kad se izmeni raspored (samo onima kojima se promenio predmet koji prate ili termin koji su dodali, uz naziv predmeta u poruci)
+- **Push notifikacije (PWA)** - aplikacija se može instalirati na home screen (iOS 16.4+, Android, desktop) i primati Web Push obaveštenja: kada scraper doda nov ispitni/kolokvijumski rok, kad FON ponovo okači rok sa promenjenim terminima („Izmenjen raspored ispita", samo onima koji prate promenjen predmet), na dan početka i poslednjeg dana prijave (ujutru, od 9h, sa linkom ka eStudentu), kad izađe raspored nastave, i kad se izmeni raspored (samo onima kojima se promenio predmet koji prate ili termin koji su dodali, uz naziv predmeta u poruci)
+- **Izmene rokova** - kad FON promeni termine u roku, na vrhu Rokova se pojavi žuti prozor sa onim što se promenilo za studentove predmete, isti kao „Raspored je izmenjen" na Rasporedu; telefon pamti rok onakav kakav ga je student video, pa server ne čuva stare termine
 - **Offline rad** - posle prve posete raspored i rokovi se učitavaju i bez interneta; service worker čuva ljusku aplikacije i podatke, a sveže podatke uvek prvo traži sa mreže kad je veza dostupna
 - **Onboarding** - pri prvom posetu student bira godinu, program i grupu; aplikacija pamti izbor
 - **Export u sliku i iCal** - raspored ili rokovi se mogu sačuvati kao PNG slika ili uvesti u Google Calendar, Apple Calendar i sl.
@@ -93,6 +94,8 @@ scripts/
   merge_rok.py          # Orkestracija: pokreće parse_rok.py + fon_exam_parser.py, upisuje u rokovi.json
   fon_exam_parser.py    # Parser - PDF tabela termina → JSON (pdfplumber)
   parse_rok.py          # Parser - datumi prijave i reklamacije iz PDF zaglavlja (pymupdf)
+  llm_provera.py        # Druga provera ispitnog PDF-a pre objave: Gemini čita isti PDF (termini, prijava, reklamacija)
+  proveri_gemini.py     # Ista Gemini provera na svom računaru, jednom komandom (ništa ne objavljuje)
   fon_parser.py         # Parser rasporeda NASTAVE (PDF → god.json), širi grupe-prečice
   fon_docx.py           # Rezervno čitanje rasporeda i grupa iz Word (.docx) fajlova
   update_nastava.py     # Orkestrator - nađe fajlove na FON sajtu, parsira, upiše god.json
@@ -100,15 +103,19 @@ scripts/
   scrape_plan.py        # Plan studija po modulima sa sajta → plan.json
   scrape_kalendar.py    # FON kalendar aktivnosti → kalendar.json
   known_nastava.json    # Linkovi i otisci fajlova iz kojih je napravljen objavljeni raspored
-  send_push.mjs         # Slanje Web Push notifikacija (rokovi, podsetnici, raspored nastave)
+  send_push.mjs         # Slanje Web Push notifikacija (rokovi, izmene rokova, podsetnici, raspored nastave)
+  poruke.mjs            # Tekst notifikacija o novim i izmenjenim rokovima (čista logika, sa testovima)
+  ciljanje.mjs          # Kome ide notifikacija o izmeni rasporeda nastave i šta u njoj piše
   izmenjene-grupe.ts    # Grupe kojima se raspored promenio, za ciljane notifikacije
   known_pdfs.json       # Lista već viđenih PDF URL-ova
+  known_versions.json   # Last-Modified/ETag svakog PDF-a, da se prepozna fajl koji FON zameni pod istom adresom
 
   tests/                # pytest testovi parsera + PDF fixtures (golden + strukturne provere)
 
 .github/workflows/
   ci.yml                # CI - lint/typecheck/build (Node) + pytest (Python) na PR/push
-  check-fon.yml         # Dnevna automatizacija ispita/kolokvijuma i kalendara aktivnosti
+  check-fon.yml         # Ispiti/kolokvijumi (na dva sata, 7-21h) i kalendar aktivnosti
+  podsetnici.yml        # Podsetnici za prijavu (9, 11 i 13h), odvojeno od provere FON-a
   update-nastava.yml    # Raspored nastave: provera na 30 min u sezoni, provera podataka, objava
   notify-nastava.yml    # Notifikacija za nov semestar (svima) ili izmenu (samo izmenjenim grupama)
   osvezi-plan.yml       # Nedeljno osvežavanje plana modula i podataka o predmetima
@@ -154,18 +161,36 @@ cd scripts && python tests/update_golden.py
 
 ## Automatizacija rasporeda ispita
 
-GitHub Actions workflow (`check-fon.yml`) se pokreće svaki dan oko 10:00 po Beogradu (tri pokušaja, `7 8,9,10 * * *` UTC, jer GitHub cron ume da preskoči pokretanje) i:
+GitHub Actions workflow (`check-fon.yml`) se pokreće na dva sata, od 7 do 21h po Beogradu (`7 5-19/2 * * *` UTC; minut 7, jer GitHub cron na pun sat ume da preskoči pokretanje), i:
 
 1. Scrape-uje [raspored-kolokvijuma](https://oas.fon.bg.ac.rs/raspored-kolokvijuma/) i [raspored-ispita](https://oas.fon.bg.ac.rs/raspored-ispita/)
-2. Za svaki novi PDF (koji nije u `known_pdfs.json`) - skida ga i parsira
-3. Rezultat merge-uje u `public/data/rokovi.json`
-4. Commit-uje i push-uje promene
-5. Šalje push notifikacije (`send_push.mjs`): za svaki nov rok, i podsetnik na dan početka i kraja prijave
+2. Za svaki nov PDF (koji nije u `known_pdfs.json`) ili fajl koji je FON zamenio pod istom adresom (`known_versions.json`) - skida ga i parsira
+3. Pre objave proverava rezultat: rok ne sme da izgubi više od polovine termina, datumi moraju da padaju u mesec iz naziva roka ili mesec pre njega, a ispitni PDF još jednom čita Gemini (`llm_provera.py`) i poredi termine, datume prijave i datum reklamacije sa parserom. Ako nešto ne prolazi, rok se ne objavljuje, notifikacija ne ide, a otvara se issue sa razlogom
+4. Rezultat merge-uje u `public/data/rokovi.json`, commit-uje i push-uje promene
+5. Kad sajt počne da servira nove rokove, šalje push notifikacije (`send_push.mjs new`): za nov rok svima, a za rok koji je FON ponovo okačio samo ako su termini promenjeni, i to onima koji prate promenjen predmet („Izmenjen raspored ispita/kolokvijuma")
 6. Osvežava kalendar aktivnosti (`scrape_kalendar.py` → `kalendar.json`); ako stranica ne izgleda kako se očekuje, zadržava stari kalendar i otvara issue
 
-> Koraci za slanje notifikacija se izvršavaju samo ako su podešeni secrets (vidi „Push notifikacije" ispod); u suprotnom se preskaču i scraping radi kao i ranije.
+Podsetnici „Prijava počinje danas" i „Poslednji dan prijave" idu iz posebnog workflow-a (`podsetnici.yml`, u 9, 11 i 13h), jer čitaju rokove iz repoa, pa ne zavise od toga da li FON sajt radi. Svaki podsetnik ide najviše jednom dnevno (Redis), pa ponovni pokušaj i rezervni korak u `check-fon.yml` ne šalju duplikat.
+
+> Koraci za slanje notifikacija se izvršavaju samo ako su podešeni secrets (vidi „Push notifikacije" ispod); u suprotnom se preskaču i scraping radi kao i ranije. Bez `GEMINI_API_KEY` Gemini provera se preskače, a rok ide samo preko parsera.
 
 PDF se po potrebi može parsirati i ručno (`merge_rok.py` detektuje tip, izvlači termine i datume prijave, i upisuje u `rokovi.json`).
+
+### Gemini provera na svom računaru
+
+Ista provera kao pre objave, bez objave i bez notifikacija. Jednom instaliraj zavisnosti (najbolje u virtuelnom okruženju van repoa):
+
+```bash
+pip install -r scripts/requirements-dev.txt "google-genai>=3.9,<4"
+```
+
+Pa jedna komanda iz korena repoa (bez argumenata uzima poslednja dva ispitna PDF-a iz `known_pdfs.json`, a mogu se dati i putanje ili linkovi):
+
+```bash
+python scripts/proveri_gemini.py
+```
+
+Ključ se čita iz `GEMINI_API_KEY`, a ako nije podešen, skripta ga traži (ne vidi se dok se kuca i ne upisuje se nigde). Za svaki PDF ispiše `PROŠLO`, `STOP` sa razlikama (to bi check-fon zaustavio) ili `NIJE URAĐENO` sa razlogom.
 
 ## Raspored nastave
 
@@ -186,6 +211,7 @@ Potrebne promenljive okruženja:
 | `VAPID_SUBJECT` | GitHub Secrets | `mailto:` adresa kontakta |
 | `UPSTASH_REDIS_REST_URL` | Cloudflare Pages + GitHub Secrets | Upstash REST URL |
 | `UPSTASH_REDIS_REST_TOKEN` | Cloudflare Pages + GitHub Secrets | Upstash REST token |
+| `GEMINI_API_KEY` | GitHub Secrets | Gemini ključ za drugu proveru ispitnih rokova pre objave (bez njega se provera preskače) |
 
 VAPID ključevi se generišu sa `npx web-push generate-vapid-keys`.
 
@@ -263,6 +289,15 @@ Raspored nastave se proverava na svakih 30 minuta u sezoni objave i objavljuje s
 ### v2.16 - Kalendar aktivnosti u Rokovima
 Kalendar u Rokovima je obojen po FON kalendaru aktivnosti (ispitni rokovi, kolokvijumske nedelje, neradni dani, dani bez nastave, onlajn nastava), uz legendu. Kalendar se osvežava svakog dana sa FON sajta.
 
+### v2.17 - Nova navigacija, tema i Cloudflare Pages
+Raspored i Rokovi su glavni tabovi, a Izmena odvojeno okruglo dugme, isto na telefonu i računaru. Rokovi su jedan prikaz sa filterom za vrstu, tema se bira u Izmeni, a grupa se menja iz Izmene. Notifikacija o izmeni rasporeda ide samo kad se promeni predmet koji student prati ili termin koji je dodao. Sajt je statički izvoz na Cloudflare Pages, a serverski deo u Pages Functions. Scraper čita i Word rasporede rokova i fajl koji FON zameni pod istom adresom, i proverava sajt na dva sata.
+
+### v2.18 - Pomeranje termina
+Kad FON pomeri termin, student sam upisuje novo vreme i salu, a dodati termini prate FON-ove izmene. Svi dodati, pomereni i skriveni termini su na jednom mestu, u Mojim terminima u Izmeni.
+
+### v2.19 - Sigurnija objava rokova i izmene rokova
+Pre objave roka scraper proverava da rok nije izgubio više od polovine termina i da datumi odgovaraju nazivu roka, a ispitni PDF još jednom čita Gemini i poredi termine, datume prijave i reklamacije sa parserom. Kad nešto ne prolazi, rok se ne objavljuje i notifikacija ne ide. Rok koji FON ponovo okači javlja se samo kad su termini promenjeni („Izmenjen raspored ispita", onima koji prate te predmete), a na vrhu Rokova žuti prozor pokazuje šta se promenilo. Podsetnici za prijavu idu iz posebnog workflow-a, pa ne kasne kad FON sajt ne radi. Datum reklamacije se čita i iz ispitnih rokova, a u Mojim predmetima su obavezni i izborni u odvojenim odeljcima.
+
 ---
 
 ## Tech stack
@@ -270,6 +305,7 @@ Kalendar u Rokovima je obojen po FON kalendaru aktivnosti (ispitni rokovi, kolok
 - [Next.js](https://nextjs.org) (App Router)
 - [Tailwind CSS](https://tailwindcss.com)
 - [pdfplumber](https://github.com/jsvine/pdfplumber) - parsiranje PDF rasporeda
+- Gemini (`google-genai`) - druga provera ispitnih rokova pre objave
 - [Beautiful Soup](https://www.crummy.com/software/BeautifulSoup/) - čitanje FON stranica (linkovi, plan modula, kalendar aktivnosti)
 - [web-push](https://github.com/web-push-libs/web-push) + VAPID - Web Push notifikacije
 - [Upstash Redis](https://upstash.com) - čuvanje push pretplata
