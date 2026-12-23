@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   output: "export",
   // Optimizacija slika traži Next server; slike se serviraju kakve jesu.
   images: { unoptimized: true },
+  // Samo za `next dev`: telefon u kućnoj mreži (192.168.0.x) sme da učita dev
+  // JS i HMR. Bez ovoga Next 16 blokira te zahteve i strana ostane na kosturu.
+  allowedDevOrigins: ["192.168.0.*"],
 };
 
 export default nextConfig;

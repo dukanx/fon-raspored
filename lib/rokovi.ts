@@ -154,3 +154,14 @@ export function napraviICS(termini: Termin[]): string {
   lines.push('END:VCALENDAR')
   return lines.join('\r\n')
 }
+
+// Po jedan termin svakog predmeta, redom kojim se predmeti prvi put javljaju
+// (za ćeliju kalendara, gde je mesta za tri reda).
+export function jedanPoPredmetu<T extends { subject: string }>(termini: T[]): T[] {
+  const videni = new Set<string>()
+  return termini.filter(t => {
+    if (videni.has(t.subject)) return false
+    videni.add(t.subject)
+    return true
+  })
+}

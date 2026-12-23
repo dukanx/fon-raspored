@@ -9,7 +9,7 @@ import { useIsDark, useIsHydrated } from '@/lib/theme'
 import { formatDateSr, getDaySr, SR_MONTHS, SR_DAYS_SHORT, cap } from '@/lib/date'
 import {
   COLORS, FILTER_NAZIV, aktivniRokovi, buildColorMap, eventTypeLabel, napraviICS, odgovaraFilteru,
-  opisVrste, poDatumu, predmetiStudenta, skolskaGodinaRoka, rokEntryKey, skriveniTermini, type Filter, type Termin,
+  jedanPoPredmetu, opisVrste, poDatumu, predmetiStudenta, skolskaGodinaRoka, rokEntryKey, skriveniTermini, type Filter, type Termin,
 } from '@/lib/rokovi'
 import { slikaRokova, meseciSaTerminima, type IzborSlike } from '@/lib/rokSlika'
 import { pickPrijavaPovod, SVI_POVODI, POVOD_NASLOV, type PrijavaPovod } from '@/lib/prijavaBanner'
@@ -28,6 +28,7 @@ import {
 import Toast from '@/components/Toast'
 import { IconHidden, IconImage, IconEdit } from '@/components/Ikone'
 import { TabPrekidac } from '@/components/Navigacija'
+import { uniqueInitials } from '@/lib/schedule'
 import { dugmeTrake, ikonaTrake, IzvozDugme, useIzvozPoruka, PORUKA_SLIKA, PORUKA_KALENDAR } from '@/components/Traka'
 import { useEkran, zabeleziRadnju } from '@/lib/statistikaEkrana'
 import Popover, { POPOVER_STAVKA } from '@/components/Popover'
@@ -333,7 +334,7 @@ export default function RokoviPage() {
   // Izvoz kao PNG: jedan mesec ili ceo rok (v. lib/rokSlika).
   async function downloadRokImage(izbor: IzborSlike) {
     const ident = `${meta.program ? `${meta.program} · ` : ''}Grupa ${meta.group}`
-    const slika = slikaRokova(allFilteredEntries, izbor, { naslov: FILTER_NAZIV[filter], ident, colorMap })
+    const slika = await slikaRokova(allFilteredEntries, izbor, { naslov: FILTER_NAZIV[filter], ident, colorMap })
     if (!slika) return
     zabeleziRadnju('izvoz-slika-rokovi')
     const file = await canvasToFile(slika.canvas, `${imeFajla}-${slika.ime}-${meta.group}.png`)
@@ -341,6 +342,9 @@ export default function RokoviPage() {
   }
 
   const colorMap = useMemo(() => buildColorMap(allFilteredEntries), [allFilteredEntries])
+  // U ćeliji kalendara puno ime ne staje (tri „Modelovanje…" bila su „Mod…"),
+  // pa ide oznaka; puno ime je u listi ispod kalendara i u detaljima dana.
+  const oznake = useMemo(() => uniqueInitials(Object.keys(colorMap)), [colorMap])
 
   const imageMonths = useMemo(() => meseciSaTerminima(allFilteredEntries), [allFilteredEntries])
 
@@ -597,7 +601,7 @@ export default function RokoviPage() {
     const kinds = (Object.keys(DAY_KIND_STYLE) as (keyof typeof DAY_KIND_STYLE)[]).filter(k => present.has(k))
     if (kinds.length === 0) return null
     return (
-      <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] text-gray-500 dark:text-gray-400">
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-gray-500 dark:text-gray-400">
         {kinds.map(k => (
           <span key={k} className="flex items-center gap-1.5">
             <span className={`h-2.5 w-2.5 rounded-sm ${DAY_KIND_STYLE[k].dot}`} />
@@ -668,7 +672,9 @@ export default function RokoviPage() {
               {week.map((day, di) => {
                 if (!day) return <div key={di} />
                 const isoDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-                const dayEntries = byDate[isoDate] ?? []
+                // U ćeliji svaki predmet jednom, da tri termina jednog ne sakriju
+                // ostale; svi termini su u detaljima dana.
+                const dayEntries = jedanPoPredmetu(byDate[isoDate] ?? [])
                 const isToday = isoDate === todayStr
                 const hasEvents = dayEntries.length > 0
                 const isPast = isoDate < todayStr
@@ -692,31 +698,33 @@ export default function RokoviPage() {
                       ${tooltip?.date === isoDate ? 'ring-2 ring-[#024c7d]/30 dark:ring-[#60c3ad]/30' : ''}
                     `}
                   >
-                    <span className={`text-xs font-medium block leading-none mb-1
+                    <span className={`text-[13px] font-medium block leading-none mb-1
                       ${isToday ? 'text-[#024c7d] dark:text-[#60c3ad]' : hasEvents ? 'text-gray-900 dark:text-gray-100' : 'text-gray-300 dark:text-gray-700'}`}>
                       {day}
                     </span>
                     {badge && !hasEvents && (
-                      <span className="block text-[9px] leading-tight font-medium text-[#024c7d]/70 dark:text-[#60c3ad]/70">{badge}</span>
+                      <span className="block text-[10px] leading-tight font-medium text-[#024c7d]/70 dark:text-[#60c3ad]/70">{badge}</span>
                     )}
                     {hasEvents && (
                       <div className="flex flex-col gap-px mt-0.5">
                         {dayEntries.slice(0, 3).map((e, i) => (
                           <div
                             key={i}
+                            title={e.subject}
                             className="rounded-sm px-0.5 overflow-hidden"
                             style={{ background: isDark ? COLORS[colorMap[e.subject]].darkBg : COLORS[colorMap[e.subject]].bg }}
                           >
                             <span
-                              className="text-[9px] leading-tight truncate block font-medium"
+                              className="text-[10px] leading-tight truncate block font-medium"
                               style={{ color: isDark ? COLORS[colorMap[e.subject]].darkText : COLORS[colorMap[e.subject]].text }}
                             >
-                              {e.subject}
+                              <span aria-hidden="true">{oznake[e.subject] ?? e.subject}</span>
+                              <span className="sr-only">{e.subject}</span>
                             </span>
                           </div>
                         ))}
                         {dayEntries.length > 3 && (
-                          <span className="text-[9px] text-gray-400 dark:text-gray-500 px-0.5">+{dayEntries.length - 3}</span>
+                          <span className="text-[10px] text-gray-400 dark:text-gray-500 px-0.5">+{dayEntries.length - 3}</span>
                         )}
                       </div>
                     )}
@@ -787,6 +795,7 @@ export default function RokoviPage() {
             {Object.entries(colorMap).map(([subject, idx]) => (
               <div key={subject} className="flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full shrink-0" style={{ background: COLORS[idx].bar }} />
+                <span className="min-w-10 shrink-0 text-xs font-semibold text-gray-700 dark:text-gray-300" aria-hidden="true">{oznake[subject]}</span>
                 <span className="text-xs text-gray-600 dark:text-gray-400 truncate">{subject}</span>
               </div>
             ))}

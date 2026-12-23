@@ -3781,7 +3781,8 @@
     "prijava_datumi": [
       "28.01.2027.",
       "31.01.2027."
-    ]
+    ],
+    "reklamacija_datum": "01.02.2027."
   },
   {
     "rok": "Januarski",
@@ -6860,6 +6861,7 @@
     "prijava_datumi": [
       "21.12.2026.",
       "24.12.2026."
-    ]
+    ],
+    "reklamacija_datum": "25.12.2026."
   }
 ]

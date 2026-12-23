@@ -251,6 +251,85 @@ def test_gemini_ne_odgovara_rok_ide_samo_preko_parsera(monkeypatch, tmp_path):
     assert json.loads((tmp_path / 'pending.json').read_text(encoding='utf-8')) == [{'rok': 'Februarski', 'tip': 'ispit'}]
 
 
+def _feb_sa_zaglavljem(prijava=('28.01.2027.', '31.01.2027.'), reklamacija='01.02.2027.'):
+    rok = _rok('Februarski', ['2027-02-01'])
+    rok['prijava_datumi'] = list(prijava)
+    if reklamacija:
+        rok['reklamacija_datum'] = reklamacija
+    return lambda ime: (rok, [])
+
+
+def _odgovor(prijava=('28.01.2027.', '31.01.2027.'), reklamacija='01.02.2027.'):
+    return {'entries': [_termin()], 'prijava_datumi': list(prijava), 'reklamacija_datum': reklamacija}
+
+
+def test_gemini_slaze_se_i_zaglavlje_rok_ide(monkeypatch, tmp_path):
+    _postavi(monkeypatch, tmp_path, ['feb.pdf'], _feb_sa_zaglavljem())
+    # Drugačiji zapis istog datuma nije razlika.
+    _gemini(monkeypatch, [_termin()], _odgovor(prijava=('28. 01. 2027', '31.1.2027.'), reklamacija='1.2.2027'))
+    cf.main()
+    assert json.loads((tmp_path / 'pending.json').read_text(encoding='utf-8')) == [{'rok': 'Februarski', 'tip': 'ispit'}]
+    assert not (tmp_path / 'greske.json').exists()
+
+
+@pytest.mark.parametrize('odgovor, poruka', [
+    (_odgovor(prijava=('28.01.2027.', '30.01.2027.')),
+     'u datumima prijave: parser 28.01.2027. - 31.01.2027., Gemini 28.01.2027. - 30.01.2027.'),
+    (_odgovor(reklamacija='02.02.2027.'), 'u datumu reklamacije: parser 01.02.2027., Gemini 02.02.2027.'),
+    # Gemini ne nalazi reklamaciju koju je parser pročitao (ili obrnuto).
+    (_odgovor(reklamacija=''), 'u datumu reklamacije: parser 01.02.2027., Gemini nema'),
+])
+def test_gemini_ne_slaze_se_u_zaglavlju_zaustavlja_objavu(monkeypatch, tmp_path, odgovor, poruka):
+    rokovi, pocetno = _postavi(monkeypatch, tmp_path, ['feb.pdf'], _feb_sa_zaglavljem())
+    _gemini(monkeypatch, [_termin()], odgovor)
+    cf.main()
+    assert json.loads(rokovi.read_text(encoding='utf-8')) == pocetno
+    assert not (tmp_path / 'pending.json').exists()
+    razlog = json.loads((tmp_path / 'greske.json').read_text(encoding='utf-8'))[0]['razlog']
+    assert poruka in razlog
+
+
+def test_parser_bez_reklamacije_a_gemini_je_nasao_zaustavlja(monkeypatch, tmp_path):
+    # Kao januarski 2026/27 pre ispravke parsera: tačno ono što ova provera hvata.
+    rokovi, pocetno = _postavi(monkeypatch, tmp_path, ['feb.pdf'], _feb_sa_zaglavljem(reklamacija=None))
+    _gemini(monkeypatch, [_termin()], _odgovor())
+    cf.main()
+    assert json.loads(rokovi.read_text(encoding='utf-8')) == pocetno
+    razlog = json.loads((tmp_path / 'greske.json').read_text(encoding='utf-8'))[0]['razlog']
+    assert 'u datumu reklamacije: parser nema, Gemini 01.02.2027.' in razlog
+
+
+def test_bez_kljuca_ni_zaglavlje_se_ne_proverava(monkeypatch, tmp_path):
+    _postavi(monkeypatch, tmp_path, ['feb.pdf'], _feb_sa_zaglavljem())
+    def ne_sme(*a, **k):
+        raise AssertionError('bez ključa se Gemini ne zove')
+    monkeypatch.setattr(llm_provera, 'pozovi_gemini', ne_sme)
+    cf.main()
+    assert json.loads((tmp_path / 'pending.json').read_text(encoding='utf-8')) == [{'rok': 'Februarski', 'tip': 'ispit'}]
+
+
+def test_razlike_zaglavlja():
+    p = {'prijava_datumi': ['05.06.2026.'], 'reklamacija_datum': None}
+    # Jedan dan prijave je isto što i od-do istog dana; prazno je isto što i nema.
+    assert llm_provera.razlike_zaglavlja(p, {'prijava_datumi': ['5.6.2026', '05.06.2026.'],
+                                             'reklamacija_datum': None}) == []
+    assert llm_provera.razlike_zaglavlja({'prijava_datumi': [], 'reklamacija_datum': None},
+                                         {'prijava_datumi': [], 'reklamacija_datum': None}) == []
+    assert llm_provera.razlike_zaglavlja(p, {'prijava_datumi': [], 'reklamacija_datum': None}) == [
+        'Gemini se ne slaže sa parserom u datumima prijave: parser 05.06.2026. - 05.06.2026., Gemini nema.']
+
+
+def test_stari_oblik_odgovora_bez_zaglavlja_ne_proverava_zaglavlje():
+    assert llm_provera._odgovor([_termin()]) == ([_termin()], None)
+    termini, zaglavlje = llm_provera._odgovor(_odgovor(reklamacija=''))
+    assert termini == [_termin()] and zaglavlje == {'prijava_datumi': ['28.01.2027.', '31.01.2027.'],
+                                                    'reklamacija_datum': None}
+
+
+def test_sema_trazi_i_zaglavlje():
+    assert set(llm_provera.SEMA['required']) == {'entries', 'prijava_datumi', 'reklamacija_datum'}
+
+
 def test_ponavljanje_posle_503_pa_uspeh():
     odgovori = [RuntimeError('503 UNAVAILABLE'), RuntimeError('429 RESOURCE_EXHAUSTED'), [_termin()]]
     def poziv(pdf):

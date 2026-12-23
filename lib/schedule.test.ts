@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { SemesterData } from './types'
+import { uniqueInitials } from './schedule'
 import {
   findGroup,
   getScheduleForGroup,
@@ -7,6 +8,7 @@ import {
   getElectivesForGroup,
   uniqueSubjectsForGroup,
   kratkaSala,
+  subjectInitials,
 } from './schedule'
 
 describe('kratkaSala', () => {
@@ -18,6 +20,24 @@ describe('kratkaSala', () => {
   it('ostale sale ne dira', () => {
     expect(kratkaSala('62')).toBe('62')
     expect(kratkaSala('Čitaonica')).toBe('Čitaonica')
+  })
+})
+
+describe('subjectInitials', () => {
+  it('uzima prvo slovo reči, bez veznika', () => {
+    expect(subjectInitials('Arhitektura računara i operativni sistemi')).toBe('ARO')
+    expect(subjectInitials('Matematika 3')).toBe('M3')
+    expect(subjectInitials('Interakcija čovek-računar')).toBe('IČ')
+  })
+
+  it('preskače dodatak u zagradi', () => {
+    expect(subjectInitials('Programiranje 1 (NA)')).toBe('P1')
+    expect(subjectInitials('Implementacija IS (projekat)')).toBe('II')
+  })
+
+  it('ne uzima crtu ni tačku kao inicijal', () => {
+    expect(subjectInitials('Analitika performansi - osnovni koncepti')).toBe('APO')
+    expect(subjectInitials('Napredne .NET tehnologije')).toBe('NNT')
   })
 })
 
@@ -166,5 +186,60 @@ describe('getElectivesForGroup', () => {
   it('zajednički predmet nije izborni', () => {
     // Baze podataka su u B1 i B2 -> nisu izborni.
     expect(getElectivesForGroup(DATA, 'B1')).not.toContain('Baze podataka')
+  })
+})
+
+describe('uniqueInitials', () => {
+  it('kad se inicijali ne ponavljaju, ostaju obični', () => {
+    expect(uniqueInitials([
+      'Modelovanje poslovnih procesa',
+      'Modelovanje i simulacija',
+      'Interakcija čovek-računar',
+    ])).toEqual({
+      'Modelovanje poslovnih procesa': 'MPP',
+      'Modelovanje i simulacija': 'MS',
+      'Interakcija čovek-računar': 'IČ',
+    })
+  })
+
+  it('istim inicijalima dodaje slova prve reči po kojoj se razlikuju', () => {
+    expect(uniqueInitials(['Upravljanje projektima', 'Upravljanje promenama'])).toEqual({
+      'Upravljanje projektima': 'UProj',
+      'Upravljanje promenama': 'UProm',
+    })
+    expect(uniqueInitials(['Menadžment', 'Marketing', 'Multimediji'])).toEqual({
+      'Menadžment': 'Me', 'Marketing': 'Ma', 'Multimediji': 'Mu',
+    })
+  })
+
+  it('broj na kraju naziva ne otpada zbog reza na tri slova', () => {
+    expect(uniqueInitials(['Engleski jezik struke 1', 'Engleski jezik struke 2'])).toEqual({
+      'Engleski jezik struke 1': 'EJS1',
+      'Engleski jezik struke 2': 'EJS2',
+    })
+  })
+
+  it('isti naziv sa dodatkom u zagradi dobija taj dodatak', () => {
+    expect(uniqueInitials(['Programiranje 1', 'Programiranje 1 (NA)'])).toEqual({
+      'Programiranje 1': 'P1',
+      'Programiranje 1 (NA)': 'P1NA',
+    })
+  })
+
+  it('oznake su uvek različite i ne zavise od redosleda', () => {
+    const predmeti = [
+      'Projektovanje softvera', 'Proizvodni sistemi', 'Poslovni informacioni sistemi',
+      'Projektovanje informacionih sistema', 'Ekonomija', 'E-obrazovanje', 'Strateški menadžment',
+      'Strateški marketing', 'Sistem menadžmenta zdravlja i bezbednosti na radu',
+      'Sistem menadžmenta zdravlja i bezbednosti na radu i životne sredine', 'Moj događaj', 'MD',
+    ]
+    const a = uniqueInitials(predmeti)
+    expect(new Set(Object.values(a)).size).toBe(predmeti.length)
+    expect(uniqueInitials([...predmeti].reverse())).toEqual(a)
+  })
+
+  it('broj dodat zbog sudara ne pravi novi sudar', () => {
+    const predmeti = ['Advanced B1 Object (y)', 'Advanced Basic Oa', 'Alfa B 1 One 2.', 'Arbitrary B 1 Organization (x)']
+    expect(new Set(Object.values(uniqueInitials(predmeti))).size).toBe(predmeti.length)
   })
 })
