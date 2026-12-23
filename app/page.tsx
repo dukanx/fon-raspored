@@ -950,6 +950,14 @@ export default function OnboardingPage() {
           oktobarski) i kolokvijumske nedelje sa datumima prijave, podsetnici za
           prijavu ispita i izvoz u kalendar telefona ili kao slika.
         </p>
+        {/* Aplikacija koristi ime i znak FON-a, pa jasno piše da nije zvanična.
+            Druga rečenica važi i kad FON objavi pogrešan datum ili ga parser
+            pogrešno pročita. */}
+        <p className="mx-auto max-w-md leading-relaxed text-pretty lg:max-w-3xl">
+          Nezvanična studentska aplikacija, nije povezana sa Fakultetom
+          organizacionih nauka. Podaci se preuzimaju sa sajta FON-a, pa važne
+          datume uvek proveri i tamo.
+        </p>
         <p>
           Made by{' '}
           <a
