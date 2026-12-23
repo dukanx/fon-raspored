@@ -951,11 +951,12 @@ export default function OnboardingPage() {
           prijavu ispita i izvoz u kalendar telefona ili kao slika.
         </p>
         {/* Aplikacija koristi ime i znak FON-a, pa jasno piše da nije zvanična.
-            Druga rečenica važi i kad FON objavi pogrešan datum ili ga parser
+            Da su podaci sa sajta FON-a već piše gore, uz kvačicu. Druga
+            rečenica važi i kad FON objavi pogrešan datum ili ga parser
             pogrešno pročita. */}
         <p className="mx-auto max-w-md leading-relaxed text-pretty lg:max-w-3xl">
-          Nezvanična studentska aplikacija. Podaci se preuzimaju sa sajta FON-a,
-          pa važne datume proveriti na sajtu fakulteta.
+          Nezvanična studentska aplikacija. Važne datume proveriti na sajtu
+          fakulteta.
         </p>
         <p>
           Made by{' '}
