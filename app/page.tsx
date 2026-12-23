@@ -954,9 +954,8 @@ export default function OnboardingPage() {
             Druga rečenica važi i kad FON objavi pogrešan datum ili ga parser
             pogrešno pročita. */}
         <p className="mx-auto max-w-md leading-relaxed text-pretty lg:max-w-3xl">
-          Nezvanična studentska aplikacija, nije povezana sa Fakultetom
-          organizacionih nauka. Podaci se preuzimaju sa sajta FON-a, pa važne
-          datume uvek proveri i tamo.
+          Nezvanična studentska aplikacija. Podaci se preuzimaju sa sajta FON-a,
+          pa važne datume proveriti na sajtu fakulteta.
         </p>
         <p>
           Made by{' '}
