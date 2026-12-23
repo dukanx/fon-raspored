@@ -10,7 +10,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { app } from '@/lib/storage'
 import {
-  DEBLJINA, GRUPA, IVICE, KARIKE, KOCKICE, KRAJ, LINIJA, POMAK_CENTRA, TRAJANJE, VIEWBOX,
+  DEBLJINA, GRUPA, KARIKE, KOCKICE, LUKOVI, KRAJ, LINIJA, POMAK_CENTRA, TRAJANJE, VIEWBOX,
   grupaOkoCentra, oko, stanje, type Pravougaonik, type Stanje,
 } from '@/lib/logoAnimacija'
 
@@ -22,7 +22,7 @@ const POCETAK = stanje(0)
 
 type Delovi = {
   grupa: SVGGElement | null
-  ivice: (SVGPathElement | null)[]
+  lukovi: (SVGPathElement | null)[]
   karike: (SVGRectElement | null)[]
   linija: SVGRectElement | null
   kockice: (SVGRectElement | null)[]
@@ -37,7 +37,10 @@ function postavi(el: Element | null, ime: string, vrednost: string | number) {
 // Upisuje stanje direktno u DOM, kadar po kadar, bez React render-a.
 function upisi(d: Delovi, s: Stanje) {
   postavi(d.grupa, 'transform', grupaOkoCentra(s.uvecanje))
-  s.ivice.forEach((p, i) => postavi(d.ivice[i], 'd', p))
+  s.lukovi.forEach((l, i) => {
+    postavi(d.lukovi[i], 'd', l.d)
+    postavi(d.lukovi[i], 'opacity', l.vidljivost === 1 ? '' : l.vidljivost)
+  })
   s.karike.forEach((k, i) => {
     postavi(d.karike[i], 'opacity', k.vidljivost)
     postavi(d.karike[i], 'transform', oko(KARIKE[i], 1, 1, k.pomak))
@@ -73,7 +76,7 @@ export function AnimiraniLogo({ className, style, smeDaKrene, onKraj }: {
   onKraj?: () => void
 }) {
   const svg = useRef<SVGSVGElement>(null)
-  const delovi = useRef<Delovi>({ grupa: null, ivice: [], karike: [], linija: null, kockice: [] })
+  const delovi = useRef<Delovi>({ grupa: null, lukovi: [], karike: [], linija: null, kockice: [] })
   // Najnoviji onKraj, a da efekat ne krene ispočetka kad se roditelj iscrta.
   const kraj = useRef(onKraj)
   useEffect(() => { kraj.current = onKraj })
@@ -107,13 +110,14 @@ export function AnimiraniLogo({ className, style, smeDaKrene, onKraj }: {
     <svg ref={svg} viewBox={VIEWBOX} aria-hidden="true" overflow="visible" className={className} style={style}>
       <g transform={GRUPA}>
         <g ref={(el) => { delovi.current.grupa = el }} transform={grupaOkoCentra(s.uvecanje) || undefined}>
-          {IVICE.map((iv, i) => (
+          {LUKOVI.map((l, i) => (
             <path
               key={i}
-              ref={(el) => { delovi.current.ivice[i] = el }}
-              d={s.ivice[i] || undefined}
+              ref={(el) => { delovi.current.lukovi[i] = el }}
+              d={s.lukovi[i].d || undefined}
+              opacity={s.lukovi[i].vidljivost === 1 ? undefined : s.lukovi[i].vidljivost}
               fill="none"
-              stroke={iv.boja}
+              stroke={l.boja}
               strokeWidth={DEBLJINA}
               strokeLinecap="round"
               strokeLinejoin="round"

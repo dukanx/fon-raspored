@@ -376,7 +376,7 @@ a[href]:active {
 
 @media (min-width: 1024px) {
   .naslov-posle-logoa {
-    animation: naslov-posle-logoa 0.35s 0.95s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: naslov-posle-logoa 0.35s 1.75s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 }
 

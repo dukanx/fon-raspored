@@ -5,9 +5,11 @@
 // Komponenta (components/IntroAnimacija.tsx) to u svakom kadru upiše u SVG, a
 // isti kod koristi i test, pa se kadrovi mogu proveriti i bez browser-a.
 //
-// Kako krug postaje ivica: svaki od pet obojenih lukova ima svoj komad okvira
-// kalendara (iste boje). Oba oblika se izdele na isti broj tačaka, pa tačka i
-// na luku ide ka tački i na ivici. Pomera se u polarnim koordinatama oko
+// Tok: lukovi se iscrtaju u FON logo (koncentrični prstenovi u FON bojama),
+// logo se zadrži da se prepozna, pa se svaki luk sklopi u svoj komad okvira
+// kalendara iste boje. Ljubičasti i roze luk nemaju svoju ivicu, pa se skupe
+// u svoju kockicu. Luk i cilj se izdele na isti broj tačaka, pa tačka i na
+// luku ide ka tački i na cilju. Pomera se u polarnim koordinatama oko
 // centra kalendara (ugao i rastojanje odvojeno), a ne pravom linijom: zato luk
 // ostaje zaobljen dok se širi i skuplja ka svojoj ivici, umesto da se na pola
 // puta zgužva u mrlju.
@@ -31,49 +33,76 @@ type Deo =
   | { linija: [number, number, number, number] }
   | { luk: [number, number, number, number] } // centar x, y, ugao od, do (stepeni)
 
-type Ivica = {
+// Uglovi rastu u smeru kazaljke na satu (y osa ide nadole), u stepenima.
+// Krugovi FON logoa: četiri prstena, a na dva od njih po dva luka.
+type Krug = { r: number; od: number; do: number; okret: number }
+
+const PRSTEN = { spoljni: 30, drugi: 21.1, treci: 16.6, unutrasnji: 9.3 }
+// Za koliko je koji prsten zarotiran na početku (vrati se dok se iscrtava).
+const OKRET = { spoljni: -90, drugi: 80, treci: -70, unutrasnji: 100 }
+
+type Luk = {
   boja: string
-  d: string // tačna putanja iz logo.svg, za poslednji kadar
-  delovi: Deo[]
-  r: number // poluprečnik kruga na početku
-  raspon: number // koliko stepeni kruga je luk na početku
-  okret: number // za koliko stepeni je krug zarotiran na početku
+  krug: Krug
+  // Gde luk završi: na svojoj ivici okvira kalendara (d i delovi), ili se
+  // skupi u tačku na sredini svoje kockice (te boje nema na okviru).
+  cilj: { d: string; delovi: Deo[] } | { tacka: [number, number] }
 }
 
-// Uglovi rastu u smeru kazaljke na satu (y osa ide nadole). Sve ivice idu u
-// istom smeru oko centra, pa ni krugovi ne moraju da se okreću naopako.
-export const IVICE: Ivica[] = [
+export const LUKOVI: Luk[] = [
   {
     boja: '#D771AE',
-    d: 'M18.1 30 V11 A11 11 0 0 1 29.1 0 H35.43',
-    delovi: [{ linija: [18.1, 30, 18.1, 11] }, { luk: [29.1, 11, 180, 270] }, { linija: [29.1, 0, 35.43, 0] }],
-    r: 30, raspon: 250, okret: -150,
+    krug: { r: PRSTEN.spoljni, od: 121, do: 325, okret: OKRET.spoljni },
+    cilj: {
+      d: 'M18.1 30 V11 A11 11 0 0 1 29.1 0 H35.43',
+      delovi: [{ linija: [18.1, 30, 18.1, 11] }, { luk: [29.1, 11, 180, 270] }, { linija: [29.1, 0, 35.43, 0] }],
+    },
   },
   {
-    boja: '#316D95',
-    d: 'M44.43 0 H55.57',
-    delovi: [{ linija: [44.43, 0, 55.57, 0] }],
-    r: 10, raspon: 220, okret: 170,
+    boja: '#AAA5D1',
+    krug: { r: PRSTEN.spoljni, od: 2, do: 100, okret: OKRET.spoljni },
+    cilj: { tacka: [56.45, 25.45] }, // ljubičasta kockica u sredini
   },
   {
     boja: '#FFD57E',
-    d: 'M64.57 0 H70.9 A11 11 0 0 1 81.9 11 V15',
-    delovi: [{ linija: [64.57, 0, 70.9, 0] }, { luk: [70.9, 11, 270, 360] }, { linija: [81.9, 11, 81.9, 15] }],
-    r: 15, raspon: 200, okret: 140,
-  },
-  {
-    boja: '#316D95',
-    d: 'M81.9 21 V37.9 A11 11 0 0 1 70.9 48.9 H56',
-    delovi: [{ linija: [81.9, 21, 81.9, 37.9] }, { luk: [70.9, 37.9, 0, 90] }, { linija: [70.9, 48.9, 56, 48.9] }],
-    r: 20, raspon: 260, okret: -120,
+    krug: { r: PRSTEN.drugi, od: 254, do: 340, okret: OKRET.drugi },
+    cilj: {
+      d: 'M64.57 0 H70.9 A11 11 0 0 1 81.9 11 V15',
+      delovi: [{ linija: [64.57, 0, 70.9, 0] }, { luk: [70.9, 11, 270, 360] }, { linija: [81.9, 11, 81.9, 15] }],
+    },
   },
   {
     boja: '#78CCB9',
-    d: 'M50 48.9 H29.1 A11 11 0 0 1 18.1 37.9 V34.9',
-    delovi: [{ linija: [50, 48.9, 29.1, 48.9] }, { luk: [29.1, 37.9, 90, 180] }, { linija: [18.1, 37.9, 18.1, 34.9] }],
-    r: 25, raspon: 240, okret: 110,
+    krug: { r: PRSTEN.drugi, od: 17, do: 230, okret: OKRET.drugi },
+    cilj: {
+      d: 'M50 48.9 H29.1 A11 11 0 0 1 18.1 37.9 V34.9',
+      delovi: [{ linija: [50, 48.9, 29.1, 48.9] }, { luk: [29.1, 37.9, 90, 180] }, { linija: [18.1, 37.9, 18.1, 34.9] }],
+    },
+  },
+  // Tamnoplavi prsten je u logou jedan luk, a na kalendaru dve ivice (gore
+  // i desno-dole), pa je ovde podeljen na dva dela koja se dodiruju.
+  {
+    boja: '#316D95',
+    krug: { r: PRSTEN.treci, od: 180, do: 300, okret: OKRET.treci },
+    cilj: { d: 'M44.43 0 H55.57', delovi: [{ linija: [44.43, 0, 55.57, 0] }] },
+  },
+  {
+    boja: '#316D95',
+    krug: { r: PRSTEN.treci, od: 300, do: 482, okret: OKRET.treci },
+    cilj: {
+      d: 'M81.9 21 V37.9 A11 11 0 0 1 70.9 48.9 H56',
+      delovi: [{ linija: [81.9, 21, 81.9, 37.9] }, { luk: [70.9, 37.9, 0, 90] }, { linija: [70.9, 48.9, 56, 48.9] }],
+    },
+  },
+  {
+    boja: '#F69793',
+    krug: { r: PRSTEN.unutrasnji, od: 286, do: 563, okret: OKRET.unutrasnji },
+    cilj: { tacka: [56.45, 37.15] }, // roze kockica dole u sredini
   },
 ]
+
+// Redosled iscrtavanja: spolja ka unutra (oba luka na istom prstenu zajedno).
+const RED_CRTANJA = [0, 0, 1, 1, 2, 2, 3]
 
 export type Pravougaonik = { x: number; y: number; w: number; h: number; rx: number; boja: string }
 
@@ -103,19 +132,20 @@ export const KOCKICE: (Pravougaonik & { kol: number; red: number })[] = [
 ].map(([x, y, w, h, rx, boja, kol, red]) => ({ x, y, w, h, rx, boja, kol, red }) as Pravougaonik & { kol: number; red: number })
 
 // ---- Vremenska linija (sekunde) ----
-const CRTANJE = 0.4 // krugovi se iscrtaju (potez pera)
-const CRTANJE_RAZMAK = 0.05 // svaki sledeći krug kreće malo kasnije
-const OKRET_DO = 0.9 // do tada se krugovi zaustave na svom mestu
-const MORF_OD = 0.3
-const MORF_DO = 0.9 // krugovi -> ivice kalendara
-const KARIKE_OD = 0.8
-const LINIJA_OD = 0.85
-const KOCKICE_OD = 0.86
+const CRTANJE = 0.5 // krugovi se iscrtaju (potez pera)
+const CRTANJE_RAZMAK = 0.05 // svaki sledeći prsten kreće malo kasnije
+const OKRET_DO = 0.65 // do tada se prstenovi zaustave u položaju FON logoa
+// Pun FON logo stoji od OKRET_DO do MORF_OD, da se prepozna.
+const MORF_OD = 1.15
+const MORF_DO = 1.7 // krugovi -> ivice kalendara
+const KARIKE_OD = 1.6
+const LINIJA_OD = 1.65
+const KOCKICE_OD = 1.65
 const KOCKICE_KORAK = 0.03
 const POJAVA = 0.2 // koliko traje pojava jedne kockice ili karike
-const UVECANJE = 1.1 // ceo znak je na početku malo veći
+const UVECANJE = 1.06 // FON logo je malo veći, kalendar se na kraju smesti u svoje mesto
 
-export const TRAJANJE = KOCKICE_OD + KOCKICE_KORAK * 5 + POJAVA // ~1,2 s
+export const TRAJANJE = KOCKICE_OD + KOCKICE_KORAK * 5 + POJAVA // ~2 s
 
 // ---- Pomoćne funkcije ----
 const ogranici = (x: number) => Math.min(1, Math.max(0, x))
@@ -173,8 +203,20 @@ function tackeIvice(delovi: Deo[]) {
   return tacke
 }
 
-const TACKE = IVICE.map((iv) => tackeIvice(iv.delovi))
-const SREDINE = TACKE.map((t) => (t[0].ugao + t[t.length - 1].ugao) / 2)
+// Ciljne tačke svakog luka. Uglovi se pomere za pun krug (360°) tako da
+// budu blizu ugla luka, inače bi se luk na putu do ivice zavrteo ukrug.
+const CILJEVI = LUKOVI.map((l) => {
+  const sredinaKruga = rad((l.krug.od + l.krug.do) / 2)
+  const tacke = 'tacka' in l.cilj
+    ? Array.from({ length: TACAKA }, () => {
+      const [x, y] = (l.cilj as { tacka: [number, number] }).tacka
+      return { ugao: Math.atan2(y - CY, x - CX), r: Math.hypot(x - CX, y - CY) }
+    })
+    : tackeIvice(l.cilj.delovi)
+  const sredina = (tacke[0].ugao + tacke[TACAKA - 1].ugao) / 2
+  const pomak = 2 * Math.PI * Math.round((sredinaKruga - sredina) / (2 * Math.PI))
+  return tacke.map((p) => ({ ugao: p.ugao + pomak, r: p.r }))
+})
 
 const broj = (x: number) => (Math.round(x * 100) / 100).toString()
 
@@ -185,7 +227,7 @@ function putanja(tacke: [number, number][]) {
 
 export type Stanje = {
   uvecanje: number // ceo znak, oko centra kalendara
-  ivice: string[] // putanje (atribut d), redom kao IVICE
+  lukovi: { d: string; vidljivost: number }[] // redom kao LUKOVI
   karike: { vidljivost: number; pomak: number }[]
   linija: { vidljivost: number; visina: number }
   kockice: { vidljivost: number; velicina: number }[]
@@ -197,28 +239,32 @@ export function stanje(t: number): Stanje {
   const morf = uIzlaz(deo(t, MORF_OD, MORF_DO - MORF_OD))
   const okret = 1 - izlaz(deo(t, 0, OKRET_DO))
 
-  const ivice = IVICE.map((iv, i) => {
-    const nacrtano = izlaz(deo(t, i * CRTANJE_RAZMAK, CRTANJE))
-    if (morf >= 1 && okret <= 0 && nacrtano >= 1) return iv.d
-    const tacke = TACKE[i]
+  const lukovi = LUKOVI.map((l, i) => {
+    const uTacku = 'tacka' in l.cilj
+    // Luk koji se skuplja u tačku nestaje pred kraj, dok mu kockica raste.
+    const vidljivost = uTacku ? 1 - ogranici((morf - 0.6) / 0.4) : 1
+    if (vidljivost <= 0) return { d: '', vidljivost: 0 }
+    const nacrtano = izlaz(deo(t, RED_CRTANJA[i] * CRTANJE_RAZMAK, CRTANJE))
+    if (!uTacku && morf >= 1 && nacrtano >= 1) return { d: (l.cilj as { d: string }).d, vidljivost: 1 }
+    const cilj = CILJEVI[i]
     const n = (TACAKA - 1) * nacrtano // koliko tačaka je iscrtano (sa delom poslednje)
     const xy: [number, number][] = []
     for (let k = 0; k <= Math.ceil(n); k++) {
       const s = Math.min(k, n) / (TACAKA - 1)
-      // Tačka na krugu: luk je centriran na sredinu svoje ivice, zarotiran.
-      const krugUgao = SREDINE[i] + rad((s - 0.5) * iv.raspon + iv.okret * okret)
-      // Tačka na ivici (između dve susedne, ako je s između njih).
+      // Tačka na krugu FON logoa (zarotiranom dok se ne zaustavi).
+      const krugUgao = rad(l.krug.od + (l.krug.do - l.krug.od) * s + l.krug.okret * okret)
+      // Tačka na cilju (između dve susedne, ako je s između njih).
       const p = s * (TACAKA - 1)
-      const a = tacke[Math.floor(p)]
-      const b = tacke[Math.min(TACAKA - 1, Math.floor(p) + 1)]
+      const a = cilj[Math.floor(p)]
+      const b = cilj[Math.min(TACAKA - 1, Math.floor(p) + 1)]
       const f = p - Math.floor(p)
-      const ivicaUgao = a.ugao + (b.ugao - a.ugao) * f
-      const ivicaR = a.r + (b.r - a.r) * f
-      const ugao = krugUgao + (ivicaUgao - krugUgao) * morf
-      const r = iv.r + (ivicaR - iv.r) * morf
+      const ciljUgao = a.ugao + (b.ugao - a.ugao) * f
+      const ciljR = a.r + (b.r - a.r) * f
+      const ugao = krugUgao + (ciljUgao - krugUgao) * morf
+      const r = l.krug.r + (ciljR - l.krug.r) * morf
       xy.push([CX + r * Math.cos(ugao), CY + r * Math.sin(ugao)])
     }
-    return putanja(xy)
+    return { d: putanja(xy), vidljivost }
   })
 
   const pojava = (od: number) => {
@@ -227,8 +273,8 @@ export function stanje(t: number): Stanje {
   }
 
   return {
-    uvecanje: UVECANJE + (1 - UVECANJE) * izlaz(deo(t, 0, MORF_DO)),
-    ivice,
+    uvecanje: UVECANJE + (1 - UVECANJE) * uIzlaz(deo(t, MORF_OD, MORF_DO - MORF_OD)),
+    lukovi,
     karike: KARIKE.map((_, i) => {
       const p = pojava(KARIKE_OD + i * 0.04)
       return { vidljivost: p.vidljivost, pomak: -5 * (1 - izlaz(p.oblik)) }
@@ -244,10 +290,10 @@ export function stanje(t: number): Stanje {
   }
 }
 
-// Gotov logo: tačno public/logo.svg.
+// Gotov logo: tačno public/logo.svg (lukovi koji su postali kockice nestaju).
 export const KRAJ: Stanje = {
   uvecanje: 1,
-  ivice: IVICE.map((iv) => iv.d),
+  lukovi: LUKOVI.map((l) => ('d' in l.cilj ? { d: l.cilj.d, vidljivost: 1 } : { d: '', vidljivost: 0 })),
   karike: KARIKE.map(() => ({ vidljivost: 1, pomak: 0 })),
   linija: { vidljivost: 1, visina: 1 },
   kockice: KOCKICE.map(() => ({ vidljivost: 1, velicina: 1 })),
