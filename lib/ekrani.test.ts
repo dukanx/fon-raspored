@@ -31,13 +31,14 @@ describe('uvecanjaZa (server)', () => {
     expect(uvecanjaZa({
       dogadjaj: 'ekrani',
       ekrani: { 'rokovi-kalendar': { n: 2, s: 61, u: true }, 'raspored-sedmica': { n: 1, s: 0 } },
-      radnje: { 'deli-link': 1 },
+      radnje: { 'deli-link': 1, 'github-link': 2 },
     })).toEqual({
       'ekran:rokovi-kalendar': 2,
       'sekunde:rokovi-kalendar': 61,
       'telefona:rokovi-kalendar': 1,
       'ekran:raspored-sedmica': 1,
       'radnja:deli-link': 1,
+      'radnja:github-link': 2,
     })
   })
 

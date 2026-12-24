@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { dani, izvestaj, daniZaKohorte, izvestajEkrana } from './statistika.mjs'
+import { dani, izvestaj, daniZaKohorte, daniDoPonedeljka, izvestajEkrana, izvestajGodina, izvestajPretplata } from './statistika.mjs'
 
 describe('statistika.mjs', () => {
   it('dani unazad, najstariji prvi', () => {
@@ -61,5 +61,63 @@ describe('izveštaj ekrana', () => {
 
   it('bez podataka o ekranima ne piše ništa', () => {
     expect(izvestajEkrana({ '2026-12-23': { novi: '1' } })).toBe('')
+  })
+})
+
+describe('godine studija po nedeljama', () => {
+  it('sabira dane iste nedelje, a nedelje drži odvojeno', () => {
+    const tekst = izvestajGodina({
+      '2026-12-22': { 'godina:1': '6', 'godina:3': '1' },
+      '2026-12-24': { 'godina:1': '3', vratio: '40' },
+      '2026-12-28': { 'godina:4': '5' },
+    }, '2026-12-29')
+    expect(tekst).toContain('od 2026-12-21: 1. god. 9 (90%), 2. god. 0 (0%), 3. god. 1 (10%), 4. god. 0 (0%), ukupno 10')
+    expect(tekst).toContain('od 2026-12-28 (u toku): 1. god. 0 (0%), 2. god. 0 (0%), 3. god. 0 (0%), 4. god. 5 (100%), ukupno 5')
+  })
+
+  it('bez podataka ne piše ništa', () => {
+    expect(izvestajGodina({ '2026-12-22': { vratio: '3' } }, '2026-12-22')).toBe('')
+  })
+
+  it('traži dane od ponedeljka do početka perioda, ne starije od čuvanja', () => {
+    expect(daniDoPonedeljka('2026-12-24', '2026-12-24')).toEqual(['2026-12-21', '2026-12-22', '2026-12-23'])
+    expect(daniDoPonedeljka('2026-12-21', '2026-12-24')).toEqual([])
+    expect(daniDoPonedeljka('2025-11-20', '2026-12-24')).toEqual([])
+  })
+})
+
+describe('pretplate po godini, grupi i predmetima', () => {
+  const pretplate = [
+    { endpoint: 'https://push/tajna-1', keys: { auth: 'kljuc-1' }, godina: '1', grupa: 'A1', predmeti: ['Matematika 1', 'Ekonomija'], dodati: [] },
+    { endpoint: 'https://push/tajna-2', keys: { auth: 'kljuc-2' }, godina: '1', grupa: 'A11', predmeti: ['Matematika 1'], dodati: [{ godina: 2 }] },
+    JSON.stringify({ endpoint: 'https://push/tajna-3', keys: { auth: 'kljuc-3' }, godina: '4', grupa: 'D4' }),
+    { endpoint: 'https://push/tajna-4', keys: { auth: 'kljuc-4' } },
+    'pokvareno',
+  ]
+  const programi = { 1: { A1: 'ISiT', A11: 'MiO' }, 4: { D4: 'Softversko inženjerstvo' } }
+  const tekst = izvestajPretplata(pretplate, programi)
+
+  it('broji godine i smer, a stare pretplate posebno', () => {
+    expect(tekst).toContain('Uređaji sa uključenim notifikacijama (5), udeo od 3 sa poznatom godinom:')
+    expect(tekst).toMatch(/1\. godina\s+2\s+67%\s+ISiT 1, MiO 1/)
+    expect(tekst).toMatch(/2\. godina\s+0\s+0%/)
+    expect(tekst).toMatch(/4\. godina\s+1\s+33%\s+ISiT 1, MiO 0/)
+    expect(tekst).toMatch(/nepoznato\s+2/)
+  })
+
+  it('broji grupe, predmete i dodate termine', () => {
+    expect(tekst).toContain('1. godina: A1 1, A11 1')
+    expect(tekst).toContain('udeo od 2 uređaja koji su izabrali predmete')
+    expect(tekst).toMatch(/2\s+100%\s+Matematika 1/)
+    expect(tekst).toMatch(/1\s+50%\s+Ekonomija/)
+    expect(tekst).toContain('dodalo je 1 uređaja')
+  })
+
+  it('ne ispisuje endpoint ni ključeve', () => {
+    expect(tekst).not.toMatch(/tajna|kljuc|https/)
+  })
+
+  it('bez pretplata ne piše ništa', () => {
+    expect(izvestajPretplata([])).toBe('')
   })
 })

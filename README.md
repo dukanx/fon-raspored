@@ -242,8 +242,9 @@ Cloudflare Web Analytics broji posete i preglede stranica, ali ne zna koliko je 
 - **Izabrali predmete:** prvi završen izbor predmeta na tom telefonu, i koliko njih već prvog dana
 - **Vratili se:** telefon koji je aplikaciju otvorio ranijeg dana, jednom dnevno; uz to i nedelja prvog ulaska, pa se vidi koliko se vraća iz svake nedelje
 - **Notifikacije:** prvo uključivanje notifikacija na tom telefonu (ukupan broj pretplatnika je i dalje u `push:subs`)
+- **Godina studija:** izabrana godina, jednom nedeljno po telefonu, da se vidi koliko telefona je na kojoj godini
 
-Telefon javlja samo vrstu događaja, a šta je već javio pamti u `localStorage` (`fon_statistika`). Server sabira brojeve po danu u Redis hash-u `stat:<YYYY-MM-DD>` (čuva se 400 dana) i ne pamti ni IP, ni uređaj, ni bilo kakav ID. Telefon koji je aplikaciju koristio pre nego što je brojanje uvedeno broji se kao „vratio se", sa kohortom „pre".
+Telefon javlja samo vrstu događaja (i godinu studija), a šta je već javio pamti u `localStorage` (`fon_statistika`). Server sabira brojeve po danu u Redis hash-u `stat:<YYYY-MM-DD>` (čuva se 400 dana) i ne pamti ni IP, ni uređaj, ni bilo kakav ID. Telefon koji je aplikaciju koristio pre nego što je brojanje uvedeno broji se kao „vratio se", sa kohortom „pre".
 
 ### Ekrani i vreme
 
@@ -327,7 +328,7 @@ Kad FON pomeri termin, student sam upisuje novo vreme i salu, a dodati termini p
 Pre objave roka scraper proverava da rok nije izgubio više od polovine termina i da datumi odgovaraju nazivu roka, a ispitni PDF još jednom čita Gemini i poredi termine, datume prijave i reklamacije sa parserom. Kad nešto ne prolazi, rok se ne objavljuje i notifikacija ne ide. Rok koji FON ponovo okači javlja se samo kad su termini promenjeni („Izmenjen raspored ispita", onima koji prate te predmete), a na vrhu Rokova žuti prozor pokazuje šta se promenilo. Podsetnici za prijavu idu iz posebnog workflow-a, pa ne kasne kad FON sajt ne radi. Datum reklamacije se čita i iz ispitnih rokova, a u Mojim predmetima su obavezni i izborni u odvojenim odeljcima.
 
 ### v2.20 - Animacija logoa, inicijali u kalendaru i statistika
-Nova animacija logoa kao SVG: FON-ovi krugovi se iscrtaju u FON logo, zadrže se, pa se sklope u kalendar. Na telefonu je splash pri prvoj poseti, na računaru logo pored naslova. Font aplikacije je Jost, i na PNG slikama. U podnožju piše da je aplikacija nezvanična i da se važni datumi proveravaju na sajtu fakulteta. U kalendaru Rokova ćelije pokazuju inicijale predmeta, svaki predmet jednom, a svi termini su u detaljima dana. Aplikacija broji posetioce, ekrane, vreme na ekranu i radnje bez naloga i ID-a.
+Nova animacija logoa kao SVG: FON-ovi krugovi se iscrtaju u FON logo, zadrže se, pa se sklope u kalendar. Na telefonu je splash pri prvoj poseti, na računaru logo pored naslova. Font aplikacije je Jost, i na PNG slikama. U podnožju piše da je aplikacija nezvanična i da se važni datumi proveravaju na sajtu fakulteta. U kalendaru Rokova ćelije pokazuju inicijale predmeta, svaki predmet jednom, a svi termini su u detaljima dana. Aplikacija broji posetioce, godinu studija, ekrane, vreme na ekranu i radnje bez naloga i ID-a.
 
 ---
 

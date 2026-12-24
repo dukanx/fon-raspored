@@ -5,6 +5,7 @@
 //
 // Treba mu UPSTASH_REDIS_REST_URL i UPSTASH_REDIS_REST_TOKEN (isti kao za push).
 // Samo čita, ništa ne menja.
+import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 
 const SUBS_KEY = 'push:subs'
@@ -64,6 +65,15 @@ export function daniZaKohorte(poDanu, danas) {
     }
   }
   return out.sort()
+}
+
+// Dani od ponedeljka do početka perioda, da i prva nedelja u pregledu godina
+// bude cela, a ne samo od dana kad period počinje.
+export function daniDoPonedeljka(prviDan, danas) {
+  const najstariji = plusDana(danas, -(CUVA_SE_DANA - 1))
+  const out = []
+  for (let d = nedeljaOd(prviDan); d < prviDan; d = plusDana(d, 1)) if (d >= najstariji) out.push(d)
+  return out
 }
 
 // Tabela po danu i povratak po nedelji prvog ulaska.
@@ -147,6 +157,7 @@ const NAZIV_RADNJE = {
   'deli-link': 'Podeli raspored (link)',
   'notifikacije-meni': 'Otvoreno zvonce',
   'povratna-info': 'Otvoren utisak/greška',
+  'github-link': 'Klik na GitHub link',
 }
 
 const trajanje = s => (s < 60 ? `${Math.round(s)} s` : `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')} s`)
@@ -185,6 +196,112 @@ export function izvestajEkrana(poDanu) {
   return redovi.join('\n')
 }
 
+const GODINE = ['1', '2', '3', '4']
+const udeo = (n, od) => (od ? `${Math.round((100 * n) / od)}%` : '-')
+
+// Telefoni po godini studija, po nedeljama. Telefon javi godinu jednom
+// nedeljno, pa je broj za jednu nedelju broj telefona. Nedelje se zato ne
+// sabiraju: isti telefon bi se brojao više puta.
+// poDanu: svi dani, i oni pre perioda (daniDoPonedeljka).
+export function izvestajGodina(poDanu, danas) {
+  const nedelje = {}
+  for (const [dan, h] of Object.entries(poDanu)) {
+    for (const g of GODINE) {
+      const v = broj(h, `godina:${g}`)
+      if (!v) continue
+      const n = (nedelje[nedeljaOd(dan)] ??= {})
+      n[g] = (n[g] ?? 0) + v
+    }
+  }
+  const imena = Object.keys(nedelje).sort()
+  if (!imena.length) return ''
+  const redovi = ['', 'Telefoni po godini studija (svaki jednom nedeljno; nedelje se ne sabiraju):']
+  for (const n of imena) {
+    const ukupno = GODINE.reduce((z, g) => z + (nedelje[n][g] ?? 0), 0)
+    const delovi = GODINE.map(g => `${g}. god. ${nedelje[n][g] ?? 0} (${udeo(nedelje[n][g] ?? 0, ukupno)})`)
+    redovi.push(`  od ${n}${n === nedeljaOd(danas) ? ' (u toku)' : ''}: ${delovi.join(', ')}, ukupno ${ukupno}`)
+  }
+  return redovi.join('\n')
+}
+
+// Moduli ISiT-a (isti spisak kao ISIT_MODULES u lib/schedule.ts); svi ostali
+// programi su MiO.
+const ISIT = new Set([
+  'ISiT', 'Informacione tehnologije', 'Informacioni sistemi', 'Informaciono inženjerstvo',
+  'Poslovna analitika', 'Softversko inženjerstvo', 'Tehnologije elektronskog poslovanja',
+])
+const NAJVISE_U_SPISKU = 15
+
+// Ko ima uključene notifikacije: godina, smer, grupe i izabrani predmeti. Samo
+// zbirovi, endpoint i ključevi se ne ispisuju.
+// pretplate: vrednosti iz push:subs; programi: { '1': { A1: 'ISiT', ... }, ... }.
+export function izvestajPretplata(pretplate, programi = {}) {
+  if (!pretplate.length) return ''
+  const poGodini = Object.fromEntries(GODINE.map(g => [g, { n: 0, isit: 0, mio: 0, grupe: {} }]))
+  const predmeti = {}
+  let bezGodine = 0
+  let saPredmetima = 0
+  let saDodatim = 0
+  for (const zapis of pretplate) {
+    const s = procitaj(zapis)
+    const g = poGodini[s.godina]
+    if (g) {
+      g.n++
+      if (s.grupa) g.grupe[s.grupa] = (g.grupe[s.grupa] ?? 0) + 1
+      const program = programi[s.godina]?.[s.grupa]
+      if (program) g[ISIT.has(program) ? 'isit' : 'mio']++
+    } else bezGodine++
+    if (Array.isArray(s.predmeti) && s.predmeti.length) {
+      saPredmetima++
+      for (const p of new Set(s.predmeti)) predmeti[p] = (predmeti[p] ?? 0) + 1
+    }
+    if (Array.isArray(s.dodati) && s.dodati.length) saDodatim++
+  }
+  const poznato = pretplate.length - bezGodine
+  const redovi = ['', `Uređaji sa uključenim notifikacijama (${pretplate.length}), udeo od ${poznato} sa poznatom godinom:`]
+  for (const g of GODINE) {
+    const { n, isit, mio } = poGodini[g]
+    const smer = isit || mio ? `   ISiT ${isit}, MiO ${mio}${n > isit + mio ? `, bez smera ${n - isit - mio}` : ''}` : ''
+    redovi.push(`  ${g}. godina ${String(n).padStart(5)}  ${udeo(n, poznato).padStart(4)}${smer}`)
+  }
+  if (bezGodine) redovi.push(`  nepoznato ${String(bezGodine).padStart(5)}        (uključili pre nego što se godina pamtila)`)
+
+  const poBroju = o => Object.entries(o).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'sr', { numeric: true }))
+  redovi.push('', 'Grupe:')
+  for (const g of GODINE) {
+    const grupe = poBroju(poGodini[g].grupe)
+    if (grupe.length) redovi.push(`  ${g}. godina: ${grupe.map(([ime, n]) => `${ime} ${n}`).join(', ')}`)
+  }
+  const spisak = poBroju(predmeti)
+  if (spisak.length) {
+    redovi.push('', `Najčešće izabrani predmeti (udeo od ${saPredmetima} uređaja koji su izabrali predmete):`)
+    for (const [ime, n] of spisak.slice(0, NAJVISE_U_SPISKU)) {
+      redovi.push(`  ${String(n).padStart(4)}  ${udeo(n, saPredmetima).padStart(4)}  ${ime}`)
+    }
+  }
+  if (saDodatim) redovi.push('', `Termine iz drugih grupa ili godina dodalo je ${saDodatim} uređaja.`)
+  return redovi.join('\n')
+}
+
+// Upstash klijent sam pročita JSON, ali star ili pokvaren zapis ume da ostane tekst.
+function procitaj(zapis) {
+  if (typeof zapis !== 'string') return zapis ?? {}
+  try { return JSON.parse(zapis) ?? {} } catch { return {} }
+}
+
+// Grupa -> program za svaku godinu, iz objavljenog rasporeda. Bez fajla
+// pregled samo ne piše smer.
+async function programiGrupa() {
+  const out = {}
+  for (const g of GODINE) {
+    try {
+      const { groups } = JSON.parse(await readFile(new URL(`../public/data/${g}god.json`, import.meta.url), 'utf8'))
+      out[g] = Object.fromEntries(Object.entries(groups).map(([ime, v]) => [ime, v.program]))
+    } catch { /* bez smera za tu godinu */ }
+  }
+  return out
+}
+
 async function main() {
   const brojDana = Number(process.argv[2] ?? 14)
   if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
@@ -197,20 +314,27 @@ async function main() {
   const spisak = dani(brojDana, danas)
   const p = redis.pipeline()
   for (const d of spisak) p.hgetall(`stat:${d}`)
-  p.hlen(SUBS_KEY)
+  p.hvals(SUBS_KEY)
   const rez = await p.exec()
   const poDanu = Object.fromEntries(spisak.map((d, i) => [d, rez[i] ?? {}]))
-  const dodatni = daniZaKohorte(poDanu, danas)
-  let dodatniDani = {}
+  const zaKohorte = daniZaKohorte(poDanu, danas)
+  const doPonedeljka = daniDoPonedeljka(spisak[0], danas)
+  const dodatni = [...new Set([...zaKohorte, ...doPonedeljka])]
+  let vanPerioda = {}
   if (dodatni.length) {
     const q = redis.pipeline()
     for (const d of dodatni) q.hgetall(`stat:${d}`)
     const r2 = await q.exec()
-    dodatniDani = Object.fromEntries(dodatni.map((d, i) => [d, r2[i] ?? {}]))
+    vanPerioda = Object.fromEntries(dodatni.map((d, i) => [d, r2[i] ?? {}]))
   }
-  console.log(izvestaj(poDanu, rez.at(-1), dodatniDani, danas))
-  const ekrani = izvestajEkrana(poDanu)
-  if (ekrani) console.log(ekrani)
+  const samo = lista => Object.fromEntries(lista.map(d => [d, vanPerioda[d]]))
+  const pretplate = rez.at(-1) ?? []
+  for (const deo of [
+    izvestaj(poDanu, pretplate.length, samo(zaKohorte), danas),
+    izvestajEkrana(poDanu),
+    izvestajGodina({ ...samo(doPonedeljka), ...poDanu }, danas),
+    izvestajPretplata(pretplate, await programiGrupa()),
+  ]) if (deo) console.log(deo)
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main()

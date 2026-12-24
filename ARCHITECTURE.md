@@ -197,13 +197,14 @@ writes the reason.
 
 ### 3.5 Anonymous usage counts
 Cloudflare Web Analytics counts visits and page views, not people, and knows
-nothing about the app's own steps. The app counts four events itself, with no
+nothing about the app's own steps. The app counts five events itself, with no
 account, cookie or identifier: a device opening the app for the first time
 (`novi`), its first finished subject choice (`izabrao`, plus `izabrao_prvi_dan`
 when it happened on the first day), a device opening the app on a later day
 (`vratio`, once per day, tagged with the Monday of its first visit so retention
-can be read per weekly cohort; `nedelja:<cohort>` counts it once per week), and
-its first push opt-in (`notifikacije`). What a device already reported lives in
+can be read per weekly cohort; `nedelja:<cohort>` counts it once per week),
+its first push opt-in (`notifikacije`), and the chosen year of study
+(`godina:<1-4>`, once per week per device). What a device already reported lives in
 its own `localStorage` (`lib/statistika.ts`); `functions/api/stat.ts` only
 increments fields of `stat:<YYYY-MM-DD>` (Belgrade date, 400-day TTL) and
 rejects anything else. `scripts/statistika.mjs` reads the counters back.

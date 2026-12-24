@@ -45,6 +45,15 @@ describe('POST /api/stat', () => {
     expect(upisano.map(u => u.polje)).toEqual(['izabrao', 'izabrao_prvi_dan'])
   })
 
+  it('godina se broji samo kao broj za tu godinu', async () => {
+    await posalji({ dogadjaj: 'godina', godina: '3', grupa: 'C13' })
+    expect(upisano.map(u => [u.polje, u.koliko])).toEqual([['godina:3', 1]])
+    for (const godina of ['5', 3, 'x', undefined]) {
+      expect((await posalji({ dogadjaj: 'godina', godina })).status).toBe(400)
+    }
+    expect(upisano).toHaveLength(1)
+  })
+
   it('nepoznat događaj ili loša kohorta se odbijaju', async () => {
     expect((await posalji({ dogadjaj: 'bilo-sta' })).status).toBe(400)
     expect((await posalji({ dogadjaj: 'vratio', kohorta: 'x:y' })).status).toBe(400)

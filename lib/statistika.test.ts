@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { posetaZaDanas, izborPredmeta, ukljuceneNotifikacije, nedeljaOd, type StanjeStatistike } from './statistika'
+import { posetaZaDanas, izborPredmeta, ukljuceneNotifikacije, godinaZaNedelju, nedeljaOd, type StanjeStatistike } from './statistika'
 import { danasBg } from './date'
 
 const prazno: StanjeStatistike = { prvi: null, poslednji: null, izabrao: false, notifikacije: false }
@@ -77,6 +77,24 @@ describe('ukljuceneNotifikacije', () => {
   })
 })
 
+describe('godinaZaNedelju', () => {
+  it('jednom nedeljno po telefonu', () => {
+    expect(godinaZaNedelju(prazno, '2026-12-24', '3')).toEqual({ dogadjaj: 'godina', godina: '3' })
+    const s = { ...prazno, godinaNedelja: '2026-12-21' }
+    expect(godinaZaNedelju(s, '2026-12-27', '3')).toBeNull()
+    expect(godinaZaNedelju(s, '2026-12-28', '3')).toEqual({ dogadjaj: 'godina', godina: '3' })
+  })
+
+  it('promena godine u istoj nedelji ne broji telefon dvaput', () => {
+    expect(godinaZaNedelju({ ...prazno, godinaNedelja: '2026-12-21' }, '2026-12-24', '4')).toBeNull()
+  })
+
+  it('bez izabrane ili sa čudnom godinom se ne javlja', () => {
+    expect(godinaZaNedelju(prazno, '2026-12-24', null)).toBeNull()
+    expect(godinaZaNedelju(prazno, '2026-12-24', '5')).toBeNull()
+  })
+})
+
 // Browser deo: izbor predmeta čeka da se poseta zabeleži (Codex, PR 18).
 describe('zabeleziIzbor posle posete', () => {
   function lazniTelefon(pocetno: Record<string, string>) {
@@ -118,5 +136,32 @@ describe('zabeleziIzbor posle posete', () => {
     void st.zabeleziPosetu()
     await st.zabeleziIzbor()
     expect(poslato).toEqual([{ dogadjaj: 'novi' }, { dogadjaj: 'izabrao', prviDan: true }])
+  })
+
+  it('godina se javi posle posete, a izbor predmeta istog dana je ne ponavlja', async () => {
+    const { poslato, mapa } = lazniTelefon({ fon_saved_group: 'C13', fon_saved_year: '3' })
+    const st = await import('./statistika')
+    void st.zabeleziPosetu()
+    await st.zabeleziIzbor()
+    await st.zabeleziPosetu()
+    expect(poslato).toEqual([{ dogadjaj: 'vratio', kohorta: 'pre', prvaUNedelji: true }, { dogadjaj: 'godina', godina: '3' }])
+    expect(JSON.parse(mapa.get('fon_statistika')!).godinaNedelja).toBe(nedeljaOd(danasBg()))
+  })
+
+  it('nov telefon javi godinu tek kad je izabere', async () => {
+    const { poslato, mapa } = lazniTelefon({})
+    const st = await import('./statistika')
+    await st.zabeleziPosetu()
+    mapa.set('fon_saved_year', '1')
+    await st.zabeleziIzbor()
+    expect(poslato).toEqual([{ dogadjaj: 'novi' }, { dogadjaj: 'izabrao', prviDan: true }, { dogadjaj: 'godina', godina: '1' }])
+  })
+
+  it('godina koju server nije primio ostaje za sledeće otvaranje', async () => {
+    const { mapa } = lazniTelefon({ fon_saved_year: '2' })
+    vi.stubGlobal('fetch', async () => ({ ok: false }))
+    const st = await import('./statistika')
+    await st.zabeleziPosetu()
+    expect(mapa.has('fon_statistika')).toBe(false)
   })
 })
