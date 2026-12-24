@@ -3,12 +3,16 @@
 //   node --env-file=.env.local scripts/statistika.mjs        # poslednjih 14 dana
 //   node --env-file=.env.local scripts/statistika.mjs 30     # poslednjih 30 dana
 //
-// Treba mu UPSTASH_REDIS_REST_URL i UPSTASH_REDIS_REST_TOKEN (isti kao za push).
-// Samo čita, ništa ne menja.
+// Brojevi su u Cloudflare D1 i čitaju se preko wrangler-a: jednom treba
+// `npx wrangler login`. Pretplate, i brojevi od pre prelaska na D1, su u
+// Redisu, pa treba i UPSTASH_REDIS_REST_URL i UPSTASH_REDIS_REST_TOKEN (isti kao
+// za push). Samo čita, ništa ne menja.
+import { execSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 
 const SUBS_KEY = 'push:subs'
+const BAZA = 'fon-raspored-statistika'
 
 // Dani unazad od danas (Beograd), najstariji prvi.
 export function dani(broj, danas) {
@@ -30,7 +34,7 @@ export function nedeljaOd(dan) {
 
 const broj = (h, polje) => Number(h?.[polje] ?? 0)
 
-// Dani se u Redisu čuvaju 400 dana (functions/api/stat.ts).
+// Pregled ne ide dalje od 400 dana unazad; toliko Redis čuva dane od pre D1.
 const CUVA_SE_DANA = 400
 
 const plusDana = (dan, n) => {
@@ -302,6 +306,43 @@ async function programiGrupa() {
   return out
 }
 
+// Redovi iz D1 (dan, polje, broj) u isti oblik kao Redis hash-evi po danu.
+/** @returns {Record<string, Record<string, number>>} */
+export function poDanima(redovi) {
+  const out = {}
+  for (const { dan, polje, broj: n } of redovi) (out[dan] ??= {})[polje] = Number(n)
+  return out
+}
+
+// Zbir istog dana iz dva izvora. Svaki događaj je upisan samo u jedan (do
+// prelaska u Redis, posle u D1), pa se dan prelaska sabira, a ništa se ne duplira.
+export function saberi(a, b) {
+  const out = { ...a }
+  for (const [polje, v] of Object.entries(b ?? {})) out[polje] = Number(out[polje] ?? 0) + Number(v)
+  return out
+}
+
+// `wrangler ... --json` vraća [{ results: [...] }].
+export function redoviIz(izlaz) {
+  return JSON.parse(izlaz).flatMap(r => r.results ?? [])
+}
+
+// Svi dani odjednom, jer je svako pokretanje wrangler-a sporo. BETWEEN umesto >=,
+// jer je > poseban znak u Windows terminalu.
+function izD1(od, danas) {
+  const sql = `SELECT dan, polje, broj FROM stat WHERE dan BETWEEN '${od}' AND '${danas}'`
+  try {
+    return poDanima(redoviIz(execSync(
+      `npx --yes wrangler@4 d1 execute ${BAZA} --remote --json --command "${sql}"`,
+      { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] },
+    )))
+  } catch (e) {
+    console.error(`Ne mogu da pročitam D1 bazu ${BAZA}. Ako nisi prijavljen: npx wrangler login\n`)
+    console.error(e.stdout || e.stderr || e.message)
+    process.exit(1)
+  }
+}
+
 async function main() {
   const brojDana = Number(process.argv[2] ?? 14)
   if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
@@ -312,11 +353,12 @@ async function main() {
   const redis = Redis.fromEnv()
   const danas = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Belgrade' }).format(new Date())
   const spisak = dani(brojDana, danas)
+  const d1 = izD1(plusDana(danas, -(CUVA_SE_DANA - 1)), danas)
   const p = redis.pipeline()
   for (const d of spisak) p.hgetall(`stat:${d}`)
   p.hvals(SUBS_KEY)
   const rez = await p.exec()
-  const poDanu = Object.fromEntries(spisak.map((d, i) => [d, rez[i] ?? {}]))
+  const poDanu = Object.fromEntries(spisak.map((d, i) => [d, saberi(rez[i], d1[d])]))
   const zaKohorte = daniZaKohorte(poDanu, danas)
   const doPonedeljka = daniDoPonedeljka(spisak[0], danas)
   const dodatni = [...new Set([...zaKohorte, ...doPonedeljka])]
@@ -325,7 +367,7 @@ async function main() {
     const q = redis.pipeline()
     for (const d of dodatni) q.hgetall(`stat:${d}`)
     const r2 = await q.exec()
-    vanPerioda = Object.fromEntries(dodatni.map((d, i) => [d, r2[i] ?? {}]))
+    vanPerioda = Object.fromEntries(dodatni.map((d, i) => [d, saberi(r2[i], d1[d])]))
   }
   const samo = lista => Object.fromEntries(lista.map(d => [d, vanPerioda[d]]))
   const pretplate = rez.at(-1) ?? []

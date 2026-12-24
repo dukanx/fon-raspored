@@ -97,7 +97,7 @@ const NAJVISE_RADNJI = 50
 const ceo = (v: unknown, max: number): number | null =>
   typeof v === 'number' && Number.isInteger(v) && v >= 0 ? Math.min(v, max) : null
 
-// Polja u `stat:<dan>` i koliko svako raste. Nepoznati ekrani i radnje se
+// Polja za taj dan i koliko svako raste. Nepoznati ekrani i radnje se
 // preskaču (stariji ili noviji telefon), a null znači da nema ničeg za upis.
 //   ekran:<x>     otvaranja
 //   telefona:<x>  telefona koji su ga danas otvorili

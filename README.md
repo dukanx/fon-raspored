@@ -48,7 +48,7 @@ app/
 functions/api/         # Serverski deo (Cloudflare Pages Functions)
   push.ts              # Upis/brisanje push pretplata, uz godinu i grupu (Upstash Redis)
   feedback.ts          # Feedback na mejl (Resend)
-  stat.ts              # Brojanje posetilaca i ekrana po danu, bez ličnih podataka (Redis)
+  stat.ts              # Brojanje posetilaca i ekrana po danu, bez ličnih podataka (Cloudflare D1)
   preneseni.ts         # AI obrazloženje predloga termina (Groq)
 
 components/
@@ -111,6 +111,7 @@ scripts/
   scrape_plan.py        # Plan studija po modulima sa sajta → plan.json
   scrape_kalendar.py    # FON kalendar aktivnosti → kalendar.json
   statistika.mjs        # Pregled brojanja posetilaca
+  statistika.sql        # Tabela za brojanje (Cloudflare D1)
   known_nastava.json    # Linkovi i otisci fajlova iz kojih je napravljen objavljeni raspored
   send_push.mjs         # Slanje Web Push notifikacija (rokovi, izmene rokova, podsetnici, raspored nastave)
   poruke.mjs            # Tekst notifikacija o novim i izmenjenim rokovima (čista logika, sa testovima)
@@ -244,7 +245,9 @@ Cloudflare Web Analytics broji posete i preglede stranica, ali ne zna koliko je 
 - **Notifikacije:** prvo uključivanje notifikacija na tom telefonu (ukupan broj pretplatnika je i dalje u `push:subs`)
 - **Godina studija:** izabrana godina, jednom nedeljno po telefonu, da se vidi koliko telefona je na kojoj godini
 
-Telefon javlja samo vrstu događaja (i godinu studija), a šta je već javio pamti u `localStorage` (`fon_statistika`). Server sabira brojeve po danu u Redis hash-u `stat:<YYYY-MM-DD>` (čuva se 400 dana) i ne pamti ni IP, ni uređaj, ni bilo kakav ID. Telefon koji je aplikaciju koristio pre nego što je brojanje uvedeno broji se kao „vratio se", sa kohortom „pre".
+Telefon javlja samo vrstu događaja (i godinu studija), a šta je već javio pamti u `localStorage` (`fon_statistika`). Server sabira brojeve po danu u Cloudflare D1 (tabela `stat`: dan, polje, broj; `scripts/statistika.sql`) i ne pamti ni IP, ni uređaj, ni bilo kakav ID. Telefon koji je aplikaciju koristio pre nego što je brojanje uvedeno broji se kao „vratio se", sa kohortom „pre".
+
+Baza se u Cloudflare Pages vezuje kao D1 binding `STATISTIKA`. Bez nje aplikacija radi normalno, samo se ništa ne broji.
 
 ### Ekrani i vreme
 
@@ -340,7 +343,8 @@ Nova animacija logoa kao SVG: FON-ovi krugovi se iscrtaju u FON logo, zadrže se
 - Gemini (`google-genai`) - druga provera ispitnih rokova pre objave
 - [Beautiful Soup](https://www.crummy.com/software/BeautifulSoup/) - čitanje FON stranica (linkovi, plan modula, kalendar aktivnosti)
 - [web-push](https://github.com/web-push-libs/web-push) + VAPID - Web Push notifikacije
-- [Upstash Redis](https://upstash.com) - čuvanje push pretplata i dnevnih brojeva statistike
+- [Upstash Redis](https://upstash.com) - čuvanje push pretplata
+- [Cloudflare D1](https://developers.cloudflare.com/d1/) - dnevni brojevi statistike (SQLite)
 - [Jost](https://fonts.google.com/specimen/Jost) (`next/font`) - font aplikacije i PNG slika
 - GitHub Actions - CI (lint/typecheck/test/build + pytest) i automatsko ažuriranje podataka
 - [Vitest](https://vitest.dev) - unit testovi za `lib/` logiku

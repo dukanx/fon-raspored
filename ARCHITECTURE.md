@@ -15,8 +15,9 @@ The product is read-heavy (thousands of students read the same schedule) and the
 underlying data changes rarely (~4 times a year, plus exam dates during exam
 season). That single observation drives most of the architecture: the schedule
 is **precomputed into static JSON, versioned in Git, and served from a CDN**.
-There is no application database. The only stateful backend is a Redis store for
-push subscriptions (plus anonymous daily usage counters, §3.5).
+The schedule itself needs no database. The only server-side state is a Redis
+store for push subscriptions and a small D1 table of anonymous daily usage
+counters (§3.5).
 
 ```mermaid
 flowchart TB
@@ -206,8 +207,8 @@ can be read per weekly cohort; `nedelja:<cohort>` counts it once per week),
 its first push opt-in (`notifikacije`), and the chosen year of study
 (`godina:<1-4>`, once per week per device). What a device already reported lives in
 its own `localStorage` (`lib/statistika.ts`); `functions/api/stat.ts` only
-increments fields of `stat:<YYYY-MM-DD>` (Belgrade date, 400-day TTL) and
-rejects anything else. `scripts/statistika.mjs` reads the counters back.
+increments counters in the D1 table `stat` (one row per Belgrade date and field)
+and rejects anything else. `scripts/statistika.mjs` reads the counters back.
 Known limits: Safari drops a site's storage after ~7 days without a visit
 (except home-screen installs), so such a device returns as "new"; phone and
 laptop are two devices. Devices that used the app before counting began report
@@ -219,8 +220,8 @@ view), rough time on screen, and a few actions (export, share link, bell,
 feedback). To keep it off the critical path nothing is sent while the app is in
 use: totals stay in memory and leave as one `navigator.sendBeacon` when the page
 is hidden or closed. The server adds `ekran:`, `sekunde:`, `telefona:` (first
-open of that screen on that device that day) and `radnja:` fields to the same
-daily hash, with per-packet caps. One continuous view counts at most 30 minutes.
+open of that screen on that device that day) and `radnja:` counters for the same
+day, with per-packet caps. One continuous view counts at most 30 minutes.
 
 ## 4. Architecture decision records
 
@@ -266,9 +267,7 @@ reach it over HTTP from both the Pages Function and the CI sender.
 **Consequences:** HTTP access works from edge functions and Actions alike,
 idempotent upserts, O(1) delete on prune. Trade-off: a second managed dependency,
 but scoped to a single tiny concern.
-*Later addition:* the same Redis holds anonymous daily usage counters
-(`stat:<date>` hashes, §3.5). They are plain integers with a TTL, so the store
-still holds no profile of anyone.
+*Usage counters* (§3.5) shared this Redis at first and moved out, see ADR-14.
 
 ### ADR-6 - Web Push (VAPID) over email/SMS/native
 **Context:** reminders should reach an installed PWA on Android, desktop, and iOS.
@@ -384,6 +383,19 @@ had stored nothing yet, but first saw those periods before that day, still see
 the change; it is used only until 11.01.2027 and can then be deleted.
 **Consequences:** no server state and no accounts (ADR-3); the cost is that a
 student who never opened Rokovi before a change has nothing to diff against.
+
+### ADR-14 - Usage counters in Cloudflare D1, apart from subscriptions
+**Context:** the anonymous counters (§3.5) lived in the same Redis as the push
+subscriptions. Redis is billed per command and every counter in a pipeline is
+one command, so a busy semester start could use up the quota and stop
+notifications along with the counting.
+**Decision:** keep the counters in D1 (SQLite at Cloudflare, bound to the Pages
+Function as `STATISTIKA`), one row per day and field. One request is one upsert
+that adds to all its counters. The table is `WITHOUT ROWID`, because a separate
+primary-key index would count as a second written row for every new counter.
+**Consequences:** if D1 is missing or over its daily limit, only counting stops.
+Trade-off: the report reads two stores, since the days counted before the move
+stay in Redis until they expire.
 
 ## 5. Scaling & reliability notes
 
