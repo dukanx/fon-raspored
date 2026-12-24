@@ -307,6 +307,7 @@ async function programiGrupa() {
 }
 
 // Redovi iz D1 (dan, polje, broj) u isti oblik kao Redis hash-evi po danu.
+/** @returns {Record<string, Record<string, number>>} */
 export function poDanima(redovi) {
   const out = {}
   for (const { dan, polje, broj: n } of redovi) (out[dan] ??= {})[polje] = Number(n)
