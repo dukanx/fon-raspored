@@ -10,6 +10,7 @@ Personalizovani pregled rasporeda nastave, ispita i kolokvijuma za Fakultet orga
 - **Skrivanje termina** - swipe na mobilnom ili klik na termin ga sakriva iz rasporeda (i iz Rokova); bira se koji termini su relevantni; čuva se u localStorage, uz mogućnost vraćanja
 - **Ispiti i kolokvijumi** - jedan prikaz (lista ili kalendar) sa filterom za vrstu; prikazuju se samo predmeti koje student sluša; aplikacija se pri otvaranju sama postavlja na Raspored ili Rokove u zavisnosti da li je u toku/blizu stvaran ispitni period
 - **Kalendar aktivnosti** - kalendar u Rokovima je obojen po FON kalendaru aktivnosti: ispitni rokovi, kolokvijumske nedelje, neradni dani i dani bez nastave, uz oznaku za onlajn nastavu
+- **Inicijali predmeta u kalendaru** - ćelija kalendara u Rokovima pokazuje inicijale predmeta (isto kao PNG slika roka), svaki predmet jednom po ćeliji; puno ime je u listi predmeta ispod kalendara, a svi termini tog dana u detaljima dana. Predmeti istih inicijala dobiju duže oznake (npr. UProj i UProm)
 - **Sopstveni događaji u Rokovima** - dodavanje, izmena i brisanje ličnih ispita/kolokvijuma/dogovora koji nisu na FON sajtu (npr. dogovor sa profesorom), sa sopstvenim datumom, vremenom i salom
 - **Rokovi kroz oba semestra** - septembarski i oktobarski rok mešaju predmete oba semestra; aplikacija pamti izbor po semestru i (u letnjem) nudi dodavanje zimskih predmeta radi ponavljanja u septembru
 - **Promena semestra** - kad se objavi raspored za novi semestar, aplikacija podseća studenta da ponovo izabere predmete, a kad se promeni grupa (npr. ISiT grupe u zimskom su po prezimenu, a u letnjem po modulu) sama nađe novu po modulu i prezimenu; na početku nove školske godine vraća studenta na izbor godine, uz zapamćeno prezime
@@ -20,7 +21,7 @@ Personalizovani pregled rasporeda nastave, ispita i kolokvijuma za Fakultet orga
 - **Onboarding tur** - posle prvog izbora predmeta, četiri kratka slajda (Izmena, deljenje i izvoz, notifikacije, korisne sitnice); ako korisnik ima prenesene predmete, dodatni slajd ga upućuje da im ručno podesi termin
 - **Navigacija** - Raspored i Rokovi su glavni tabovi, a Izmena je odvojeno okruglo dugme pored njih, isto na telefonu (donji meni) i na računaru (zaglavlje); izabrani prikazi (lista, kalendar, filter) se pamte
 - **Tema** - svetla, tamna ili automatski po telefonu, bira se u Izmeni
-- **Glass dizajn** - responzivni "liquid glass" UI, mobilni donji navbar i jasnije razdvojene akcije za raspored, rokove i izmenu termina
+- **Glass dizajn** - responzivni "liquid glass" UI, mobilni donji navbar i jasnije razdvojene akcije za raspored, rokove i izmenu termina; font je Jost, i u aplikaciji i na PNG slikama
 - **Notifikacija o prijavi** - baner na stranici ispita/kolokvijuma koji se prikazuje kada se bliži ili otvori period prijave; sadrži datume prijave i reklamacija; može se odbaciti za sesiju
 - **Push notifikacije (PWA)** - aplikacija se može instalirati na home screen (iOS 16.4+, Android, desktop) i primati Web Push obaveštenja: kada scraper doda nov ispitni/kolokvijumski rok, kad FON ponovo okači rok sa promenjenim terminima („Izmenjen raspored ispita", samo onima koji prate promenjen predmet), na dan početka i poslednjeg dana prijave (ujutru, od 9h, sa linkom ka eStudentu), kad izađe raspored nastave, i kad se izmeni raspored (samo onima kojima se promenio predmet koji prate ili termin koji su dodali, uz naziv predmeta u poruci)
 - **Izmene rokova** - kad FON promeni termine u roku, na vrhu Rokova se pojavi žuti prozor sa onim što se promenilo za studentove predmete, isti kao „Raspored je izmenjen" na Rasporedu; telefon pamti rok onakav kakav ga je student video, pa server ne čuva stare termine
@@ -62,6 +63,7 @@ components/
   WaitingForSchedule.tsx  # Početna dok novi raspored nije objavljen (notifikacije, instalacija)
   FeedbackButton.tsx      # Plutajuće dugme - šalje poruku na mejl preko Resend-a
   BlurText.tsx            # Animacija teksta pri učitavanju (naslov na onboardingu)
+  IntroAnimacija.tsx      # Animacija logoa (SVG): splash na telefonu, logo pored naslova na računaru
 
 lib/
   storage.ts       # Jedan izvor istine za sve localStorage/sessionStorage ključeve
@@ -74,6 +76,11 @@ lib/
   waiting.ts       # Odluka pri ulasku u aplikaciju (tab + period čekanja), zajednička za strane
   plan.ts          # Obavezan/izborni po planu modula, nepotpuni izborni blokovi
   kalendar.ts      # Vrste dana iz FON kalendara aktivnosti i njihove boje
+  rokovi.ts        # Rokovi po predmetima, za kalendar i listu (jedan predmet po ćeliji)
+  logoAnimacija.ts # Matematika animacije logoa: izgled svakog dela u trenutku t (bez DOM-a, sa testovima)
+  canvasFont.ts    # Jost za PNG izvoz (canvas ne nasleđuje CSS)
+  statistika.ts    # Brojanje posetilaca bez ličnih podataka (novi, izabrali, vratili se, notifikacije)
+  ekrani.ts, statistikaEkrana.ts  # Brojanje ekrana, vremena na ekranu i radnji
   theme.ts, date.ts, types.ts, push.ts, shareOrDownload.ts
 
 public/
@@ -103,7 +110,7 @@ scripts/
   validate_data.py      # Provera rasporeda pre objave (greške blokiraju, upozorenja idu u issue)
   scrape_plan.py        # Plan studija po modulima sa sajta → plan.json
   scrape_kalendar.py    # FON kalendar aktivnosti → kalendar.json
-  statistika.mjs        # Pregled brojanja posetilaca (npm run statistika)
+  statistika.mjs        # Pregled brojanja posetilaca
   known_nastava.json    # Linkovi i otisci fajlova iz kojih je napravljen objavljeni raspored
   send_push.mjs         # Slanje Web Push notifikacija (rokovi, izmene rokova, podsetnici, raspored nastave)
   poruke.mjs            # Tekst notifikacija o novim i izmenjenim rokovima (čista logika, sa testovima)
@@ -235,8 +242,9 @@ Cloudflare Web Analytics broji posete i preglede stranica, ali ne zna koliko je 
 - **Izabrali predmete:** prvi završen izbor predmeta na tom telefonu, i koliko njih već prvog dana
 - **Vratili se:** telefon koji je aplikaciju otvorio ranijeg dana, jednom dnevno; uz to i nedelja prvog ulaska, pa se vidi koliko se vraća iz svake nedelje
 - **Notifikacije:** prvo uključivanje notifikacija na tom telefonu (ukupan broj pretplatnika je i dalje u `push:subs`)
+- **Godina studija:** izabrana godina, jednom nedeljno po telefonu, da se vidi koliko telefona je na kojoj godini
 
-Telefon javlja samo vrstu događaja, a šta je već javio pamti u `localStorage` (`fon_statistika`). Server sabira brojeve po danu u Redis hash-u `stat:<YYYY-MM-DD>` (čuva se 400 dana) i ne pamti ni IP, ni uređaj, ni bilo kakav ID. Telefon koji je aplikaciju koristio pre nego što je brojanje uvedeno broji se kao „vratio se", sa kohortom „pre".
+Telefon javlja samo vrstu događaja (i godinu studija), a šta je već javio pamti u `localStorage` (`fon_statistika`). Server sabira brojeve po danu u Redis hash-u `stat:<YYYY-MM-DD>` (čuva se 400 dana) i ne pamti ni IP, ni uređaj, ni bilo kakav ID. Telefon koji je aplikaciju koristio pre nego što je brojanje uvedeno broji se kao „vratio se", sa kohortom „pre".
 
 ### Ekrani i vreme
 
@@ -244,16 +252,7 @@ Uz to se broji koliko se koji ekran otvara i koliko se na njemu ostaje (`lib/ekr
 
 Dok se aplikacija koristi, ništa se ne šalje; zbirovi se drže u memoriji i šalju jednim `navigator.sendBeacon` zahtevom kad aplikacija ode u pozadinu ili se zatvori. Ni tu nema ID-a: server dodaje `ekran:<x>` (otvaranja), `sekunde:<x>` (ukupno vreme), `telefona:<x>` (telefon koji je ekran tog dana otvorio prvi put; telefon to pamti u `fon_statistika_ekrani`) i `radnja:<x>`. Jedno neprekidno gledanje se računa najviše 30 minuta, a vreme dok je aplikacija u pozadini se ne računa. Ako slanje ne uspe, ti brojevi se gube.
 
-Ograničenja: Safari na iPhone-u briše podatke sajta posle oko 7 dana bez posete (osim kad je aplikacija dodata na početni ekran), pa se takav telefon pri sledećem ulasku broji kao nov. Isti student na telefonu i računaru su dva telefona. Ruta je javna, pa bi neko mogao namerno da naduva brojeve; za ovakvu statistiku to je prihvatljivo. Brojanje radi samo u produkciji.
-
-Pregled (samo čita):
-
-```bash
-npm run statistika        # poslednjih 14 dana
-npm run statistika -- 30  # poslednjih 30 dana
-```
-
-Treba mu `UPSTASH_REDIS_REST_URL` i `UPSTASH_REDIS_REST_TOKEN` u `.env.local` (isti kao za push, iz Upstash konzole).
+Ograničenja: Safari na iPhone-u briše podatke sajta posle oko 7 dana bez posete (osim kad je aplikacija dodata na početni ekran), pa se takav telefon pri sledećem ulasku broji kao nov. Isti student na telefonu i računaru su dva telefona. Brojanje radi samo u produkciji.
 
 ## AI predlog termina
 
@@ -328,6 +327,9 @@ Kad FON pomeri termin, student sam upisuje novo vreme i salu, a dodati termini p
 ### v2.19 - Sigurnija objava rokova i izmene rokova
 Pre objave roka scraper proverava da rok nije izgubio više od polovine termina i da datumi odgovaraju nazivu roka, a ispitni PDF još jednom čita Gemini i poredi termine, datume prijave i reklamacije sa parserom. Kad nešto ne prolazi, rok se ne objavljuje i notifikacija ne ide. Rok koji FON ponovo okači javlja se samo kad su termini promenjeni („Izmenjen raspored ispita", onima koji prate te predmete), a na vrhu Rokova žuti prozor pokazuje šta se promenilo. Podsetnici za prijavu idu iz posebnog workflow-a, pa ne kasne kad FON sajt ne radi. Datum reklamacije se čita i iz ispitnih rokova, a u Mojim predmetima su obavezni i izborni u odvojenim odeljcima.
 
+### v2.20 - Animacija logoa, inicijali u kalendaru i statistika
+Nova animacija logoa kao SVG: FON-ovi krugovi se iscrtaju u FON logo, zadrže se, pa se sklope u kalendar. Na telefonu je splash pri prvoj poseti, na računaru logo pored naslova. Font aplikacije je Jost, i na PNG slikama. U podnožju piše da je aplikacija nezvanična i da se važni datumi proveravaju na sajtu fakulteta. U kalendaru Rokova ćelije pokazuju inicijale predmeta, svaki predmet jednom, a svi termini su u detaljima dana. Aplikacija broji posetioce, godinu studija, ekrane, vreme na ekranu i radnje bez naloga i ID-a.
+
 ---
 
 ## Tech stack
@@ -338,7 +340,8 @@ Pre objave roka scraper proverava da rok nije izgubio više od polovine termina 
 - Gemini (`google-genai`) - druga provera ispitnih rokova pre objave
 - [Beautiful Soup](https://www.crummy.com/software/BeautifulSoup/) - čitanje FON stranica (linkovi, plan modula, kalendar aktivnosti)
 - [web-push](https://github.com/web-push-libs/web-push) + VAPID - Web Push notifikacije
-- [Upstash Redis](https://upstash.com) - čuvanje push pretplata
+- [Upstash Redis](https://upstash.com) - čuvanje push pretplata i dnevnih brojeva statistike
+- [Jost](https://fonts.google.com/specimen/Jost) (`next/font`) - font aplikacije i PNG slika
 - GitHub Actions - CI (lint/typecheck/test/build + pytest) i automatsko ažuriranje podataka
 - [Vitest](https://vitest.dev) - unit testovi za `lib/` logiku
 - [pytest](https://pytest.org) - testovi parsera (golden + strukturne provere)

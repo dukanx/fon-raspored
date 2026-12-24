@@ -13,7 +13,7 @@ import BlurText from '@/components/BlurText'
 import TextType from '@/components/TextType'
 import InstallPrompt from '@/components/InstallPrompt'
 import WaitingForSchedule from '@/components/WaitingForSchedule'
-import { udjiNaEkran, izadjiSaEkrana } from '@/lib/statistikaEkrana'
+import { udjiNaEkran, izadjiSaEkrana, zabeleziRadnju } from '@/lib/statistikaEkrana'
 import { AnimiraniLogo } from '@/components/IntroAnimacija'
 
 const GLASS = 'liquid-glass'
@@ -970,6 +970,7 @@ export default function OnboardingPage() {
             href="https://github.com/dukanx"
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => zabeleziRadnju('github-link')}
             className="text-[#024c7d] dark:text-[#60c3ad] hover:underline font-medium"
           >
             dukanx

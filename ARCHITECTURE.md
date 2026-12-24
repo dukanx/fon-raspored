@@ -68,13 +68,13 @@ flowchart TB
 
 | Layer | Tech | Responsibility |
 |-------|------|----------------|
-| **Frontend** | Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind 4 | Schedule/exam UI, offline-capable PWA, client-side personalization |
+| **Frontend** | Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind 4 | Schedule/exam UI, offline-capable PWA, client-side personalization; the logo intro is an SVG driven frame by frame from pure math in `lib/logoAnimacija.ts` (testable without a browser, works where video does not autoplay, e.g. iOS Low Power) |
 | **Client state** | `localStorage` / `sessionStorage` via `lib/storage.ts` | Identity (group/year/program), subject selection, hidden slots, notes - no account required |
 | **Data store** | Static JSON in `public/data/` versioned in Git | Per-year schedule (`{year}god.json`), exam dates (`rokovi.json`), subject metadata (`subjects-meta.json`), study plan per module (`plan.json`), academic calendar (`kalendar.json`) |
 | **Ingestion pipeline** | Python (`check_fon.py`, `fon_parser`, `fon_docx`, `update_nastava.py`, `scrape_plan.py`, `scrape_kalendar.py`, `llm_provera.py`) run in GitHub Actions | Scrape FON PDFs/Word files/pages → parse → validate (`validate_data.py`; for exam dates the pre-publish checks and the Gemini second read, ADR-12) → commit JSON |
 | **Notifications** | Web Push (VAPID) + Service Worker + `send_push.mjs` + Upstash Redis | Subscribe on the client, fan-out delivery from CI, prune dead endpoints |
 | **Offline** | Service Worker cache (`public/sw.js`) registered for every visitor | Precaches the app shell, hashed assets and `public/data/*.json`; serves them when the network fails |
-| **Server functions** | Cloudflare Pages Functions (`functions/api/*`) | Push subscriptions, feedback email (Resend), AI reason text |
+| **Server functions** | Cloudflare Pages Functions (`functions/api/*`) | Push subscriptions, feedback email (Resend), AI reason text, anonymous usage counts (`stat.ts`, §3.5) |
 | **AI helper** | `lib/predlog.ts` + `/api/preneseni` → Groq (LLM) | A deterministic algorithm picks the best lecture/lab slots for a carried-over course; the model only explains the pick |
 | **CI/CD** | GitHub Actions (`ci.yml`) + Cloudflare Pages | Lint, typecheck, unit tests (Vitest + pytest), build, deploy |
 
@@ -197,21 +197,21 @@ writes the reason.
 
 ### 3.5 Anonymous usage counts
 Cloudflare Web Analytics counts visits and page views, not people, and knows
-nothing about the app's own steps. The app counts four events itself, with no
+nothing about the app's own steps. The app counts five events itself, with no
 account, cookie or identifier: a device opening the app for the first time
 (`novi`), its first finished subject choice (`izabrao`, plus `izabrao_prvi_dan`
 when it happened on the first day), a device opening the app on a later day
 (`vratio`, once per day, tagged with the Monday of its first visit so retention
-can be read per weekly cohort; `nedelja:<cohort>` counts it once per week), and
-its first push opt-in (`notifikacije`). What a device already reported lives in
+can be read per weekly cohort; `nedelja:<cohort>` counts it once per week),
+its first push opt-in (`notifikacije`), and the chosen year of study
+(`godina:<1-4>`, once per week per device). What a device already reported lives in
 its own `localStorage` (`lib/statistika.ts`); `functions/api/stat.ts` only
 increments fields of `stat:<YYYY-MM-DD>` (Belgrade date, 400-day TTL) and
 rejects anything else. `scripts/statistika.mjs` reads the counters back.
 Known limits: Safari drops a site's storage after ~7 days without a visit
 (except home-screen installs), so such a device returns as "new"; phone and
-laptop are two devices; the endpoint is public, so counts can be inflated on
-purpose. Devices that used the app before counting began report as returning,
-cohort `pre`.
+laptop are two devices. Devices that used the app before counting began report
+as returning, cohort `pre`.
 
 Screens and features are counted the same way (`lib/ekrani.ts`,
 `lib/statistikaEkrana.ts`): opens per screen (Raspored and Rokovi split by

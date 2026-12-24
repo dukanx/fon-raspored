@@ -1,7 +1,7 @@
 // lib/ekrani.ts
 //
 // Koliko se otvara koji ekran, koliko se na njemu ostaje i koliko se koriste
-// izvoz, deljenje i notifikacije. Isto pravilo kao lib/statistika.ts: telefon
+// izvoz, deljenje, notifikacije i link ka GitHub-u. Isto pravilo kao lib/statistika.ts: telefon
 // šalje samo zbir (npr. "Rokovi u kalendaru: 3 otvaranja, 140 s"), bez ikakvog
 // ID-a, a server (functions/api/stat.ts) to dodaje u brojeve za taj dan.
 //
@@ -29,6 +29,7 @@ export const RADNJE = [
   'deli-link', // "Podeli raspored"
   'notifikacije-meni', // otvoren prozor zvonca
   'povratna-info', // otvoren prozor za utisak ili grešku
+  'github-link', // "Made by dukanx" u podnožju početne
 ] as const
 
 export type Ekran = (typeof EKRANI)[number]

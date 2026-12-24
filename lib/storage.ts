@@ -145,7 +145,7 @@ export const app = {
   // da se baner prijave prikaže na dan kad rok osvane, a ne zauvek posle toga.
   rokFirstSeen: json<Record<string, string>>('local', 'fon_rok_first_seen', {}),
   // Šta je ovaj telefon već javio za brojanje posetilaca (v. lib/statistika).
-  statistika: json<{ prvi: string | null; poslednji: string | null; nedelja?: string | null; izabrao: boolean; notifikacije: boolean }>(
+  statistika: json<{ prvi: string | null; poslednji: string | null; nedelja?: string | null; izabrao: boolean; notifikacije: boolean; godinaNedelja?: string | null }>(
     'local', 'fon_statistika', { prvi: null, poslednji: null, izabrao: false, notifikacije: false }
   ),
   // Ekrani koje je ovaj telefon već javio danas, da se broji i koliko telefona
