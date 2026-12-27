@@ -170,7 +170,7 @@ cd scripts && python tests/update_golden.py
 
 ## Automatizacija rasporeda ispita
 
-GitHub Actions workflow (`check-fon.yml`) se pokreće na dva sata, od 7 do 21h po Beogradu (`7 5-19/2 * * *` UTC; minut 7, jer GitHub cron na pun sat ume da preskoči pokretanje), i:
+GitHub Actions workflow (`check-fon.yml`) se pokreće na dva sata, od 7 do 21h po Beogradu, zimi sat ranije (`7 5-19/2 * * *` UTC; minut 7, jer GitHub cron na pun sat ume da preskoči pokretanje), i:
 
 1. Scrape-uje [raspored-kolokvijuma](https://oas.fon.bg.ac.rs/raspored-kolokvijuma/) i [raspored-ispita](https://oas.fon.bg.ac.rs/raspored-ispita/)
 2. Za svaki nov PDF (koji nije u `known_pdfs.json`) ili fajl koji je FON zamenio pod istom adresom (`known_versions.json`) - skida ga i parsira

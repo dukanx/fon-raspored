@@ -116,7 +116,8 @@ sequenceDiagram
   end
 ```
 
-The cron runs every two hours from 07 to 21 Belgrade time (`7 5-19/2 * * *`),
+The cron runs every two hours from 07 to 21 Belgrade time (`7 5-19/2 * * *` UTC,
+so an hour earlier in winter),
 at minute 7 because GitHub's scheduler is best-effort and often skips or delays
 runs on the hour. A file FON replaces under the same URL is caught by its
 Last-Modified/ETag header (`scripts/known_versions.json`). A re-uploaded exam period notifies
@@ -240,7 +241,7 @@ small JSON file and filters in memory.
 instead of standing up a dedicated backend/queue/cron service.
 **Consequences:** zero extra infrastructure, secrets managed in one place, logs
 and run history for free. Trade-off: GitHub cron is best-effort (mitigated with
-3 daily attempts + dedup) and a run is a single sequential process (fine at
+runs every two hours + dedup) and a run is a single sequential process (fine at
 current scale; see §5).
 
 ### ADR-3 - Client-side identity, no accounts

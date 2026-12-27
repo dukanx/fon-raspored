@@ -200,7 +200,7 @@ feedback prozoru).
 ## Tok automatizacije
 
 ```
-1) check-fon.yml  -  na dva sata, 7-21h po Beogradu (cron 7 5-19/2 * * * UTC)
+1) check-fon.yml  -  na dva sata, 7-21h po Beogradu, zimi sat ranije (cron 7 5-19/2 * * * UTC)
    |
    v
    check_fon.py (scraper)
