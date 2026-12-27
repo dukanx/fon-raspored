@@ -66,7 +66,7 @@ export default function InstallBanner() {
             aria-label="Zatvori"
             className="no-hover-lift flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
           >
-            <IconClose className="h-4 w-4" />
+            <IconClose strokeWidth={2} className="h-4 w-4" />
           </button>
         </div>
         <Expand open={uputstvo} className="px-4 pb-3">

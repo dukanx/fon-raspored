@@ -1,9 +1,8 @@
 // Sve ikonice aplikacije na jednom mestu; ista ikonica svuda znači isto.
+// Mreža 24×24, obris 1.75, zaobljeni krajevi.
 //
-// Oblici su iz skupa Lucide (lucide.dev, licenca ISC, v. Ikone.LICENSE.txt),
-// prepisani ovde da ne bi trebao nov paket. Obris je 1.75 umesto Lucide-ovih 2,
-// da se slaže sa fontom. Kad zatreba nova ikonica, uzmi je odatle, a ne crtaj
-// ručno: mreža 24×24, razmaci i zaobljenja su isti za ceo skup.
+// Oko, wifi, sijalica, šolja i ikonice teme su iz skupa Lucide (lucide.dev,
+// licenca ISC, v. Ikone.LICENSE.txt), prepisane da ne bi trebao nov paket.
 
 export type IconProps = React.SVGProps<SVGSVGElement>
 
@@ -35,15 +34,15 @@ export const IconClose = (p: IconProps) => (
 )
 
 export const IconCheck = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M20 6 9 17l-5-5" /></svg>
+  <svg {...baseIcon(p)}><path d="m5 12 5 5 9-10" /></svg>
 )
 
 export const IconPlus = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M5 12h14M12 5v14" /></svg>
+  <svg {...baseIcon(p)}><path d="M12 5v14M5 12h14" /></svg>
 )
 
 export const IconPlusCircle = (p: IconProps) => (
-  <svg {...baseIcon(p)}><circle cx="12" cy="12" r="10" /><path d="M8 12h8M12 8v8" /></svg>
+  <svg {...baseIcon(p)}><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></svg>
 )
 
 // Dve strelice: pomeren termin (Pomeri termin, Pomereni termini). Olovka je Izmena.
@@ -53,11 +52,11 @@ export const IconPomeri = (p: IconProps) => (
 
 // Fioka sa strelicom: izvoz (slika, kalendar) i instalacija aplikacije.
 export const IconIzvoz = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
+  <svg {...baseIcon(p)}><path d="M12 3v12M7.5 10.5 12 15l4.5-4.5" /><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /></svg>
 )
 
 export const IconShare = (p: IconProps) => (
-  <svg {...baseIcon(p)}><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98" /></svg>
+  <svg {...baseIcon(p)}><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg>
 )
 
 export const IconFilter = (p: IconProps) => (
@@ -65,7 +64,7 @@ export const IconFilter = (p: IconProps) => (
 )
 
 export const IconSearch = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg>
+  <svg {...baseIcon(p)}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
 )
 
 export const IconSparkle = (p: IconProps) => (
@@ -77,7 +76,7 @@ export const IconSparkle = (p: IconProps) => (
 /* ---------- Kretanje ---------- */
 
 export const IconBack = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
+  <svg {...baseIcon(p)}><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
 )
 
 export const IconForward = (p: IconProps) => (
@@ -95,37 +94,27 @@ export const IconExternal = (p: IconProps) => (
 
 /* ---------- Kalendar i prikazi ---------- */
 
-// Svi kalendari imaju isti okvir, a razlikuju se po onome što je u njemu.
 export const IconCalendar = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M8 2v3M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg>
+  <svg {...baseIcon(p)}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
 )
 
 export const IconCalendarPlus = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M8 2v3M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M10 15h4M12 13v4" /></svg>
+  <svg {...baseIcon(p)}><rect x="3" y="4" width="18" height="17" rx="2.5" /><path d="M8 2.5v3M16 2.5v3M3 9.5h18M12 13v5M9.5 15.5h5" /></svg>
 )
 
 // Kalendar sa strelicom nadole: izvoz u kalendar telefona (.ics).
 export const IconCalendarExport = (p: IconProps) => (
-  <svg {...baseIcon(p)}>
-    <path d="m15 18 3 3v-6" /><path d="m18 21 3-3" />
-    <path d="M21 12.343V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7.37" />
-    <path d="M3 9h18M8 2v3M16 2v3" />
-  </svg>
+  <svg {...baseIcon(p)}><path d="M21 11V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6" /><path d="M16 2v4M8 2v4M3 10h18" /><path d="M17 14v6M14.5 17.5 17 20l2.5-2.5" /></svg>
 )
 
 // Kalendar sa satom: raspored se čeka.
 export const IconCalendarClock = (p: IconProps) => (
-  <svg {...baseIcon(p)}>
-    <path d="M17 15.5v1.7l1 .625" />
-    <path d="M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935" />
-    <path d="M3 9h9.873M8 2v3M16 2v3" />
-    <circle cx="17" cy="17" r="5" />
-  </svg>
+  <svg {...baseIcon(p)}><rect x="3" y="5" width="18" height="16" rx="2.5" /><path d="M3 10h18M8 3v4M16 3v4" /><path d="M12 13.5V16l1.5 1" /></svg>
 )
 
 // Tabovi aplikacije (donji meni na telefonu, prekidač na računaru).
 export const IconSchedule = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M8 2v3M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M7.5 13h4M7.5 17h7" /></svg>
+  <svg {...baseIcon(p)}><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4M7.5 13h4M7.5 17h7" /></svg>
 )
 export const IconExam = (p: IconProps) => (
   <svg {...baseIcon(p)}><path d="M22 10 12 5 2 10l10 5 10-5Z" /><path d="M6 12v5c0 1 2.7 2.5 6 2.5s6-1.5 6-2.5v-5" /></svg>
@@ -145,21 +134,21 @@ export const IconList = (p: IconProps) => (
 /* ---------- Pojmovi ---------- */
 
 export const IconClock = (p: IconProps) => (
-  <svg {...baseIcon(p)}><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>
+  <svg {...baseIcon(p)}><circle cx="12" cy="12" r="9" /><path d="M12 7.5V12l3 2" /></svg>
 )
 
 // Zvonce: notifikacije i prijava ispita. Popunjeno = uključene su.
-const ZVONO = 'M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326'
+const ZVONO = 'M6 9a6 6 0 0 1 12 0v.75a8.97 8.97 0 0 0 2.31 6.02c.3.33.06.86-.38.98A23.85 23.85 0 0 1 12 18a23.85 23.85 0 0 1-7.93-1.25c-.44-.12-.68-.65-.38-.98A8.97 8.97 0 0 0 6 9.75Z'
 export const IconBell = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d={ZVONO} /></svg>
+  <svg {...baseIcon(p)}><path d={ZVONO} /><path d="M9.5 20a2.5 2.5 0 0 0 5 0" /></svg>
 )
 export const IconBellFilled = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d={ZVONO} fill="currentColor" /></svg>
+  <svg {...baseIcon(p)}><path d={ZVONO} fill="currentColor" stroke="none" /><path d="M9.5 20a2.5 2.5 0 0 0 5 0" /></svg>
 )
 
 // Krug sa i: obaveštenje (izmena rasporeda i rokova, savet u turi).
 export const IconInfo = (p: IconProps) => (
-  <svg {...baseIcon(p)}><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg>
+  <svg {...baseIcon(p)}><circle cx="12" cy="12" r="9" /><path d="M12 8h.01M11 11h1v5h1" /></svg>
 )
 
 export const IconBulb = (p: IconProps) => (
@@ -181,15 +170,11 @@ export const IconOffline = (p: IconProps) => (
 )
 
 export const IconLayers = (p: IconProps) => (
-  <svg {...baseIcon(p)}>
-    <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
-    <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
-    <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
-  </svg>
+  <svg {...baseIcon(p)}><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 13 9 5 9-5" /></svg>
 )
 
 export const IconBook = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /></svg>
+  <svg {...baseIcon(p)}><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z" /><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" /></svg>
 )
 
 export const IconGrupa = (p: IconProps) => (
@@ -197,18 +182,19 @@ export const IconGrupa = (p: IconProps) => (
 )
 
 export const IconImage = (p: IconProps) => (
-  <svg {...baseIcon(p)}><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></svg>
+  <svg {...baseIcon(p)}><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-4.5-4.5L5 21" /></svg>
 )
 
 export const IconFeedback = (p: IconProps) => (
   <svg {...baseIcon(p)}>
-    <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />
-    <path d="M12 8v4M12 16h.01" />
+    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" />
+    <path d="M12 8v4" strokeWidth="2" />
+    <path d="M12 15.2h.01" strokeWidth="2.4" />
   </svg>
 )
 
 export const IconMail = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /><rect x="2" y="4" width="20" height="16" rx="2" /></svg>
+  <svg {...baseIcon(p)}><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" /></svg>
 )
 
 export const IconCoffee = (p: IconProps) => (

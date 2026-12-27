@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { submitFeedback } from '@/lib/backend'
 import Modal from './Modal'
 import { zabeleziRadnju } from '@/lib/statistikaEkrana'
-import { IconCheck, IconCoffee, IconExternal, IconFeedback, IconMail } from './Ikone'
+import { IconCoffee, IconExternal, IconFeedback, IconMail } from './Ikone'
 
 const GLASS = 'liquid-glass'
 
@@ -92,7 +92,7 @@ export default function FeedbackButton({ className = '' }: { className?: string 
         {status === 'sent' ? (
           <div className="anim-up text-center">
             <span className="anim-pop mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-500/15 text-green-600 dark:text-green-400">
-              <IconCheck className="h-6 w-6" />
+              ✓
             </span>
             <h2 className="mt-3 text-base font-semibold text-gray-900 dark:text-gray-100">Hvala!</h2>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Poruka je poslata.</p>

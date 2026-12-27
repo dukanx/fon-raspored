@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Expand from '@/components/Expand'
-import { IconClose, IconInfo } from '@/components/Ikone'
+import { IconInfo } from '@/components/Ikone'
 import { brojPromena } from '@/lib/izmene'
 
 // Žuti prozor "… je izmenjen · N promena · Prikaži" na vrhu Rasporeda i Rokova.
@@ -41,10 +41,10 @@ export default function IzmenaBaner({
       </div>
       <button
         onClick={onZatvori}
-        className="text-amber-400 dark:text-amber-600 hover:text-amber-600 dark:hover:text-amber-400 transition-colors mt-0.5 shrink-0"
+        className="text-amber-400 dark:text-amber-600 hover:text-amber-600 dark:hover:text-amber-400 transition-colors shrink-0 text-sm leading-none mt-0.5"
         aria-label="Zatvori"
       >
-        <IconClose className="h-4 w-4" />
+        ✕
       </button>
     </div>
   )

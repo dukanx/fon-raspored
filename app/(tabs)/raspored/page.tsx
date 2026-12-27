@@ -1149,7 +1149,9 @@ export default function RasporedPage() {
                     className="ml-auto inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#024c7d] hover:underline dark:text-[#60c3ad]"
                   >
                     FON sajt
-                    <IconExternal className="h-3 w-3" />
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3">
+                      <path d="M7 17 17 7M9 7h8v8" />
+                    </svg>
                   </a>
                 </div>
               )}

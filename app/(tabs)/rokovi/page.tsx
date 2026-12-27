@@ -29,7 +29,7 @@ import {
 } from '@/lib/izmeneRokova'
 import Toast from '@/components/Toast'
 import {
-  IconBack, IconBell, IconCalendar, IconCheck, IconClose, IconEdit, IconExternal, IconFilter, IconForward,
+  IconBack, IconCalendar, IconCheck, IconEdit, IconExternal, IconFilter, IconForward,
   IconHidden, IconImage, IconList, IconPlus,
 } from '@/components/Ikone'
 import { TabPrekidac } from '@/components/Navigacija'
@@ -750,10 +750,10 @@ export default function RokoviPage() {
                 </button>
                 <button
                   onClick={() => setTooltip(null)}
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-white/70 hover:text-gray-700 dark:hover:bg-gray-800/70 dark:hover:text-gray-100"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-base leading-none text-gray-400 transition-colors hover:bg-white/70 hover:text-gray-700 dark:hover:bg-gray-800/70 dark:hover:text-gray-100"
                   aria-label="Zatvori detalje"
                 >
-                  <IconClose className="h-4 w-4" />
+                  ✕
                 </button>
               </div>
             </div>
@@ -885,7 +885,7 @@ export default function RokoviPage() {
           aria-label="Zatvori"
           className="flex h-8 w-8 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-white/70 hover:text-gray-700 dark:hover:bg-gray-800/70 dark:hover:text-gray-100"
         >
-          <IconClose className="h-4 w-4" />
+          ✕
         </button>
       </div>
 
@@ -953,9 +953,9 @@ export default function RokoviPage() {
                   type="button"
                   onClick={() => setRooms(rooms.filter(x => x !== r))}
                   aria-label={`Ukloni salu ${r}`}
-                  className="flex h-5 w-5 items-center justify-center rounded-full hover:bg-[#024c7d]/12 dark:hover:bg-white/10"
+                  className="flex h-5 w-5 items-center justify-center rounded-full text-[10px] leading-none hover:bg-[#024c7d]/12 dark:hover:bg-white/10"
                 >
-                  <IconClose className="h-3 w-3" />
+                  ✕
                 </button>
               </span>
             ))}
@@ -1160,7 +1160,10 @@ export default function RokoviPage() {
           {prijavaNotice && (
             <div className="anim-up mb-4 flex items-start gap-3 px-4 py-3 rounded-xl
                             bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800">
-              <IconBell className="mt-0.5 h-4 w-4 shrink-0 text-amber-500 dark:text-amber-400" />
+              <svg className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
                   {POVOD_NASLOV[prijavaNotice.povod]}
@@ -1172,10 +1175,10 @@ export default function RokoviPage() {
               </div>
               <button
                 onClick={() => dismissBanner(prijavaNotice.rok.rok, prijavaNotice.povod)}
-                className="text-amber-400 dark:text-amber-600 hover:text-amber-600 dark:hover:text-amber-400 transition-colors mt-0.5 shrink-0"
+                className="text-amber-400 dark:text-amber-600 hover:text-amber-600 dark:hover:text-amber-400 transition-colors shrink-0 text-sm leading-none mt-0.5"
                 aria-label="Zatvori"
               >
-                <IconClose className="h-4 w-4" />
+                ✕
               </button>
             </div>
           )}

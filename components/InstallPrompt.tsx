@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Expand from './Expand'
 import { useInstalacija, type Platforma } from '@/lib/install'
-import { IconAddToHome, IconCheck, IconChevronDown, IconIzvoz } from './Ikone'
+import { IconAddToHome, IconChevronDown, IconIzvoz } from './Ikone'
 
 const GLASS = 'liquid-glass'
 
@@ -113,9 +113,9 @@ export default function InstallPrompt({
           </p>
           <button
             onClick={copyLink}
-            className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#024c7d]/15 py-2 text-xs font-medium text-[#024c7d] hover:bg-white/70 dark:border-white/20 dark:text-[#60c3ad] dark:hover:bg-gray-800/60 transition-colors"
+            className="mt-2 w-full rounded-xl border border-[#024c7d]/15 py-2 text-xs font-medium text-[#024c7d] hover:bg-white/70 dark:border-white/20 dark:text-[#60c3ad] dark:hover:bg-gray-800/60 transition-colors"
           >
-            {copied ? <>Kopirano <IconCheck className="h-3.5 w-3.5" /></> : 'Kopiraj link'}
+            {copied ? 'Kopirano ✓' : 'Kopiraj link'}
           </button>
         </div>
       )}

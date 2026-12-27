@@ -10,7 +10,7 @@ import { postaviTemu, useTema, type Tema } from '@/lib/theme'
 import FeedbackButton from '@/components/FeedbackButton'
 import { TabPrekidac } from '@/components/Navigacija'
 import {
-  IconAuto, IconBook, IconCalendarPlus, IconCheck, IconChevronDown, IconClock, IconForward, IconGrupa,
+  IconAuto, IconBook, IconCalendarPlus, IconChevronDown, IconClock, IconForward, IconGrupa,
   IconHidden, IconMoon, IconPlus, IconPlusCircle, IconPomeri, IconSparkle, IconSun, type IconProps,
 } from '@/components/Ikone'
 import OfflineNotice from '@/components/OfflineNotice'
@@ -897,15 +897,14 @@ export default function PreneseniPage() {
                     setOdabraneVezbe(null)
                   }}
                   disabled={!canAdd}
-                  className={`btn-lift flex w-full items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-medium ${dodato ? 'anim-bump' : ''}
+                  className={`btn-lift w-full rounded-xl py-2.5 text-sm font-medium ${dodato ? 'anim-bump' : ''}
                     ${dodato
                       ? 'bg-green-100 text-green-800 cursor-default dark:bg-green-950/50 dark:text-green-300'
                       : canAdd
                         ? 'bg-[#024c7d] text-white hover:bg-[#013d6a] dark:bg-[#60c3ad] dark:text-[#024c7d] dark:hover:bg-[#4db3a0]'
                         : 'bg-white/60 text-gray-400 cursor-not-allowed dark:bg-gray-800/68 dark:text-gray-500'}`}
                 >
-                  {dodato && <IconCheck className="h-4 w-4" />}
-                  {dodato ? 'Dodato u raspored' : 'Dodaj odabrane termine u raspored'}
+                  {dodato ? '✓ Dodato u raspored' : 'Dodaj odabrane termine u raspored'}
                 </button>
               )}
             </div>
