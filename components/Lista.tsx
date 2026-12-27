@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react'
 import Expand from './Expand'
-import { IconChevronDown, IconForward, type IconProps } from './Ikone'
+import { IconChevronDown, type IconProps } from './Ikone'
 
 type Ikona = (p: IconProps) => React.JSX.Element
 
@@ -45,7 +45,7 @@ export function Red({ onClick, ...sadrzaj }: { ikona: Ikona; naslov: string; opi
   return (
     <button type="button" onClick={onClick} className={`no-hover-lift ${RED}`}>
       <Sadrzaj {...sadrzaj} />
-      <IconForward className={STRELICA} />
+      <IconChevronDown className={`${STRELICA} -rotate-90`} />
     </button>
   )
 }

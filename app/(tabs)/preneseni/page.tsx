@@ -391,6 +391,7 @@ export default function PreneseniPage() {
   const danas = danasBg()
   const predstojeci = dogadjaji.filter(e => e.date >= danas).sort(poDatumu)
   const bezTermina = prevSubjects.filter(p => !extraTermini.some(e => e.subject === p.subject)).map(p => p.subject)
+  const izPrecice = !!odabraniPredmet && prevSubjects.some(p => p.subject === odabraniPredmet && p.year === godina)
   const brojPredmeta = mojaGrupa ? Object.values(byGroup.subjects(mojaGrupa).get()).filter(Boolean).length : 0
 
 
@@ -486,90 +487,95 @@ export default function PreneseniPage() {
                   </div>
                 )}
 
-                {/* Godina prenesenog predmeta */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    Godina
-                  </label>
-                  <div className="grid grid-cols-4 gap-2">
-                    {[1, 2, 3, 4].map(g => (
-                      <button
-                        key={g}
-                        onClick={() => handleGodinaSelect(g)}
-                        className={`btn-lift relative py-2 rounded-full text-sm font-medium border transition-colors duration-300
-                          bg-white/70 border-[#024c7d]/15 hover:bg-white/80 dark:bg-gray-900/55 dark:border-white/20 dark:hover:bg-gray-800/70
-                          ${godina === g ? 'text-white dark:text-[#024c7d]' : 'text-gray-700 dark:text-gray-300'}`}
-                      >
-                        {/* Oznaka izabrane godine klizi sa dugmeta na dugme. */}
-                        {godina === g && (
-                          <motion.span
-                            layoutId="godinaPill"
-                            className="absolute -inset-px rounded-full bg-[#024c7d] shadow-sm dark:bg-[#60c3ad]"
-                            transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                          />
-                        )}
-                        <span className="relative">{g}.</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                {/* Godina i predmet. Kad je izabran predmet iz prečice iznad, ovo se
+                    skloni, da se ne ponavlja ono što se već vidi. */}
+                <Expand open={!izPrecice}>
+                  <div className="space-y-5">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Godina
+                      </label>
+                      <div className="grid grid-cols-4 gap-2">
+                        {[1, 2, 3, 4].map(g => (
+                          <button
+                            key={g}
+                            onClick={() => handleGodinaSelect(g)}
+                            className={`btn-lift relative py-2 rounded-full text-sm font-medium border transition-colors duration-300
+                              bg-white/70 border-[#024c7d]/15 hover:bg-white/80 dark:bg-gray-900/55 dark:border-white/20 dark:hover:bg-gray-800/70
+                              ${godina === g ? 'text-white dark:text-[#024c7d]' : 'text-gray-700 dark:text-gray-300'}`}
+                          >
+                            {/* Oznaka izabrane godine klizi sa dugmeta na dugme. */}
+                            {godina === g && (
+                              <motion.span
+                                layoutId="godinaPill"
+                                className="absolute -inset-px rounded-full bg-[#024c7d] shadow-sm dark:bg-[#60c3ad]"
+                                transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                              />
+                            )}
+                            <span className="relative">{g}.</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
 
-                {/* Predmet */}
-                {godina && (
-                  <div
-                    key={godina}
-                    className={godinaDir > 0 ? 'month-in-next' : godinaDir < 0 ? 'month-in-prev' : undefined}
-                  >
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      Predmet
-                    </label>
-                    {loadingData ? (
-                      // Iste visine kao pretraga i lista ispod, da sadržaj ne
-                      // poskoči dok se godina učitava.
-                      <div className="space-y-1.5">
-                        <div className="h-10 rounded-xl bg-white/60 dark:bg-gray-800/68 animate-pulse" />
-                        <div className="h-44 rounded-xl bg-white/60 dark:bg-gray-800/68 animate-pulse" />
-                      </div>
-                    ) : odabraniPredmet ? (
-                      <div className="flex items-center justify-between rounded-xl border border-[#024c7d]/15 bg-white/70 px-3 py-2.5 dark:border-white/20 dark:bg-gray-900/65">
-                        <span className="text-sm text-gray-900 dark:text-gray-100 truncate">{odabraniPredmet}</span>
-                        <button
-                          onClick={() => { setGodinaDir(0); setOdabraniPredmet(''); setDostupniTermini([]); setPreporuka(null); setOdabranoPredavanje(null); setOdabraneVezbe(null) }}
-                          className="text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 shrink-0 ml-2 transition-colors"
-                        >
-                          Promeni
-                        </button>
-                      </div>
-                    ) : (
-                      // Pri promeni godine klizi ceo blok, pa lista nema svoj ulaz.
-                      <div className={`space-y-1.5 ${godinaDir ? '' : 'anim-up'}`}>
-                        <input
-                          type="text"
-                          value={predmetSearch}
-                          onChange={e => setPredmetSearch(e.target.value)}
-                          placeholder="Pretraži predmet..."
-                          className="w-full h-10 px-3 rounded-xl border border-[#024c7d]/15 dark:border-white/20 text-sm
-                                     text-gray-900 dark:text-gray-100 bg-white/70 dark:bg-gray-900/65
-                                     focus:outline-none focus:ring-2 focus:ring-[#024c7d] dark:focus:ring-[#60c3ad]
-                                     placeholder:text-gray-400 dark:placeholder:text-gray-500"
-                        />
-                        <div className="max-h-44 overflow-y-auto rounded-xl border border-[#024c7d]/15 dark:border-white/20 divide-y divide-[#024c7d]/10 dark:divide-white/10 bg-white/60 dark:bg-gray-900/55">
-                          {predmeti
-                            .filter(p => p.toLowerCase().includes(predmetSearch.toLowerCase()))
-                            .map(p => (
-                              <div
-                                key={p}
-                                onClick={() => handlePredmetSelect(p)}
-                                className="cursor-pointer px-3 py-2 text-sm text-gray-900 transition-colors hover:bg-white/70 dark:text-gray-100 dark:hover:bg-gray-800/65"
-                              >
-                                {p}
-                              </div>
-                            ))}
-                        </div>
+                    {/* Predmet */}
+                    {godina && (
+                      <div
+                        key={godina}
+                        className={godinaDir > 0 ? 'month-in-next' : godinaDir < 0 ? 'month-in-prev' : undefined}
+                      >
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                          Predmet
+                        </label>
+                        {loadingData ? (
+                          // Iste visine kao pretraga i lista ispod, da sadržaj ne
+                          // poskoči dok se godina učitava.
+                          <div className="space-y-1.5">
+                            <div className="h-10 rounded-xl bg-white/60 dark:bg-gray-800/68 animate-pulse" />
+                            <div className="h-44 rounded-xl bg-white/60 dark:bg-gray-800/68 animate-pulse" />
+                          </div>
+                        ) : odabraniPredmet ? (
+                          <div className="flex items-center justify-between rounded-xl border border-[#024c7d]/15 bg-white/70 px-3 py-2.5 dark:border-white/20 dark:bg-gray-900/65">
+                            <span className="text-sm text-gray-900 dark:text-gray-100 truncate">{odabraniPredmet}</span>
+                            <button
+                              onClick={() => { setGodinaDir(0); setOdabraniPredmet(''); setDostupniTermini([]); setPreporuka(null); setOdabranoPredavanje(null); setOdabraneVezbe(null) }}
+                              className="text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 shrink-0 ml-2 transition-colors"
+                            >
+                              Promeni
+                            </button>
+                          </div>
+                        ) : (
+                          // Pri promeni godine klizi ceo blok, pa lista nema svoj ulaz.
+                          <div className={`space-y-1.5 ${godinaDir ? '' : 'anim-up'}`}>
+                            <input
+                              type="text"
+                              value={predmetSearch}
+                              onChange={e => setPredmetSearch(e.target.value)}
+                              placeholder="Pretraži predmet..."
+                              className="w-full h-10 px-3 rounded-xl border border-[#024c7d]/15 dark:border-white/20 text-sm
+                                         text-gray-900 dark:text-gray-100 bg-white/70 dark:bg-gray-900/65
+                                         focus:outline-none focus:ring-2 focus:ring-[#024c7d] dark:focus:ring-[#60c3ad]
+                                         placeholder:text-gray-400 dark:placeholder:text-gray-500"
+                            />
+                            <div className="max-h-44 overflow-y-auto rounded-xl border border-[#024c7d]/15 dark:border-white/20 divide-y divide-[#024c7d]/10 dark:divide-white/10 bg-white/60 dark:bg-gray-900/55">
+                              {predmeti
+                                .filter(p => p.toLowerCase().includes(predmetSearch.toLowerCase()))
+                                .map(p => (
+                                  <div
+                                    key={p}
+                                    onClick={() => handlePredmetSelect(p)}
+                                    className="cursor-pointer px-3 py-2 text-sm text-gray-900 transition-colors hover:bg-white/70 dark:text-gray-100 dark:hover:bg-gray-800/65"
+                                  >
+                                    {p}
+                                  </div>
+                                ))}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
-                )}
+                </Expand>
 
                 {/* Dostupni termini */}
                 {dostupniTermini.length > 0 && (
