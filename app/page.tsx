@@ -418,17 +418,18 @@ function LandingPreview({ leaving }: { leaving: boolean }) {
 export default function OnboardingPage() {
   const router = useRouter()
 
-  // undefined: korisnik još nije birao, pa važi sačuvana godina (povratak
-  // preko ?edit=1 odmah otvara drugi korak). null: prvi korak, izbor godine.
-  const [year, setYear] = useState<number | null | undefined>(undefined)
-  const [steppedBack, setSteppedBack] = useState(false)
+  // null: korisnik još nije birao, pa važi sačuvana godina (povratak preko
+  // ?edit=1 odmah ima otključana polja).
+  const [year, setYear] = useState<number | null>(null)
   const [shareOpen, setShareOpen] = useState(false)
   const [leaving, setLeaving] = useState(false)
   const [program, setProgram] = useState<string | null>(null)
   const [lastName, setLastName] = useState<string | null>(null)
   const [data, setData] = useState<SemesterData | null>(null)
   const [programs, setPrograms] = useState<string[]>([])
-  const [loading, setLoading] = useState(false)
+  // Podaci godine nisu stigli. Ponovni tap na istu godinu (`attempt`) proba opet.
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [shareInput, setShareInput] = useState('')
   const [shareError, setShareError] = useState<string | null>(null)
@@ -452,7 +453,7 @@ export default function OnboardingPage() {
     })()
     : null
 
-  const selectedYear = year === undefined ? storedYear : year
+  const selectedYear = year ?? storedYear
   const selectedProgram = program ?? (isHydrated ? (saved.program.get() ?? '') : '')
   const enteredLastName = lastName ?? (isHydrated ? (saved.lastName.get() ?? '') : '')
 
@@ -534,7 +535,7 @@ export default function OnboardingPage() {
 
   useEffect(() => () => izadjiSaEkrana('pocetna'), [])
 
-  // Drugi korak vodi na /izborni - učitaj je unapred, da posle animacije
+  // Forma vodi na /izborni - učitaj je unapred, da posle animacije
   // odlaska ne bi bilo čekanja na mrežu. Samo kad je onboarding stvarno na
   // ekranu: godina izabrana sada, ili izmena podataka (?edit=1). Sačuvana
   // godina povratnog korisnika nije dovoljna - njega boot odmah preusmeri na
@@ -543,45 +544,42 @@ export default function OnboardingPage() {
   useEffect(() => {
     if (selectedYear === null) return
     const editing = new URLSearchParams(window.location.search).get('edit') === '1'
-    if (year !== undefined || editing) router.prefetch('/izborni')
+    if (year !== null || editing) router.prefetch('/izborni')
   }, [selectedYear, year, router])
 
-  // Učitaj JSON kad se odabere godina
+  // Učitaj JSON kad se odabere godina. Godine su stalno na ekranu, pa neko
+  // može brzo da pređe sa jedne na drugu: odgovor za staru godinu se tada
+  // odbacuje, da njene grupe ne bi ostale uz novu.
   useEffect(() => {
     if (!selectedYear) return
+    let stale = false
 
     fetch(`/data/${selectedYear}god.json`)
       .then(r => r.json())
       .then((d: SemesterData) => {
+        if (stale) return
         setData(d)
         setPrograms(getProgramsForYear(d))
-
       })
-      .catch(() => setError('Greška pri učitavanju podataka.'))
-      .finally(() => setLoading(false))
-  }, [selectedYear])
+      .catch(() => { if (!stale) setLoadFailed(true) })
+    return () => { stale = true }
+  }, [selectedYear, attempt])
 
-  function handleYearSelect(selectedYear: number) {
-    setYear(selectedYear)
-    setLoading(true)
-    setError(null)
+  // Smer i grupe zavise od godine, pa se sa njom brišu. Prezime ostaje.
+  function pickYear(n: number) {
+    if (n === selectedYear && !loadFailed) return
+    setYear(n)
+    setAttempt(a => a + 1)
+    setLoadFailed(false)
     setProgram('')
     setData(null)
+    clearOutcome()
   }
 
-  // Tap na godinu odmah vodi na korak 2. Kratko kašnjenje ostavlja vremena da
-  // se vidi da je pilula stisnuta pre prelaza.
-  function pickYear(n: number) {
-    setTimeout(() => {
-      handleYearSelect(n)
-      setShareOpen(false)
-    }, 140)
-  }
-
-  function goBack() {
-    setYear(null)
-    setSteppedBack(true)
+  // Greška i ponuđene grupe važe samo za podatke za koje su izračunate.
+  function clearOutcome() {
     setError(null)
+    setGroupChoices(null)
   }
 
   // Upisuje izbor u session (aktivni tab) + saved (trajno) i vodi na /izborni.
@@ -608,8 +606,7 @@ export default function OnboardingPage() {
 
   function handleSubmit() {
     if (!data || !enteredLastName.trim() || selectedYear === null) return
-    setError(null)
-    setGroupChoices(null)
+    clearOutcome()
 
     const raw = enteredLastName.trim()
     const program = selectedProgram || null
@@ -648,7 +645,7 @@ export default function OnboardingPage() {
   }
 
   // Početna prvo ode (kartica ulevo, pregled naniže), pa tek onda navigacija,
-  // gde /izborni ulazi zdesna - kao sledeći korak čarobnjaka. Uz "smanji
+  // gde /izborni ulazi zdesna - kao sledeći korak. Uz "smanji
   // pokrete" ide se odmah.
   function goToSubjects() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -670,16 +667,28 @@ export default function OnboardingPage() {
     router.push(`/deli?s=${code}`)
   }
 
+  // Smer, prezime i grupa se vide odmah, a otključaju se kad stignu podaci
+  // izabrane godine. Prezime ne zavisi od njih, pa može da se kuca čim je
+  // godina izabrana.
+  const yearPicked = selectedYear !== null
+  const ready = data !== null
+  // Šta piše u zaključanom polju: zašto još ne može da se bira.
+  const lockedText = !yearPicked ? 'Prvo izaberi godinu' : loadFailed ? 'Podaci nisu učitani' : 'Učitavanje...'
+
   const canSubmit =
-    selectedYear !== null &&
+    ready &&
     enteredLastName.trim().length > 1 &&
     selectedProgram !== '' &&
-    !loading &&
     !leaving
 
   const field =
     'h-10 px-3 rounded-xl border border-[#024c7d]/15 text-sm text-gray-900 dark:text-gray-100 bg-white/70 dark:bg-gray-900/65 dark:border-white/20 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#024c7d] dark:focus:ring-[#60c3ad] focus:border-transparent'
+  // Zaključano polje je bleđe, ali razlog u njemu mora da se pročita.
+  const lockable =
+    'transition-colors duration-200 disabled:cursor-not-allowed disabled:border-dashed disabled:bg-white/30 disabled:text-gray-500 disabled:opacity-100 disabled:placeholder-gray-500 dark:disabled:bg-gray-900/30 dark:disabled:text-gray-400 dark:disabled:placeholder-gray-400'
   const label = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2'
+  const errorBox =
+    'rounded-xl border border-red-200/70 bg-red-50/80 px-3 py-2 text-sm text-red-600 dark:border-red-900/50 dark:bg-red-950/50 dark:text-red-300'
   const primary =
     'bg-[#024c7d] text-white hover:bg-[#013d6a] dark:bg-[#60c3ad] dark:text-[#024c7d] dark:hover:bg-[#4db3a0]'
   const primaryDisabled = 'bg-white/60 text-gray-400 cursor-not-allowed dark:bg-gray-800/68 dark:text-gray-500'
@@ -688,9 +697,9 @@ export default function OnboardingPage() {
   const mozeOtkaz = isHydrated && !!saved.group.get() && new URLSearchParams(window.location.search).get('edit') === '1'
 
   return (
-    // Na telefonu kartica i pregled zajedno pune tačno prvi ekran (100dvh bez
-    // safe-area pojaseva koje body oduzima paddingom, pa minus gornji padding),
-    // a footer je ispod. Na desktopu stoje jedno pored drugog.
+    // Na telefonu kartica sa izborom puni prvi ekran (100dvh bez safe-area
+    // pojaseva koje body oduzima paddingom, pa minus gornji padding), a
+    // pregled i footer su ispod nje. Na desktopu stoje jedno pored drugog.
     <main data-onboarding className="relative flex min-h-[calc(100dvh-var(--safe-y))] flex-col px-4 pt-5 pb-5 lg:px-14 lg:pt-0 lg:pb-6">
       <div className="flex min-h-[calc(100dvh-var(--safe-y)-20px)] flex-col gap-6 lg:mx-auto lg:grid lg:min-h-0 lg:w-full lg:max-w-[1360px] lg:flex-1 lg:grid-cols-[440px_minmax(0,1fr)] lg:items-center lg:gap-16 lg:pt-12">
         <div className={`flex shrink-0 flex-col gap-3 ${leaving ? 'leave-left' : ''}`}>
@@ -713,7 +722,7 @@ export default function OnboardingPage() {
             {/* U periodu čekanja FON-ovog rasporeda još nema, pa bi ova
                 napomena samo gurala poruku o tome naniže. */}
             {!pending && (
-              <p className="mb-8 flex items-start gap-1.5 text-xs text-pretty text-gray-500 lg:mb-10 lg:gap-2 lg:text-[13px] lg:leading-[18px] dark:text-gray-400">
+              <p className="mb-6 flex items-start gap-1.5 text-xs text-pretty text-gray-500 lg:mb-8 lg:gap-2 lg:text-[13px] lg:leading-[18px] dark:text-gray-400">
                 <svg {...ICON} aria-hidden="true" className="mt-px size-3.5 shrink-0 text-[#60c3ad] lg:size-[15px]">
                   <circle cx="12" cy="12" r="9" />
                   <path d="m8.5 12.5 2.5 2.5 4.5-5" />
@@ -722,34 +731,155 @@ export default function OnboardingPage() {
               </p>
             )}
 
-            {/* Koraci se renderuju uslovno da bi se ulazne animacije pokrenule
-                pri svakoj promeni koraka (animacija ide na montiranje). */}
+            {/* Ceo izbor je na jednom ekranu: godina, pa smer i prezime, ili
+                odmah grupa. Šta zavisi od godine stoji zaključano dok se ona
+                ne izabere, da se unapred vidi šta sve treba. */}
             {pending ? (
               <WaitingForSchedule pending={pending} savedGroup={isHydrated ? saved.group.get() : null} />
-            ) : selectedYear === null ? (
-              // Pri prvom učitavanju bez animacije, samo pri povratku sa koraka 2.
-              <div className={steppedBack ? 'anim-up' : undefined} style={{ animationDuration: '0.4s' }}>
-                <p id="godina-label" className="mb-3 text-sm font-medium text-gray-700 lg:text-[15px] lg:leading-[22px] dark:text-gray-300">
-                  Izaberi godinu studija
+            ) : (
+              <div>
+                <p id="godina-label" className={label}>
+                  Godina studija
                 </p>
-                <div role="group" aria-labelledby="godina-label" className="grid grid-cols-4 gap-2">
+                <div role="group" aria-labelledby="godina-label" className="mb-5 grid grid-cols-4 gap-2">
                   {[1, 2, 3, 4].map(y => (
                     <button
                       key={y}
                       type="button"
+                      aria-pressed={selectedYear === y}
+                      aria-label={`${y}. godina`}
                       onClick={() => pickYear(y)}
-                      className="btn-lift rounded-full border border-[#024c7d]/15 bg-white/70 py-2 text-sm font-medium text-gray-700 hover:bg-white/90 lg:py-[13px] lg:text-base lg:leading-[22px] dark:border-white/20 dark:bg-gray-900/55 dark:text-gray-300 dark:hover:bg-gray-800/70"
+                      className={`btn-lift h-10 rounded-full border text-sm font-medium lg:text-base ${
+                        selectedYear === y
+                          ? `border-transparent ${primary}`
+                          : 'border-[#024c7d]/15 bg-white/70 text-gray-700 hover:bg-white/90 dark:border-white/20 dark:bg-gray-900/55 dark:text-gray-300 dark:hover:bg-gray-800/70'
+                      }`}
                     >
                       {y}.
                     </button>
                   ))}
                 </div>
 
+                {loadFailed && (
+                  <p role="alert" className={`mb-5 ${errorBox}`}>
+                    Podaci za {selectedYear}. godinu nisu učitani. Proveri internet, pa dodirni godinu ponovo.
+                  </p>
+                )}
+
+                <label htmlFor="program" className={label}>
+                  Studijski program
+                </label>
+                <select
+                  id="program"
+                  value={ready ? selectedProgram : ''}
+                  disabled={!ready}
+                  onChange={e => { setProgram(e.target.value); clearOutcome() }}
+                  className={`mb-4 w-full ${field} ${lockable}`}
+                >
+                  <option value="">{ready ? 'Izaberi program...' : lockedText}</option>
+                  {ready && programs.map(p => (
+                    <option key={p} value={p}>{p}</option>
+                  ))}
+                </select>
+
+                <label htmlFor="prezime" className={label}>
+                  Prezime
+                </label>
+                <input
+                  id="prezime"
+                  type="text"
+                  autoComplete="family-name"
+                  enterKeyHint="go"
+                  value={enteredLastName}
+                  disabled={!yearPicked}
+                  onChange={e => { setLastName(e.target.value); clearOutcome() }}
+                  onKeyDown={e => e.key === 'Enter' && canSubmit && handleSubmit()}
+                  placeholder={yearPicked ? 'npr. Petrović' : lockedText}
+                  className={`mb-5 w-full ${field} ${lockable}`}
+                />
+
+                {groupChoices && (
+                  <div className="anim-up mb-4 rounded-xl border border-[#024c7d]/15 bg-white/70 p-3 dark:border-white/15 dark:bg-gray-900/60">
+                    <p className="mb-2.5 text-sm text-pretty text-gray-700 dark:text-gray-300">
+                      {new Set(groupChoices.map(c => c.lastName)).size > 1
+                        ? 'Grupa zavisi od kvačica u prezimenu. Kako se piše tvoje?'
+                        : 'Po FON-ovom spisku tvoje prezime spada u više grupa. Izaberi svoju:'}
+                    </p>
+                    <div className="flex flex-col gap-2">
+                      {groupChoices.map(c => (
+                        <button
+                          key={c.group}
+                          type="button"
+                          onClick={() => finishWithGroup(c.group, c.lastName)}
+                          className="btn-lift flex items-center justify-between rounded-lg border border-[#024c7d]/15 px-3 py-2 text-left text-sm hover:bg-white dark:border-white/15 dark:hover:bg-gray-800/70"
+                        >
+                          <span className="font-medium text-gray-900 dark:text-gray-100">{c.lastName}</span>
+                          <span className="text-xs text-gray-500 dark:text-gray-400">
+                            grupa {c.group}
+                            {data?.groups[c.group] && ` (${formatRange(data.groups[c.group].range)})`}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {error && <p role="alert" className={`mb-4 ${errorBox}`}>{error}</p>}
+
+                <button
+                  type="button"
+                  onClick={handleSubmit}
+                  disabled={!canSubmit}
+                  className={`btn-lift w-full rounded-xl py-3 text-sm font-medium ${canSubmit ? primary : primaryDisabled}`}
+                >
+                  Izaberi predmete
+                </button>
+
+                {/* Drugi put do istog cilja: ko zna grupu, ne treba mu ni smer
+                    ni prezime. Izbor odmah vodi dalje. */}
+                <div className="my-4 flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+                  <span className="h-px flex-1 bg-[#024c7d]/12 dark:bg-white/15" />
+                  ili
+                  <span className="h-px flex-1 bg-[#024c7d]/12 dark:bg-white/15" />
+                </div>
+                <label htmlFor="grupa" className={label}>
+                  Grupa, ako je već znaš
+                </label>
+                <select
+                  id="grupa"
+                  // Nova godina ima druge grupe, pa polje kreće ispočetka.
+                  key={selectedYear}
+                  disabled={!ready || leaving}
+                  onChange={e => {
+                    const groupId = e.target.value
+                    if (!groupId || !data || selectedYear === null) return
+                    commitSelection(groupId, {
+                      year: selectedYear,
+                      program: selectedProgram,
+                      lastName: enteredLastName.trim(),
+                      sessionLastName: enteredLastName.trim() || groupId,
+                      semester: data.semester,
+                      manual: true,
+                    })
+                    goToSubjects()
+                  }}
+                  className={`w-full ${field} ${lockable}`}
+                >
+                  <option value="">{ready ? 'Izaberi grupu...' : lockedText}</option>
+                  {data && Object.entries(data.groups)
+                    .sort(([a], [b]) => a.localeCompare(b, 'sr', { numeric: true, sensitivity: 'base' }))
+                    .map(([id, g]) => (
+                      <option key={id} value={id}>
+                        {id} - {g.program} ({formatRange(g.range)})
+                      </option>
+                    ))}
+                </select>
+
                 {/* Nalepi deljeni link - koristi se npr. posle instalacije PWA
                     (iOS home screen app ima odvojen storage od Safarija) */}
-                <div className="mt-7 border-t border-[#024c7d]/12 pt-5 lg:mt-9 lg:pt-6 dark:border-white/15">
+                <div className="mt-5">
                   {shareOpen ? (
-                    <div className="anim-up mt-3" style={{ animationDuration: '0.35s' }}>
+                    <div className="anim-up" style={{ animationDuration: '0.35s' }}>
                       <div className="flex gap-2">
                         <input
                           type="text"
@@ -789,146 +919,6 @@ export default function OnboardingPage() {
                     </p>
                   )}
                 </div>
-              </div>
-            ) : (
-              <div>
-                <div className="anim-left mb-4 flex items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={goBack}
-                    aria-label="Nazad na godinu"
-                    className={`btn-lift flex size-9 items-center justify-center rounded-full text-gray-600 dark:text-gray-300 ${GLASS}`}
-                  >
-                    <svg {...ICON} aria-hidden="true" className="size-4 opacity-80">
-                      <path d="M19 12H5" />
-                      <path d="m12 19-7-7 7-7" />
-                    </svg>
-                  </button>
-                  <span
-                    className="anim-pop rounded-full border border-[#024c7d]/15 bg-[#024c7d]/8 px-3 py-1 text-sm font-semibold text-[#024c7d] dark:border-white/15 dark:bg-white/10 dark:text-[#60c3ad]"
-                    style={{ animationDelay: '40ms' }}
-                  >
-                    {selectedYear}. godina
-                  </span>
-                </div>
-
-                <label htmlFor="program" className={`anim-up ${label}`} style={{ animationDelay: '80ms' }}>
-                  Studijski program
-                </label>
-                {loading ? (
-                  <div
-                    className="anim-up mb-5 h-10 rounded-xl bg-white/60 dark:bg-gray-800/68 animate-pulse"
-                    style={{ animationDelay: '110ms' }}
-                  />
-                ) : (
-                  <select
-                    id="program"
-                    value={selectedProgram}
-                    onChange={e => setProgram(e.target.value)}
-                    className={`anim-up mb-5 w-full ${field}`}
-                    style={{ animationDelay: '110ms' }}
-                  >
-                    <option value="">Izaberi program...</option>
-                    {programs.map(p => (
-                      <option key={p} value={p}>{p}</option>
-                    ))}
-                  </select>
-                )}
-
-                <label htmlFor="prezime" className={`anim-up ${label}`} style={{ animationDelay: '170ms' }}>
-                  Prezime
-                </label>
-                <input
-                  id="prezime"
-                  type="text"
-                  value={enteredLastName}
-                  onChange={e => { setLastName(e.target.value); setGroupChoices(null) }}
-                  onKeyDown={e => e.key === 'Enter' && canSubmit && handleSubmit()}
-                  placeholder="npr. Petrović"
-                  className={`anim-up mb-5 w-full ${field}`}
-                  style={{ animationDelay: '200ms' }}
-                />
-
-                {groupChoices && (
-                  <div className="anim-up mb-4 rounded-xl border border-[#024c7d]/15 bg-white/70 p-3 dark:border-white/15 dark:bg-gray-900/60">
-                    <p className="mb-2.5 text-sm text-pretty text-gray-700 dark:text-gray-300">
-                      {new Set(groupChoices.map(c => c.lastName)).size > 1
-                        ? 'Grupa zavisi od kvačica u prezimenu. Kako se piše tvoje?'
-                        : 'Po FON-ovom spisku tvoje prezime spada u više grupa. Izaberi svoju:'}
-                    </p>
-                    <div className="flex flex-col gap-2">
-                      {groupChoices.map(c => (
-                        <button
-                          key={c.group}
-                          type="button"
-                          onClick={() => finishWithGroup(c.group, c.lastName)}
-                          className="btn-lift flex items-center justify-between rounded-lg border border-[#024c7d]/15 px-3 py-2 text-left text-sm hover:bg-white dark:border-white/15 dark:hover:bg-gray-800/70"
-                        >
-                          <span className="font-medium text-gray-900 dark:text-gray-100">{c.lastName}</span>
-                          <span className="text-xs text-gray-500 dark:text-gray-400">
-                            grupa {c.group}
-                            {data?.groups[c.group] && ` (${formatRange(data.groups[c.group].range)})`}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Greška */}
-                {error && (
-                  <p className="mb-4 rounded-xl border border-red-200/70 bg-red-50/80 px-3 py-2 text-sm text-red-600 dark:border-red-900/50 dark:bg-red-950/50 dark:text-red-300">
-                    {error}
-                  </p>
-                )}
-
-                {/* Ulazna animacija je na omotaču: `anim-up` ostavlja transform
-                    na elementu i pregazio bi podizanje i pritisak (btn-lift). */}
-                <div className="anim-up" style={{ animationDelay: '250ms' }}>
-                  <button
-                    type="button"
-                    onClick={handleSubmit}
-                    disabled={!canSubmit}
-                    className={`btn-lift w-full rounded-xl py-3 text-sm font-medium ${canSubmit ? primary : primaryDisabled}`}
-                  >
-                    Izaberi predmete
-                  </button>
-                </div>
-
-                {/* Fallback - ručni odabir grupe */}
-                {data && (
-                  <div className="mt-6 border-t border-[#024c7d]/15 pt-6 dark:border-white/20">
-                    <p className="text-xs text-gray-400 dark:text-gray-500 text-center mb-3">
-                      Znaš svoju grupu? Odaberi direktno
-                    </p>
-                    <select
-                      aria-label="Grupa"
-                      onChange={e => {
-                        if (!e.target.value) return
-                        const groupId = e.target.value
-                        commitSelection(groupId, {
-                          year: selectedYear,
-                          program: selectedProgram,
-                          lastName: enteredLastName.trim(),
-                          sessionLastName: enteredLastName.trim() || groupId,
-                          semester: data.semester,
-                          manual: true,
-                        })
-                        goToSubjects()
-                      }}
-                      className={`w-full ${field}`}
-                    >
-                      <option value="">Odaberi grupu...</option>
-                      {Object.entries(data.groups)
-                        .sort(([a], [b]) => a.localeCompare(b, 'sr', { numeric: true, sensitivity: 'base' }))
-                        .map(([id, g]) => (
-                          <option key={id} value={id}>
-                            {id} - {g.program} ({formatRange(g.range)})
-                          </option>
-                        ))}
-                    </select>
-                  </div>
-                )}
               </div>
             )}
           </div>
