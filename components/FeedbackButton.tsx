@@ -127,8 +127,8 @@ export default function FeedbackButton({ className = '' }: { className?: string 
         className={`w-full max-w-sm rounded-[1.75rem] p-6 ring-1 ring-[#024c7d]/15 dark:ring-white/15 ${GLASS}`}
       >
         {status === 'sent' ? (
-          <div className="text-center">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-500/15 text-green-600 dark:text-green-400">
+          <div className="anim-up text-center">
+            <span className="anim-pop mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-500/15 text-green-600 dark:text-green-400">
               ✓
             </span>
             <h2 className="mt-3 text-base font-semibold text-gray-900 dark:text-gray-100">Hvala!</h2>

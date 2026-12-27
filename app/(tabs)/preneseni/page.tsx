@@ -12,6 +12,7 @@ import { TabPrekidac } from '@/components/Navigacija'
 import { IconHidden, IconClock, IconPomeri } from '@/components/Ikone'
 import OfflineNotice from '@/components/OfflineNotice'
 import Expand from '@/components/Expand'
+import SklopiviRed from '@/components/SklopiviRed'
 import MiniWeek from '@/components/MiniWeek'
 import PomeriTermin from '@/components/PomeriTermin'
 import { najboljiPar, razlogPoSablonu, type Par } from '@/lib/predlog'
@@ -95,22 +96,6 @@ function terminKeys(list: ScheduleEntry[]): string[] {
     seen[base] = (seen[base] ?? 0) + 1
     return `${base}#${seen[base]}`
   })
-}
-
-// Red liste koji se pri brisanju skupi i izbledi, a ostali se pomere na mesto.
-function AnimatedRow({ children }: { children: React.ReactNode }) {
-  return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, height: 0 }}
-      animate={{ opacity: 1, height: 'auto' }}
-      exit={{ opacity: 0, height: 0 }}
-      transition={{ duration: 0.25, ease: [0.2, 0.7, 0.2, 1] }}
-      className="overflow-hidden"
-    >
-      {children}
-    </motion.div>
-  )
 }
 
 // Predlog: izabrani termini (već čekirani u listi) i razlog; `pise` dok AI
@@ -425,12 +410,20 @@ export default function PreneseniPage() {
                   onClick={() => postaviTemu(t)}
                   aria-label={naziv}
                   aria-pressed={tema === t}
-                  className={`no-hover-lift flex h-8 w-8 items-center justify-center rounded-full transition-colors
+                  className={`no-hover-lift relative flex h-8 w-8 items-center justify-center rounded-full transition-colors
                     ${tema === t
-                      ? 'bg-white text-gray-900 shadow-[0_1px_3px_rgba(0,0,0,0.12)] dark:bg-gray-600 dark:text-white'
+                      ? 'text-gray-900 dark:text-white'
                       : 'text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300'}`}
                 >
-                  <Icon className="h-4 w-4" />
+                  {/* Podloga klizi do izabrane teme, kao u ostalim prekidačima. */}
+                  {tema === t && (
+                    <motion.span
+                      layoutId="tema-podloga"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      className="absolute inset-0 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.12)] dark:bg-gray-600"
+                    />
+                  )}
+                  <Icon className="relative h-4 w-4" />
                 </button>
               ))}
             </div>
@@ -491,7 +484,7 @@ export default function PreneseniPage() {
                 <div className="mx-3 max-h-64 divide-y divide-[#024c7d]/10 overflow-y-auto border-t border-[#024c7d]/10 dark:divide-white/10 dark:border-white/10">
                   <AnimatePresence initial={false}>
                     {mojiTermini.map(e => (
-                      <AnimatedRow key={entryKey(e)}>
+                      <SklopiviRed key={entryKey(e)}>
                         <div className="flex items-center gap-1 py-1.5">
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-medium text-gray-900 dark:text-gray-100">{e.subject}</p>
@@ -514,7 +507,7 @@ export default function PreneseniPage() {
                             <IconHidden className="h-[18px] w-[18px]" />
                           </button>
                         </div>
-                      </AnimatedRow>
+                      </SklopiviRed>
                     ))}
                   </AnimatePresence>
                 </div>
@@ -529,7 +522,7 @@ export default function PreneseniPage() {
               <div className={GRUPA_OKVIR}>
                 <AnimatePresence initial={false}>
                   {extraTermini.map((e, i) => (
-                    <AnimatedRow key={extraKeys[i]}>
+                    <SklopiviRed key={extraKeys[i]}>
                       <div className={GRUPA_RED}>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
@@ -546,7 +539,7 @@ export default function PreneseniPage() {
                           Ukloni
                         </button>
                       </div>
-                    </AnimatedRow>
+                    </SklopiviRed>
                   ))}
                 </AnimatePresence>
               </div>
@@ -572,7 +565,7 @@ export default function PreneseniPage() {
               <div className={GRUPA_OKVIR}>
                 <AnimatePresence initial={false}>
                   {hiddenTermini.map((e, i) => (
-                    <AnimatedRow key={hiddenKeys[i]}>
+                    <SklopiviRed key={hiddenKeys[i]}>
                       <div className={GRUPA_RED}>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
@@ -589,7 +582,7 @@ export default function PreneseniPage() {
                           Vrati
                         </button>
                       </div>
-                    </AnimatedRow>
+                    </SklopiviRed>
                   ))}
                 </AnimatePresence>
               </div>
@@ -603,7 +596,7 @@ export default function PreneseniPage() {
               <div className={GRUPA_OKVIR}>
                 <AnimatePresence initial={false}>
                   {pomereni.map((p, i) => (
-                    <AnimatedRow key={entryKey(p.od)}>
+                    <SklopiviRed key={entryKey(p.od)}>
                       <div className={GRUPA_RED}>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
@@ -620,7 +613,7 @@ export default function PreneseniPage() {
                           Vrati
                         </button>
                       </div>
-                    </AnimatedRow>
+                    </SklopiviRed>
                   ))}
                 </AnimatePresence>
               </div>
@@ -876,79 +869,89 @@ export default function PreneseniPage() {
             </button>
           )}
 
-          {/* Preporuka: termini su već čekirani u listi, ovde samo šta i zašto. */}
-          {preporuka && (
-            <div className={`anim-up rounded-xl p-4 ${GLASS}`}>
-              <div className="space-y-1 text-sm font-medium text-gray-900 dark:text-gray-100">
-                {[preporuka.p, preporuka.v].filter((e): e is ScheduleEntry => !!e).map(e => (
-                  <p key={`${e.type_short}-${e.day}-${e.start}`}>
-                    {e.type_short === 'P' ? 'Predavanje' : 'Vežbe'}: {e.day} {SLOT_LABEL[e.start] ?? `${e.start}-${e.end}`}
-                    <span className="font-normal text-gray-500 dark:text-gray-400"> · {sala(e.room)}</span>
-                  </p>
-                ))}
-              </div>
-              <div className="mt-2 border-t border-gray-100 pt-2 dark:border-gray-700">
-                {preporuka.pise ? (
-                  <div className="space-y-1.5 py-0.5" aria-label="Piše se razlog">
-                    <div className="h-2.5 w-full rounded bg-gray-200/80 animate-pulse dark:bg-white/10" />
-                    <div className="h-2.5 w-2/3 rounded bg-gray-200/80 animate-pulse dark:bg-white/10" />
+          {/* Predlog i mala nedelja se rašire i skupe, da dugme ispod njih ne skoči.
+              -mx-6/px-6: isecanje dok se šire ide do ivica kartice, pa ne dira senku. */}
+          {dostupniTermini.length > 0 && (
+            <div>
+              <div className="-mx-6">
+                {/* Preporuka: termini su već čekirani u listi, ovde samo šta i zašto. */}
+                <Expand open={!!preporuka} className="px-6 pb-5">
+                  {preporuka && (
+                    <div className={`rounded-xl p-4 ${GLASS}`}>
+                      <div className="space-y-1 text-sm font-medium text-gray-900 dark:text-gray-100">
+                        {[preporuka.p, preporuka.v].filter((e): e is ScheduleEntry => !!e).map(e => (
+                          <p key={`${e.type_short}-${e.day}-${e.start}`}>
+                            {e.type_short === 'P' ? 'Predavanje' : 'Vežbe'}: {e.day} {SLOT_LABEL[e.start] ?? `${e.start}-${e.end}`}
+                            <span className="font-normal text-gray-500 dark:text-gray-400"> · {sala(e.room)}</span>
+                          </p>
+                        ))}
+                      </div>
+                      <div className="mt-2 border-t border-gray-100 pt-2 dark:border-gray-700">
+                        {preporuka.pise ? (
+                          <div className="space-y-1.5 py-0.5" aria-label="Piše se razlog">
+                            <div className="h-2.5 w-full rounded bg-gray-200/80 animate-pulse dark:bg-white/10" />
+                            <div className="h-2.5 w-2/3 rounded bg-gray-200/80 animate-pulse dark:bg-white/10" />
+                          </div>
+                        ) : (
+                          <p className="anim-up text-xs text-gray-500 dark:text-gray-400">{preporuka.razlog}</p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </Expand>
+
+                {/* Kako izabrani termini staju u raspored - i kad se bira ručno. */}
+                <Expand open={!!(odabranoPredavanje || odabraneVezbe)} className="px-6 pb-5">
+                  <div className={`rounded-xl p-3 ${GLASS}`}>
+                    <MiniWeek
+                      current={vidljiviRaspored}
+                      picks={[odabranoPredavanje, odabraneVezbe].filter((e): e is ScheduleEntry => !!e)}
+                    />
                   </div>
-                ) : (
-                  <p className="anim-up text-xs text-gray-500 dark:text-gray-400">{preporuka.razlog}</p>
-                )}
+                </Expand>
               </div>
+
+              {/* Dodaj u raspored */}
+              {(trebaPredavanje || trebaVezbe) && (
+                <button
+                  onClick={() => {
+                    const group = session.group.get() ?? ''
+                    const extra = byGroup.extra(group).get()
+                    const zaDodavanje = [odabranoPredavanje, odabraneVezbe].filter(Boolean) as ScheduleEntry[]
+
+                    for (const termin of zaDodavanje) {
+                      const exists = extra.some(e =>
+                        e.subject === termin.subject &&
+                        e.day === termin.day &&
+                        e.start === termin.start &&
+                        e.type_short === termin.type_short &&
+                        e.room === termin.room
+                      )
+                      // Uz termin se pamti godina, da bi pratio FON-ove izmene (lib/dodatiTermini).
+                      if (!exists) {
+                        extra.push({ ...termin, godina: godina ?? undefined })
+                      }
+                    }
+
+                    byGroup.extra(group).set(extra)
+                    setExtraTermini(extra)
+                    void refreshTrenutniRaspored(extra)
+                    setDodato(true)
+                    setOdabranoPredavanje(null)
+                    setOdabraneVezbe(null)
+                  }}
+                  disabled={!canAdd}
+                className={`btn-lift w-full rounded-xl py-2.5 text-sm font-medium ${dodato ? 'anim-bump' : ''}
+          ${dodato
+                      ? 'bg-green-100 text-green-800 cursor-default dark:bg-green-950/50 dark:text-green-300'
+                      : canAdd
+                        ? 'bg-[#024c7d] text-white hover:bg-[#013d6a] dark:bg-[#60c3ad] dark:text-[#024c7d] dark:hover:bg-[#4db3a0]'
+                        : 'bg-white/60 text-gray-400 cursor-not-allowed dark:bg-gray-800/68 dark:text-gray-500'}`}
+                >
+                  {dodato ? '✓ Dodato u raspored' : 'Dodaj odabrane termine u raspored'}
+                </button>
+              )}
             </div>
-          )}
-
-          {/* Kako izabrani termini staju u raspored - i kad se bira ručno. */}
-          {(odabranoPredavanje || odabraneVezbe) && (
-            <div className={`anim-up rounded-xl p-3 ${GLASS}`}>
-              <MiniWeek
-                current={vidljiviRaspored}
-                picks={[odabranoPredavanje, odabraneVezbe].filter((e): e is ScheduleEntry => !!e)}
-              />
-            </div>
-          )}
-
-          {/* Dodaj u raspored */}
-          {(trebaPredavanje || trebaVezbe) && (
-            <button
-              onClick={() => {
-                const group = session.group.get() ?? ''
-                const extra = byGroup.extra(group).get()
-                const zaDodavanje = [odabranoPredavanje, odabraneVezbe].filter(Boolean) as ScheduleEntry[]
-
-                for (const termin of zaDodavanje) {
-                  const exists = extra.some(e =>
-                    e.subject === termin.subject &&
-                    e.day === termin.day &&
-                    e.start === termin.start &&
-                    e.type_short === termin.type_short &&
-                    e.room === termin.room
-                  )
-                  // Uz termin se pamti godina, da bi pratio FON-ove izmene (lib/dodatiTermini).
-                  if (!exists) {
-                    extra.push({ ...termin, godina: godina ?? undefined })
-                  }
-                }
-
-                byGroup.extra(group).set(extra)
-                setExtraTermini(extra)
-                void refreshTrenutniRaspored(extra)
-                setDodato(true)
-                setOdabranoPredavanje(null)
-                setOdabraneVezbe(null)
-              }}
-              disabled={!canAdd}
-            className={`btn-lift w-full rounded-xl py-2.5 text-sm font-medium ${dodato ? 'anim-bump' : ''}
-      ${dodato
-                  ? 'bg-green-100 text-green-800 cursor-default dark:bg-green-950/50 dark:text-green-300'
-                  : canAdd
-                    ? 'bg-[#024c7d] text-white hover:bg-[#013d6a] dark:bg-[#60c3ad] dark:text-[#024c7d] dark:hover:bg-[#4db3a0]'
-                    : 'bg-white/60 text-gray-400 cursor-not-allowed dark:bg-gray-800/68 dark:text-gray-500'}`}
-            >
-              {dodato ? '✓ Dodato u raspored' : 'Dodaj odabrane termine u raspored'}
-            </button>
           )}
 
         </div>

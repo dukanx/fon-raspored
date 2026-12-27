@@ -99,7 +99,8 @@ export default function BottomNav() {
           })}
         </div>
 
-        {/* Izmena je sporedna: odvojeno okruglo dugme, bez natpisa. */}
+        {/* Izmena je sporedna: odvojeno okruglo dugme, bez natpisa. Oznaka
+            izabranog je ista kao kod tabova, pa pređe sa taba na dugme. */}
         <button
           onClick={() => idi(IZMENA.href)}
           aria-label={IZMENA.short}
@@ -112,7 +113,11 @@ export default function BottomNav() {
           }`}
         >
           {pathname === IZMENA.href && (
-            <span className="absolute inset-1.5 rounded-full bg-[#024c7d]/20 dark:bg-[#60c3ad]/25" />
+            <motion.span
+              layoutId="navPill"
+              className="absolute inset-1.5 rounded-full bg-[#024c7d]/20 dark:bg-[#60c3ad]/25"
+              transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+            />
           )}
           <IZMENA.Icon className={`relative transition-all duration-300 ${isCompact ? 'h-[18px] w-[18px]' : 'h-5 w-5'}`} />
         </button>
