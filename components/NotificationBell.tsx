@@ -12,43 +12,9 @@ import {
 } from '@/lib/push'
 import { zabeleziRadnju } from '@/lib/statistikaEkrana'
 import Modal from './Modal'
+import { IconBell, IconBellFilled, IconCalendar, IconClock } from './Ikone'
 
 const GLASS = 'liquid-glass'
-
-type IconProps = React.SVGProps<SVGSVGElement>
-const baseIcon = (p: IconProps) => ({
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.75,
-  strokeLinecap: 'round' as const,
-  strokeLinejoin: 'round' as const,
-  ...p,
-})
-const IconBellOutline = (p: IconProps) => (
-  <svg {...baseIcon(p)}>
-    <path d="M6 9a6 6 0 0 1 12 0v.75a8.97 8.97 0 0 0 2.31 6.02c.3.33.06.86-.38.98A23.85 23.85 0 0 1 12 18a23.85 23.85 0 0 1-7.93-1.25c-.44-.12-.68-.65-.38-.98A8.97 8.97 0 0 0 6 9.75Z" />
-    <path d="M9.5 20a2.5 2.5 0 0 0 5 0" />
-  </svg>
-)
-const IconBellFilled = (p: IconProps) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" {...p}>
-    <path d="M6 9a6 6 0 0 1 12 0v.75a8.97 8.97 0 0 0 2.31 6.02c.3.33.06.86-.38.98A23.85 23.85 0 0 1 12 18a23.85 23.85 0 0 1-7.93-1.25c-.44-.12-.68-.65-.38-.98A8.97 8.97 0 0 0 6 9.75Z" />
-    <path d="M9.5 20a2.5 2.5 0 0 0 5 0" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" fill="none" />
-  </svg>
-)
-const IconCalendar = (p: IconProps) => (
-  <svg {...baseIcon(p)}>
-    <rect x="3" y="5" width="18" height="16" rx="2.5" />
-    <path d="M3 10h18M8 3v4M16 3v4" />
-  </svg>
-)
-const IconClock = (p: IconProps) => (
-  <svg {...baseIcon(p)}>
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 7.5V12l3 2" />
-  </svg>
-)
 
 // Kompaktno ikonica-dugme. Klik ne (od)prijavljuje odmah - otvara popup sa
 // istim objašnjenjem kao NotificationIntro (prvi-put modal) plus dugme za
@@ -124,7 +90,7 @@ export default function NotificationBell({ className = '' }: { className?: strin
     return (
       <div className={className}>
         <button onClick={() => { setShowIOSModal(true); zabeleziRadnju('notifikacije-meni') }} aria-label="Uključi notifikacije" className={btnClass(false)}>
-          <IconBellOutline className="h-[18px] w-[18px]" />
+          <IconBell className="h-[18px] w-[18px]" />
         </button>
 
         <Modal
@@ -134,7 +100,7 @@ export default function NotificationBell({ className = '' }: { className?: strin
           className="w-full max-w-xs rounded-2xl border border-white/75 bg-white/92 p-5 shadow-xl backdrop-blur-2xl dark:border-white/15 dark:bg-gray-900/90"
         >
           <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3 flex items-center gap-1.5">
-            <IconBellOutline className="h-4 w-4" /> Notifikacije na iPhone-u
+            <IconBell className="h-4 w-4" /> Notifikacije na iPhone-u
           </h3>
           <ol className="text-xs text-gray-600 dark:text-gray-300 space-y-1.5 list-decimal list-inside">
             <li>Klikni <span className="font-medium">Share</span> u Safariju.</li>
@@ -159,7 +125,7 @@ export default function NotificationBell({ className = '' }: { className?: strin
     return (
       <div className={className}>
         <button onClick={() => { setShowIOSModal(true); zabeleziRadnju('notifikacije-meni') }} aria-label="Notifikacije" className={btnClass(false)}>
-          <IconBellOutline className="h-[18px] w-[18px]" />
+          <IconBell className="h-[18px] w-[18px]" />
         </button>
 
         <Modal
@@ -169,7 +135,7 @@ export default function NotificationBell({ className = '' }: { className?: strin
           className="w-full max-w-xs rounded-2xl border border-white/75 bg-white/92 p-5 shadow-xl backdrop-blur-2xl dark:border-white/15 dark:bg-gray-900/90"
         >
           <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-2 flex items-center gap-1.5">
-            <IconBellOutline className="h-4 w-4" /> Notifikacije
+            <IconBell className="h-4 w-4" /> Notifikacije
           </h3>
           <p className="text-xs text-gray-600 dark:text-gray-300">
             {isAndroid
@@ -195,7 +161,7 @@ export default function NotificationBell({ className = '' }: { className?: strin
         aria-pressed={subscribed}
         className={btnClass(subscribed)}
       >
-        {subscribed ? <IconBellFilled className="h-[18px] w-[18px]" /> : <IconBellOutline className="h-[18px] w-[18px]" />}
+        {subscribed ? <IconBellFilled className="h-[18px] w-[18px]" /> : <IconBell className="h-[18px] w-[18px]" />}
       </button>
 
       <Modal
@@ -206,7 +172,7 @@ export default function NotificationBell({ className = '' }: { className?: strin
       >
         <div className="flex flex-col items-center text-center">
           <span className="flex h-9 w-9 items-center justify-center text-[#024c7d] dark:text-[#60c3ad]">
-            {subscribed ? <IconBellFilled className="h-8 w-8" /> : <IconBellOutline className="h-8 w-8" />}
+            {subscribed ? <IconBellFilled className="h-8 w-8" /> : <IconBell className="h-8 w-8" />}
           </span>
           <h2 className="mt-4 text-lg font-semibold text-gray-900 dark:text-gray-100">
             {subscribed ? 'Notifikacije uključene' : 'Uključi notifikacije'}

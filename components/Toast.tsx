@@ -3,6 +3,7 @@
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { useIsHydrated } from '@/lib/theme'
+import { IconCheck } from './Ikone'
 
 // Kratka potvrda pri dnu ekrana (iznad donjeg menija na telefonu). Iskoči
 // odozdo i spusti se pri nestajanju. Kad se skriva određuje pozivalac.
@@ -25,7 +26,7 @@ export default function Toast({ show, children }: { show: boolean; children: Rea
           className="fixed inset-x-0 bottom-28 z-100 mx-auto flex w-fit max-w-[calc(100%-2rem)] items-center gap-3 rounded-xl bg-gray-900 px-4 py-3 text-sm font-medium text-white shadow-xl sm:bottom-6 dark:bg-gray-100 dark:text-gray-900"
         >
           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-green-500/20 text-green-400 dark:text-green-600">
-            ✓
+            <IconCheck className="h-3.5 w-3.5" strokeWidth={2.5} />
           </span>
           {children}
         </motion.div>

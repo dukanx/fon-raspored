@@ -6,6 +6,7 @@ import Expand from './Expand'
 import { InstallSteps } from './InstallPrompt'
 import { useInstalacija } from '@/lib/install'
 import { app } from '@/lib/storage'
+import { IconClose } from './Ikone'
 
 // Posle × baner se ne nameće, ali ni ne nestaje zauvek posle slučajnog tapa.
 const SKRIVEN_DANA = 7
@@ -65,9 +66,7 @@ export default function InstallBanner() {
             aria-label="Zatvori"
             className="no-hover-lift flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
           >
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
+            <IconClose className="h-4 w-4" />
           </button>
         </div>
         <Expand open={uputstvo} className="px-4 pb-3">

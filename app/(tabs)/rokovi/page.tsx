@@ -28,7 +28,10 @@ import {
   type PromenaRoka, type VideniRokovi,
 } from '@/lib/izmeneRokova'
 import Toast from '@/components/Toast'
-import { IconHidden, IconImage, IconEdit } from '@/components/Ikone'
+import {
+  IconBack, IconBell, IconCalendar, IconCheck, IconClose, IconEdit, IconExternal, IconFilter, IconForward,
+  IconHidden, IconImage, IconList, IconPlus,
+} from '@/components/Ikone'
 import { TabPrekidac } from '@/components/Navigacija'
 import { uniqueInitials } from '@/lib/schedule'
 import { dugmeTrake, ikonaTrake, IzvozDugme, useIzvozPoruka, PORUKA_SLIKA, PORUKA_KALENDAR } from '@/components/Traka'
@@ -40,44 +43,6 @@ import { dayStyle, dayBadge, DAY_KIND_STYLE, type ActivityCalendar, type Calenda
 const GLASS = 'liquid-glass'
 // Širina kalendara i liste, ispod zaglavlja.
 const UZE = 'mx-auto max-w-4xl'
-
-type IconProps = React.SVGProps<SVGSVGElement>
-const baseIcon = (props: IconProps) => ({
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.75,
-  strokeLinecap: 'round' as const,
-  strokeLinejoin: 'round' as const,
-  ...props,
-})
-const IconBack = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
-)
-const IconForward = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
-)
-const IconExternal = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
-)
-const IconCalendar = (p: IconProps) => (
-  <svg {...baseIcon(p)}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
-)
-// Izvoz u kalendar - isti okvir kao IconCalendar, ali sa strelicom nadole.
-// Namerno različita od IconCalendar (koja je prikaz „Kalendar"), jer su stajale
-// jedna do druge i izgledale kao isto dugme.
-const IconList = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>
-)
-const IconFilter = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M4 7h16M7 12h10M10 17h4" /></svg>
-)
-const IconCheck = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="m5 12 5 5 9-10" /></svg>
-)
-const IconPlus = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M12 5v14M5 12h14" /></svg>
-)
 
 function SwipeableListItem({ onHide, children }: { onHide: () => void; children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
@@ -96,11 +61,11 @@ function SwipeableListItem({ onHide, children }: { onHide: () => void; children:
         <button
           onClick={() => { onHide(); setOpen(false) }}
           className="flex h-9 w-9 items-center justify-center rounded-full
-                     text-red-500 bg-red-50 dark:bg-red-950/60 dark:text-red-400
-                     hover:bg-red-100 dark:hover:bg-red-900/60 transition-colors"
+                     text-gray-600 bg-gray-200/70 dark:bg-white/10 dark:text-gray-300
+                     hover:bg-gray-200 dark:hover:bg-white/15 transition-colors"
           aria-label="Sakrij termin"
         >
-          ✕
+          <IconHidden className="h-[18px] w-[18px]" />
         </button>
       </div>
       <div
@@ -586,10 +551,10 @@ export default function RokoviPage() {
                                     hideEntry(e)
                                   }
                                 }}
-                                className={`${isCustom ? 'flex' : 'hidden sm:flex'} w-6 h-6 items-center justify-center rounded-md text-gray-300 dark:text-gray-600 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-400 transition-colors shrink-0 text-xs`}
+                                className={`${isCustom ? 'flex' : 'hidden sm:flex'} w-6 h-6 items-center justify-center rounded-md text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-600 dark:hover:text-gray-300 transition-colors shrink-0`}
                                 aria-label={isCustom ? 'Izmeni događaj' : 'Sakrij termin'}
                               >
-                                {isCustom ? <IconEdit className="h-3.5 w-3.5" /> : '✕'}
+                                {isCustom ? <IconEdit className="h-4 w-4" /> : <IconHidden className="h-4 w-4" />}
                               </button>
                             </div>
                           )
@@ -785,10 +750,10 @@ export default function RokoviPage() {
                 </button>
                 <button
                   onClick={() => setTooltip(null)}
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-base leading-none text-gray-400 transition-colors hover:bg-white/70 hover:text-gray-700 dark:hover:bg-gray-800/70 dark:hover:text-gray-100"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-white/70 hover:text-gray-700 dark:hover:bg-gray-800/70 dark:hover:text-gray-100"
                   aria-label="Zatvori detalje"
                 >
-                  ✕
+                  <IconClose className="h-4 w-4" />
                 </button>
               </div>
             </div>
@@ -810,10 +775,10 @@ export default function RokoviPage() {
                       </div>
                       <button
                         onClick={() => isCustom ? setEventModal({ mode: 'edit', entry: e as CustomRokEntry }) : hideEntry(e)}
-                        className="w-6 h-6 flex items-center justify-center rounded-md text-gray-300 dark:text-gray-600 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-400 transition-colors shrink-0 text-xs"
+                        className="-mt-1 flex h-8 w-8 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-white/70 hover:text-gray-700 dark:hover:bg-gray-800/70 dark:hover:text-gray-100 shrink-0"
                         aria-label={isCustom ? 'Izmeni događaj' : 'Sakrij termin'}
                       >
-                        {isCustom ? <IconEdit className="h-3.5 w-3.5" /> : '✕'}
+                        {isCustom ? <IconEdit className="h-4 w-4" /> : <IconHidden className="h-4 w-4" />}
                       </button>
                     </div>
                   </SklopiviRed>
@@ -920,7 +885,7 @@ export default function RokoviPage() {
           aria-label="Zatvori"
           className="flex h-8 w-8 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-white/70 hover:text-gray-700 dark:hover:bg-gray-800/70 dark:hover:text-gray-100"
         >
-          ✕
+          <IconClose className="h-4 w-4" />
         </button>
       </div>
 
@@ -988,9 +953,9 @@ export default function RokoviPage() {
                   type="button"
                   onClick={() => setRooms(rooms.filter(x => x !== r))}
                   aria-label={`Ukloni salu ${r}`}
-                  className="flex h-5 w-5 items-center justify-center rounded-full text-[10px] leading-none hover:bg-[#024c7d]/12 dark:hover:bg-white/10"
+                  className="flex h-5 w-5 items-center justify-center rounded-full hover:bg-[#024c7d]/12 dark:hover:bg-white/10"
                 >
-                  ✕
+                  <IconClose className="h-3 w-3" />
                 </button>
               </span>
             ))}
@@ -1195,10 +1160,7 @@ export default function RokoviPage() {
           {prijavaNotice && (
             <div className="anim-up mb-4 flex items-start gap-3 px-4 py-3 rounded-xl
                             bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800">
-              <svg className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-              </svg>
+              <IconBell className="mt-0.5 h-4 w-4 shrink-0 text-amber-500 dark:text-amber-400" />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
                   {POVOD_NASLOV[prijavaNotice.povod]}
@@ -1210,10 +1172,10 @@ export default function RokoviPage() {
               </div>
               <button
                 onClick={() => dismissBanner(prijavaNotice.rok.rok, prijavaNotice.povod)}
-                className="text-amber-400 dark:text-amber-600 hover:text-amber-600 dark:hover:text-amber-400 transition-colors shrink-0 text-sm leading-none mt-0.5"
+                className="text-amber-400 dark:text-amber-600 hover:text-amber-600 dark:hover:text-amber-400 transition-colors mt-0.5 shrink-0"
                 aria-label="Zatvori"
               >
-                ✕
+                <IconClose className="h-4 w-4" />
               </button>
             </div>
           )}

@@ -25,7 +25,10 @@ import Expand from '@/components/Expand'
 import SklopiviRed from '@/components/SklopiviRed'
 import PomeriTermin from '@/components/PomeriTermin'
 import Toast from '@/components/Toast'
-import { IconHidden, IconEdit, IconIzvoz, IconClose, IconClock, IconPomeri, IconInfo } from '@/components/Ikone'
+import {
+  IconBell, IconBulb, IconCalendar, IconClock, IconClose, IconEdit, IconExternal, IconHidden, IconInfo,
+  IconIzvoz, IconLayers, IconList, IconOffline, IconPomeri, IconShare, IconWeek,
+} from '@/components/Ikone'
 import IzmenaBaner from '@/components/IzmenaBaner'
 import { TabPrekidac } from '@/components/Navigacija'
 import { dugmeTrake, ikonaTrake, IzvozDugme, useIzvozPoruka, PORUKA_SLIKA, PORUKA_KALENDAR } from '@/components/Traka'
@@ -41,8 +44,6 @@ const DAY_OFFSET: Record<DayOfWeek, number> = {
   Ponedeljak: 0, Utorak: 1, Sreda: 2, Četvrtak: 3, Petak: 4
 }
 
-
-
 const COLORS = [
   { bg: '#d6f0ec', text: '#1a5e52', bar: '#60c3ad', darkBg: '#0f3530', darkText: '#8ed8ca' },
   { bg: '#e8e7f5', text: '#44408a', bar: '#9b95c9', darkBg: '#1e1b3d', darkText: '#b8b4e0' },
@@ -54,50 +55,6 @@ const COLORS = [
 
 // Liquid-glass površina (frosted) - koristi se za kartice, dugmad, header, bar
 const GLASS = 'liquid-glass'
-
-/* ---------- Ikonice (stroke, currentColor - rade u obe teme) ---------- */
-type IconProps = React.SVGProps<SVGSVGElement>
-const baseIcon = (props: IconProps) => ({
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.75,
-  strokeLinecap: 'round' as const,
-  strokeLinejoin: 'round' as const,
-  ...props,
-})
-const IconCalendar = (p: IconProps) => (
-  <svg {...baseIcon(p)}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
-)
-// Izvoz u kalendar - kalendar sa strelicom nadole. Ista ikonica kao u Rokovima,
-// da ista radnja svuda izgleda isto.
-const IconShare = (p: IconProps) => (
-  <svg {...baseIcon(p)}><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg>
-)
-const IconLayers = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 13 9 5 9-5" /></svg>
-)
-const IconBell = (p: IconProps) => (
-  <svg {...baseIcon(p)}>
-    <path d="M6 9a6 6 0 0 1 12 0v.75a8.97 8.97 0 0 0 2.31 6.02c.3.33.06.86-.38.98A23.85 23.85 0 0 1 12 18a23.85 23.85 0 0 1-7.93-1.25c-.44-.12-.68-.65-.38-.98A8.97 8.97 0 0 0 6 9.75Z" />
-    <path d="M9.5 20a2.5 2.5 0 0 0 5 0" />
-  </svg>
-)
-const IconBulb = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M9 18h6" /><path d="M10 21h4" /><path d="M12 3a6 6 0 0 0-3.5 10.9c.3.3.5.7.5 1.1h6c0-.4.2-.8.5-1.1A6 6 0 0 0 12 3Z" /></svg>
-)
-const IconOffline = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M3 3l18 18" /><path d="M5 12.5a10 10 0 0 1 4-2.4" /><path d="M1.4 8.8a15 15 0 0 1 5-3.3" /><path d="M17.6 13.4A10 10 0 0 0 12 10" /><path d="M22.6 8.8a15 15 0 0 0-8.7-4.2" /><path d="M8.8 16.3a5 5 0 0 1 6.4 0" /><path d="M12 20h.01" /></svg>
-)
-const IconExternal = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
-)
-const IconWeek = (p: IconProps) => (
-  <svg {...baseIcon(p)}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11M15 9v11" /></svg>
-)
-const IconList = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>
-)
 
 function SwipeableListItem({ onHide, onPomeri, children }: { onHide: () => void; onPomeri: () => void; children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
@@ -120,16 +77,16 @@ function SwipeableListItem({ onHide, onPomeri, children }: { onHide: () => void;
                      hover:bg-[#024c7d]/15 dark:hover:bg-[#60c3ad]/25 transition-colors"
           aria-label="Pomeri termin"
         >
-          <IconPomeri className="h-4 w-4" />
+          <IconPomeri className="h-[18px] w-[18px]" />
         </button>
         <button
           onClick={() => { onHide(); setOpen(false) }}
           className="flex h-9 w-9 items-center justify-center rounded-full
-                     text-red-500 bg-red-50 dark:bg-red-950/60 dark:text-red-400
-                     hover:bg-red-100 dark:hover:bg-red-900/60 transition-colors"
+                     text-gray-600 bg-gray-200/70 dark:bg-white/10 dark:text-gray-300
+                     hover:bg-gray-200 dark:hover:bg-white/15 transition-colors"
           aria-label="Sakrij termin"
         >
-          <IconClose className="h-4 w-4" />
+          <IconHidden className="h-[18px] w-[18px]" />
         </button>
       </div>
       <div
@@ -1067,12 +1024,13 @@ export default function RasporedPage() {
                             >
                               <button
                                 onClick={ev => { ev.stopPropagation(); hideEntry(e) }}
+                                aria-label="Sakrij termin"
                                 style={{ color: isDark ? c.darkText : c.text }}
-                                className="absolute top-1 right-1 hidden w-4 h-4 rounded items-center justify-center opacity-0 group-hover/card:opacity-60 hover:opacity-100! transition-opacity text-[10px] leading-none bg-black/10 dark:bg-white/10 sm:flex"
+                                className="absolute top-1 right-1 hidden h-5 w-5 rounded items-center justify-center opacity-0 group-hover/card:opacity-60 hover:opacity-100! transition-opacity bg-black/10 dark:bg-white/10 sm:flex"
                               >
-                                ✕
+                                <IconHidden className="h-3.5 w-3.5" />
                               </button>
-                              <p style={{ color: isDark ? c.darkText : c.text }} className="text-[11px] font-medium leading-snug line-clamp-2 sm:text-xs sm:pr-4">
+                              <p style={{ color: isDark ? c.darkText : c.text }} className="text-[11px] font-medium leading-snug line-clamp-2 sm:text-xs sm:pr-5">
                                 {e.subject}
                               </p>
                               <p style={{ color: isDark ? c.darkText : c.text }} className="text-[10px] mt-0.5 opacity-70 truncate sm:text-xs sm:mt-1">
@@ -1131,16 +1089,16 @@ export default function RasporedPage() {
                                 <button
                                   onClick={() => setPomeranje(e)}
                                   aria-label="Pomeri termin"
-                                  className="hidden sm:flex w-6 h-6 items-center justify-center rounded-md text-gray-300 dark:text-gray-600 hover:bg-[#024c7d]/10 dark:hover:bg-[#60c3ad]/15 hover:text-[#024c7d] dark:hover:text-[#60c3ad] transition-colors shrink-0"
+                                  className="hidden sm:flex w-6 h-6 items-center justify-center rounded-md text-gray-400 dark:text-gray-500 hover:bg-[#024c7d]/10 dark:hover:bg-[#60c3ad]/15 hover:text-[#024c7d] dark:hover:text-[#60c3ad] transition-colors shrink-0"
                                 >
-                                  <IconPomeri className="h-3.5 w-3.5" />
+                                  <IconPomeri className="h-4 w-4" />
                                 </button>
                                 <button
                                   onClick={() => hideEntry(e)}
                                   aria-label="Sakrij termin"
-                                  className="hidden sm:flex w-6 h-6 items-center justify-center rounded-md text-gray-300 dark:text-gray-600 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-400 transition-colors shrink-0 text-xs"
+                                  className="hidden sm:flex w-6 h-6 items-center justify-center rounded-md text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-600 dark:hover:text-gray-300 transition-colors shrink-0"
                                 >
-                                  ✕
+                                  <IconHidden className="h-4 w-4" />
                                 </button>
                               </div>
                             </SwipeableListItem>
@@ -1191,9 +1149,7 @@ export default function RasporedPage() {
                     className="ml-auto inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#024c7d] hover:underline dark:text-[#60c3ad]"
                   >
                     FON sajt
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3">
-                      <path d="M7 17 17 7M9 7h8v8" />
-                    </svg>
+                    <IconExternal className="h-3 w-3" />
                   </a>
                 </div>
               )}

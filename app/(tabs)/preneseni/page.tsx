@@ -9,7 +9,10 @@ import { session, saved, byGroup } from '@/lib/storage'
 import { postaviTemu, useTema, type Tema } from '@/lib/theme'
 import FeedbackButton from '@/components/FeedbackButton'
 import { TabPrekidac } from '@/components/Navigacija'
-import { IconHidden, IconClock, IconPomeri } from '@/components/Ikone'
+import {
+  IconAuto, IconBook, IconCalendarPlus, IconCheck, IconChevronDown, IconClock, IconForward, IconGrupa,
+  IconHidden, IconMoon, IconPlus, IconPlusCircle, IconPomeri, IconSparkle, IconSun, type IconProps,
+} from '@/components/Ikone'
 import OfflineNotice from '@/components/OfflineNotice'
 import Expand from '@/components/Expand'
 import SklopiviRed from '@/components/SklopiviRed'
@@ -22,41 +25,11 @@ import { useEkran } from '@/lib/statistikaEkrana'
 
 const GLASS = 'liquid-glass'
 
-type IconProps = React.SVGProps<SVGSVGElement>
-const baseIcon = (props: IconProps) => ({
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.75,
-  strokeLinecap: 'round' as const,
-  strokeLinejoin: 'round' as const,
-  ...props,
-})
-// Pola kruga = prati telefon, kao "Automatski" u iOS podešavanjima.
-const IconAuto = (p: IconProps) => (
-  <svg {...baseIcon(p)}><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" /></svg>
-)
-const IconSun = (p: IconProps) => (
-  <svg {...baseIcon(p)}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
-)
-const IconMoon = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg>
-)
-
 const TEME = [
   ['auto', 'Automatski, kao telefon', IconAuto],
   ['light', 'Svetla tema', IconSun],
   ['dark', 'Tamna tema', IconMoon],
 ] as const satisfies readonly (readonly [Tema, string, (p: IconProps) => React.JSX.Element])[]
-const IconBook = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z" /><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" /></svg>
-)
-const IconGrupa = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>
-)
-const IconCalendarPlus = (p: IconProps) => (
-  <svg {...baseIcon(p)}><rect x="3" y="4" width="18" height="17" rx="2.5" /><path d="M8 2.5v3M16 2.5v3M3 9.5h18M12 13v5M9.5 15.5h5" /></svg>
-)
 // Ikonica levo od reda: tanka, u boji aplikacije, bez podloge.
 const RED_IKONA = 'h-[18px] w-[18px] shrink-0 text-[#024c7d] dark:text-[#60c3ad]'
 
@@ -69,23 +42,6 @@ const GRUPA_RED = 'flex items-center gap-3 px-3 py-2.5'
 
 // "Sala 09", ali "Amfiteatar 5" (ne "Sala Amfiteatar 5").
 const sala = (room: string) => (/^\d/.test(room) ? `Sala ${room}` : room)
-const IconChevronDown = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="m6 9 6 6 6-6" /></svg>
-)
-const IconForward = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
-)
-const IconPlusCircle = (p: IconProps) => (
-  <svg {...baseIcon(p)}><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></svg>
-)
-const IconPlus = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M12 5v14M5 12h14" /></svg>
-)
-const IconSparkle = (p: IconProps) => (
-  <svg {...baseIcon(p)}>
-    <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
-  </svg>
-)
 
 // Stabilan ključ za termin (bez indeksa), da bi animacija izlaska pogodila
 // baš obrisani red. Duplikati dobijaju redni broj.
@@ -941,14 +897,15 @@ export default function PreneseniPage() {
                     setOdabraneVezbe(null)
                   }}
                   disabled={!canAdd}
-                className={`btn-lift w-full rounded-xl py-2.5 text-sm font-medium ${dodato ? 'anim-bump' : ''}
-          ${dodato
+                  className={`btn-lift flex w-full items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-medium ${dodato ? 'anim-bump' : ''}
+                    ${dodato
                       ? 'bg-green-100 text-green-800 cursor-default dark:bg-green-950/50 dark:text-green-300'
                       : canAdd
                         ? 'bg-[#024c7d] text-white hover:bg-[#013d6a] dark:bg-[#60c3ad] dark:text-[#024c7d] dark:hover:bg-[#4db3a0]'
                         : 'bg-white/60 text-gray-400 cursor-not-allowed dark:bg-gray-800/68 dark:text-gray-500'}`}
                 >
-                  {dodato ? '✓ Dodato u raspored' : 'Dodaj odabrane termine u raspored'}
+                  {dodato && <IconCheck className="h-4 w-4" />}
+                  {dodato ? 'Dodato u raspored' : 'Dodaj odabrane termine u raspored'}
                 </button>
               )}
             </div>
