@@ -126,6 +126,10 @@ export const app = {
   // Podaci (grupa, predmeti, dodati termini) koje je backend poslednji put
   // zapamtio uz push pretplatu, da se šalju samo kad se promene (v. lib/push.ts).
   pushPodaci: str('local', 'fon_push_podaci'),
+  // Događaji koje je student sam dodao u Rokove (nisu sa FON sajta). Važe za
+  // telefon, ne za grupu, pa ostaju i kad se grupa promeni. Čita ih
+  // `mojiDogadjaji` (lib/mojiDogadjaji), koji usput pokupi i stare po grupama.
+  dogadjaji: json<CustomRokEntry[]>('local', 'fon_custom_rok', []),
   // Izabrani prikazi, da ostanu isti pri sledećem ulasku.
   rokoviFilter: json<'sve' | 'ispiti' | 'kolokvijumi'>('local', 'fon_rokovi_filter', 'sve'),
   rokoviPrikaz: json<'list' | 'calendar'>('local', 'fon_rokovi_prikaz', 'calendar'),
@@ -180,9 +184,16 @@ export const byGroup = {
   rokHidden: (g: string) => json<RokEntry[]>('local', `fon_rok_hidden_${g}`, []),
   rokHiddenStaro: (g: string) =>
     (['ispiti', 'kolokvijumi'] as const).map(t => json<RokEntry[]>('local', `fon_rok_hidden_${t}_${g}`, [])),
-  // Korisnikovi sopstveni unosi u rokovi kalendar (nisu sa FON sajta).
-  customRokovi: (g: string) =>
-    json<CustomRokEntry[]>('local', `fon_custom_rok_${g}`, []),
+}
+
+// Događaji su se do decembra 2026. čuvali po grupi; ovo nalazi sve te stare
+// ključeve na telefonu, da ih `mojiDogadjaji` (lib/mojiDogadjaji) spoji u jedan.
+export function dogadjajiPoGrupama(): JsonAccessor<CustomRokEntry[]>[] {
+  const ls = backend('local')
+  if (!ls) return []
+  return Array.from({ length: ls.length }, (_, i) => ls.key(i))
+    .filter((k): k is string => !!k?.startsWith('fon_custom_rok_'))
+    .map(k => json<CustomRokEntry[]>('local', k, []))
 }
 
 // Lična beleška po predmetu.

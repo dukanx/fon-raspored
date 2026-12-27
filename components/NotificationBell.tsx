@@ -12,6 +12,7 @@ import {
 } from '@/lib/push'
 import { zabeleziRadnju } from '@/lib/statistikaEkrana'
 import Modal from './Modal'
+import { Red } from './Lista'
 import { IconBell, IconBellFilled, IconCalendar, IconClock } from './Ikone'
 
 const GLASS = 'liquid-glass'
@@ -19,7 +20,8 @@ const GLASS = 'liquid-glass'
 // Kompaktno ikonica-dugme. Klik ne (od)prijavljuje odmah - otvara popup sa
 // istim objašnjenjem kao NotificationIntro (prvi-put modal) plus dugme za
 // uključi/isključi, tako da objašnjenje ostaje dostupno i posle prvog puta.
-export default function NotificationBell({ className = '' }: { className?: string }) {
+// `red`: umesto ikonice ceo red u listi, sa stanjem ispod naziva (Izmena).
+export default function NotificationBell({ className = '', red = false }: { className?: string; red?: boolean }) {
   const [supported, setSupported] = useState<boolean | null>(null)
   const [subscribed, setSubscribed] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -76,12 +78,23 @@ export default function NotificationBell({ className = '' }: { className?: strin
   }
 
   // Samo dok se ne utvrdi platforma (pre hidracije) - da ne bljesne pogrešan UI.
-  if (supported === null) return null
+  if (supported === null) return red ? <Red ikona={IconBell} naslov="Notifikacije" opis={'\u00a0'} /> : null
 
   const btnClass = (active: boolean) =>
     `flex h-9 w-9 items-center justify-center rounded-full transition-colors ${GLASS} hover:bg-white/80 dark:hover:bg-gray-800/70 ${
       active ? 'text-[#024c7d] dark:text-[#60c3ad]' : 'text-gray-600 dark:text-gray-300'
     }`
+
+  const dugme = (otvori: () => void, label: string, opis: string, aktivno?: boolean) => {
+    const onClick = () => { otvori(); zabeleziRadnju('notifikacije-meni') }
+    const Ikona = aktivno ? IconBellFilled : IconBell
+    if (red) return <Red ikona={Ikona} naslov="Notifikacije" opis={opis} onClick={onClick} />
+    return (
+      <button onClick={onClick} aria-label={label} aria-pressed={aktivno} className={btnClass(!!aktivno)}>
+        <Ikona className="h-[18px] w-[18px]" />
+      </button>
+    )
+  }
 
   // iOS pre instalacije: dugme otvara uputstvo (Web Push radi tek iz home screen-a).
   // Provera ide PRE pushSupported() jer iOS van standalone moda ne izlaže
@@ -89,9 +102,7 @@ export default function NotificationBell({ className = '' }: { className?: strin
   if (isIOS && !isStandalone) {
     return (
       <div className={className}>
-        <button onClick={() => { setShowIOSModal(true); zabeleziRadnju('notifikacije-meni') }} aria-label="Uključi notifikacije" className={btnClass(false)}>
-          <IconBell className="h-[18px] w-[18px]" />
-        </button>
+        {dugme(() => setShowIOSModal(true), 'Uključi notifikacije', 'Isključene')}
 
         <Modal
           open={showIOSModal}
@@ -124,9 +135,7 @@ export default function NotificationBell({ className = '' }: { className?: strin
   if (!supported) {
     return (
       <div className={className}>
-        <button onClick={() => { setShowIOSModal(true); zabeleziRadnju('notifikacije-meni') }} aria-label="Notifikacije" className={btnClass(false)}>
-          <IconBell className="h-[18px] w-[18px]" />
-        </button>
+        {dugme(() => setShowIOSModal(true), 'Notifikacije', 'Ovaj pregledač ih ne podržava')}
 
         <Modal
           open={showIOSModal}
@@ -155,14 +164,12 @@ export default function NotificationBell({ className = '' }: { className?: strin
 
   return (
     <div className={className}>
-      <button
-        onClick={() => { setShowInfo(true); zabeleziRadnju('notifikacije-meni') }}
-        aria-label={subscribed ? 'Notifikacije uključene - detalji' : 'Uključi notifikacije'}
-        aria-pressed={subscribed}
-        className={btnClass(subscribed)}
-      >
-        {subscribed ? <IconBellFilled className="h-[18px] w-[18px]" /> : <IconBell className="h-[18px] w-[18px]" />}
-      </button>
+      {dugme(
+        () => setShowInfo(true),
+        subscribed ? 'Notifikacije uključene - detalji' : 'Uključi notifikacije',
+        subscribed ? 'Uključene' : 'Isključene',
+        subscribed
+      )}
 
       <Modal
         open={showInfo}
