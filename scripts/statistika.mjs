@@ -7,6 +7,7 @@
 // Samo čita, ništa ne menja.
 import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
+import { izvestajKoraka } from './koraci.mjs'
 
 const SUBS_KEY = 'push:subs'
 
@@ -331,6 +332,7 @@ async function main() {
   const pretplate = rez.at(-1) ?? []
   for (const deo of [
     izvestaj(poDanu, pretplate.length, samo(zaKohorte), danas),
+    izvestajKoraka(poDanu),
     izvestajEkrana(poDanu),
     izvestajGodina({ ...samo(doPonedeljka), ...poDanu }, danas),
     izvestajPretplata(pretplate, await programiGrupa()),

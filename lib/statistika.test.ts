@@ -148,6 +148,26 @@ describe('zabeleziIzbor posle posete', () => {
     expect(JSON.parse(mapa.get('fon_statistika')!).godinaNedelja).toBe(nedeljaOd(danasBg()))
   })
 
+  it('koraci do predmeta se broje samo telefonu koji sad prvi put ulazi', async () => {
+    const nov = lazniTelefon({})
+    const st = await import('./statistika')
+    const poseta = st.zabeleziPosetu()
+    // Odmah, a ne tek kad server odgovori.
+    expect(nov.mapa.get('fon_statistika_koraci')).toBe('[]')
+    await poseta
+
+    const stari = lazniTelefon({ fon_statistika: JSON.stringify({ ...prazno, prvi: '2026-12-20', poslednji: '2026-12-20' }) })
+    await st.zabeleziPosetu()
+    expect(stari.mapa.has('fon_statistika_koraci')).toBe(false)
+  })
+
+  it('ponovljena prijava posete ne briše već zabeležene korake', async () => {
+    const { mapa } = lazniTelefon({ fon_statistika_koraci: '["dodir"]' })
+    const st = await import('./statistika')
+    await st.zabeleziPosetu()
+    expect(mapa.get('fon_statistika_koraci')).toBe('["dodir"]')
+  })
+
   it('nov telefon javi godinu tek kad je izabere', async () => {
     const { poslato, mapa } = lazniTelefon({})
     const st = await import('./statistika')

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import type { SemesterData, ScheduleEntry } from '@/lib/types'
 import { uniqueSubjectsForGroup } from '@/lib/schedule'
 import { decodeShare } from '@/lib/share'
-import { useEkran } from '@/lib/statistikaEkrana'
+import { useEkran, zabeleziKorak } from '@/lib/statistikaEkrana'
 import { session, saved, byGroup } from '@/lib/storage'
 import InstallPrompt from '@/components/InstallPrompt'
 
@@ -70,6 +70,7 @@ export default function DeliPage() {
 
   // Upiši identitet (grupa/godina/smer/semestar) u session + saved.
   function commitIdentity(s: Ready) {
+    zabeleziKorak('link')
     session.group.set(s.g)
     session.year.set(String(s.y))
     session.program.set(s.program)

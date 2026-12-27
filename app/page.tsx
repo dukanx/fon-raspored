@@ -13,7 +13,7 @@ import BlurText from '@/components/BlurText'
 import TextType from '@/components/TextType'
 import InstallPrompt from '@/components/InstallPrompt'
 import WaitingForSchedule from '@/components/WaitingForSchedule'
-import { udjiNaEkran, izadjiSaEkrana, zabeleziRadnju } from '@/lib/statistikaEkrana'
+import { udjiNaEkran, izadjiSaEkrana, zabeleziRadnju, zabeleziKorak } from '@/lib/statistikaEkrana'
 import { AnimiraniLogo } from '@/components/IntroAnimacija'
 
 const GLASS = 'liquid-glass'
@@ -572,6 +572,7 @@ export default function OnboardingPage() {
   // Tap na godinu odmah vodi na korak 2. Kratko kašnjenje ostavlja vremena da
   // se vidi da je pilula stisnuta pre prelaza.
   function pickYear(n: number) {
+    zabeleziKorak('godina')
     setTimeout(() => {
       handleYearSelect(n)
       setShareOpen(false)
@@ -622,12 +623,14 @@ export default function OnboardingPage() {
     }
 
     if (match.status === 'none') {
+      zabeleziKorak('bez-grupe')
       setError(
         `Nismo našli grupu za „${raw}". Unesi samo prezime (bez imena), probaj sa kvačicama (č, ć, š, ž, đ) ili bez njih, a možeš i da odabereš grupu direktno ispod.`
       )
       return
     }
     if (match.status === 'ambiguous') {
+      zabeleziKorak('vise-grupa')
       setGroupChoices(match.options)
       return
     }
@@ -687,11 +690,15 @@ export default function OnboardingPage() {
   // predmeta), a grupu već ima: "Otkaži" ga vraća odakle je došao, bez promene.
   const mozeOtkaz = isHydrated && !!saved.group.get() && new URLSearchParams(window.location.search).get('edit') === '1'
 
+  // Prvi dodir ili taster na početnoj, za brojanje dokle novi stignu
+  // (lib/koraci). U periodu čekanja nema šta da se bira, pa se ne broji.
+  const prviDodir = () => { if (!pending) zabeleziKorak('dodir') }
+
   return (
     // Na telefonu kartica i pregled zajedno pune tačno prvi ekran (100dvh bez
     // safe-area pojaseva koje body oduzima paddingom, pa minus gornji padding),
     // a footer je ispod. Na desktopu stoje jedno pored drugog.
-    <main data-onboarding className="relative flex min-h-[calc(100dvh-var(--safe-y))] flex-col px-4 pt-5 pb-5 lg:px-14 lg:pt-0 lg:pb-6">
+    <main data-onboarding onPointerDownCapture={prviDodir} onKeyDownCapture={prviDodir} className="relative flex min-h-[calc(100dvh-var(--safe-y))] flex-col px-4 pt-5 pb-5 lg:px-14 lg:pt-0 lg:pb-6">
       <div className="flex min-h-[calc(100dvh-var(--safe-y)-20px)] flex-col gap-6 lg:mx-auto lg:grid lg:min-h-0 lg:w-full lg:max-w-[1360px] lg:flex-1 lg:grid-cols-[440px_minmax(0,1fr)] lg:items-center lg:gap-16 lg:pt-12">
         <div className={`flex shrink-0 flex-col gap-3 ${leaving ? 'leave-left' : ''}`}>
           <div className={`relative rounded-[28px] px-6 pt-8 pb-7 ring-1 ring-[#024c7d]/15 shadow-[0_18px_60px_rgba(2,76,125,0.10)] lg:px-10 lg:pt-11 lg:pb-10 dark:ring-white/15 dark:shadow-[0_18px_60px_rgba(0,0,0,0.35)] ${GLASS}`}>
@@ -824,7 +831,7 @@ export default function OnboardingPage() {
                   <select
                     id="program"
                     value={selectedProgram}
-                    onChange={e => setProgram(e.target.value)}
+                    onChange={e => { setProgram(e.target.value); zabeleziKorak('podaci') }}
                     className={`anim-up mb-5 w-full ${field}`}
                     style={{ animationDelay: '110ms' }}
                   >
@@ -842,7 +849,7 @@ export default function OnboardingPage() {
                   id="prezime"
                   type="text"
                   value={enteredLastName}
-                  onChange={e => { setLastName(e.target.value); setGroupChoices(null) }}
+                  onChange={e => { setLastName(e.target.value); setGroupChoices(null); zabeleziKorak('podaci') }}
                   onKeyDown={e => e.key === 'Enter' && canSubmit && handleSubmit()}
                   placeholder="npr. Petrović"
                   className={`anim-up mb-5 w-full ${field}`}

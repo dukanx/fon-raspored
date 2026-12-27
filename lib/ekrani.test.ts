@@ -51,6 +51,12 @@ describe('uvecanjaZa (server)', () => {
     })).toEqual({ 'ekran:preneseni': 200, 'sekunde:preneseni': 6 * 3600, 'radnja:izvoz-slika-rokovi': 50 })
   })
 
+  it('koraci novog telefona dodaju po jedan, nepoznati se preskaču', () => {
+    expect(uvecanjaZa({ dogadjaj: 'ekrani', ekrani: {}, radnje: {}, koraci: ['dodir', 'godina', 'godina', 'nesto'] }))
+      .toEqual({ 'korak:dodir': 1, 'korak:godina': 1 })
+    expect(uvecanjaZa({ dogadjaj: 'ekrani', koraci: { dodir: 100 } })).toBeNull()
+  })
+
   it('bez ičega korisnog ili drugog događaja vraća null', () => {
     expect(uvecanjaZa(null)).toBeNull()
     expect(uvecanjaZa({ dogadjaj: 'novi' })).toBeNull()

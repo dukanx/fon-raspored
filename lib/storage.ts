@@ -151,6 +151,9 @@ export const app = {
   // Ekrani koje je ovaj telefon već javio danas, da se broji i koliko telefona
   // otvori koji ekran, a ne samo koliko puta (v. lib/statistikaEkrana).
   statistikaEkrana: json<{ dan: string | null; ekrani: string[] }>('local', 'fon_statistika_ekrani', { dan: null, ekrani: [] }),
+  // Koraci do izabranih predmeta koje je nov telefon već javio (v. lib/koraci).
+  // null: telefon je prvi put ušao pre ovog brojanja, pa se njegovi ne broje.
+  statistikaKoraci: json<string[] | null>('local', 'fon_statistika_koraci', null),
   // Baner prijave odbačen za taj rok i taj povod ('novo' | 'uskoro' | 'pocinje'
   // | 'poslednji'). U localStorage, ne u sesiji: odbaci jednom pa da se ne
   // vraća pri svakom otvaranju aplikacije - a naredni povod je zaseban ključ,

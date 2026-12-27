@@ -11,6 +11,7 @@
 import { useEffect } from 'react'
 import { app } from './storage'
 import { danasBg } from './date'
+import { noviKoraci, type Belezi } from './koraci'
 import { prazanPaket, prazan, otvoren, gledano, radnja, teloZa, type Ekran, type Radnja } from './ekrani'
 
 export type { Ekran, Radnja }
@@ -50,6 +51,7 @@ function posalji() {
   if (novi.length) {
     app.statistikaEkrana.set({ dan: danasBg(), ekrani: [...new Set([...videniDanas(), ...novi])] })
   }
+  if (telo.koraci) app.statistikaKoraci.set([...(app.statistikaKoraci.get() ?? []), ...telo.koraci])
   paket = prazanPaket()
 }
 
@@ -83,6 +85,19 @@ export function zabeleziRadnju(r: Radnja) {
   if (!ukljuceno()) return
   pocniSlusanje()
   radnja(paket, r)
+}
+
+// Dokle je nov telefon stigao ka izabranim predmetima (lib/koraci.ts). null u
+// storage-u: telefon od ranije, ne broji se. Kao i ekrani, čeka u paketu i
+// pamti se kao javljeno tek kad se pošalje.
+export function zabeleziKorak(sta: Belezi) {
+  if (!ukljuceno()) return
+  const javljeni = app.statistikaKoraci.get()
+  if (!javljeni) return
+  const novi = noviKoraci([...javljeni, ...(paket.koraci ?? [])], sta)
+  if (!novi.length) return
+  pocniSlusanje()
+  paket.koraci = [...(paket.koraci ?? []), ...novi]
 }
 
 // Broji ekran dok je komponenta na ekranu. null: još se ne zna koji je

@@ -111,6 +111,9 @@ async function javiPosetu(): Promise<void> {
   const danas = danasBg()
   const p = posetaZaDanas(s, danas, !!saved.group.get())
   if (!p) return
+  // Od nove posete kreće i brojanje koraka do izabranih predmeta (lib/koraci.ts).
+  // Pre slanja, da se ne propusti dodir dok server odgovara.
+  if (p.dogadjaj === 'novi' && !app.statistikaKoraci.get()) app.statistikaKoraci.set([])
   if (!(await javi(p))) return
   const prvi = s.prvi ?? (p.kohorta === 'pre' ? 'pre' : danas)
   app.statistika.set({ ...stanje(), prvi, poslednji: danas, nedelja: nedeljaOd(danas) })
