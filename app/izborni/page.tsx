@@ -415,7 +415,7 @@ export default function IzbornoPage() {
           >
             <p className="text-xs text-gray-400 dark:text-gray-500">
               Termine za predmete iz prethodnih godina dodaješ u tabu{' '}
-              <span className="font-medium text-gray-600 dark:text-gray-300">Izmena termina</span>.
+              <span className="font-medium text-gray-600 dark:text-gray-300">Izmena</span>.
             </p>
 
             {/* Segmentirani izbor godine; bela podloga klizi do izabrane. */}

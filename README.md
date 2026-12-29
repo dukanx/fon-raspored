@@ -17,7 +17,7 @@ Personalizovani pregled rasporeda nastave, ispita i kolokvijuma za Fakultet orga
 - **Čekamo raspored** - između kraja ispitnog roka i objave novog rasporeda početna jasno kaže da raspored još nije objavljen, umesto da prikazuje stari, i nudi uključivanje notifikacija da student sazna čim izađe
 - **Obavezni i izborni po modulu** - pri izboru predmeta čekirani su samo obavezni predmeti za studentov modul, po planu sa sajta modula; ako FON još nije objavio raspored nekog izbornog bloka, aplikacija to napomene; u Mojim predmetima su obavezni i izborni u odvojenim odeljcima
 - **Izborni, preneseni i drugosemestralni predmeti** - tok pri onboardingu za izbor izbornih predmeta, dodavanje prenesenih predmeta iz prethodnih godina i štikliranje predmeta iz drugog semestra (radi tačnih rokova); sve se kasnije može menjati i iz Izmena taba ("Moji predmeti"), ne samo pri onboardingu; tu je i red "Grupa" za promenu grupe (godina, smer i prezime su već popunjeni)
-- **Izmena rasporeda** - ručno biranje termina (predavanje/vežbe) za prenesene predmete ili alternativnog termina za tekući predmet, uz predlog termina bez preklapanja (algoritam bira, AI objasni izbor); dodati termini prate FON-ove izmene, pa pomeren termin sam dobije novo vreme i salu
+- **Izmena** - ručno biranje termina (predavanje/vežbe) za prenesene predmete ili alternativnog termina za tekući predmet, uz predlog termina bez preklapanja (algoritam bira, AI objasni izbor); dodati termini prate FON-ove izmene, pa pomeren termin sam dobije novo vreme i salu
 - **Onboarding tur** - posle prvog izbora predmeta, četiri kratka slajda (Izmena, deljenje i izvoz, notifikacije, korisne sitnice); ako korisnik ima prenesene predmete, dodatni slajd ga upućuje da im ručno podesi termin
 - **Navigacija** - Raspored i Rokovi su glavni tabovi, a Izmena je odvojeno okruglo dugme pored njih, isto na telefonu (donji meni) i na računaru (zaglavlje); izabrani prikazi (lista, kalendar, filter) se pamte
 - **Tema** - svetla, tamna ili automatski po telefonu, bira se u Izmeni
@@ -43,7 +43,7 @@ app/
     layout.tsx         # Layout za tabove - donji navbar + first-run popup-ovi
     raspored/page.tsx  # Nedeljni raspored (lista/sedmica), export, deljenje, onboarding tur
     rokovi/page.tsx    # Rokovi (ispiti i kolokvijumi sa filterom, kalendar/lista), sopstveni događaji, notifikacije
-    preneseni/page.tsx # Izmena rasporeda - dodavanje termina, skriveni termini, "Moji predmeti"
+    preneseni/page.tsx # Izmena - grupa i predmeti, izmene na Rasporedu i Rokovima, notifikacije i tema
 
 functions/api/         # Serverski deo (Cloudflare Pages Functions)
   push.ts              # Upis/brisanje push pretplata, uz godinu i grupu (Upstash Redis)

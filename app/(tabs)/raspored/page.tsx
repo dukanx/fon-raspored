@@ -24,13 +24,13 @@ import Detalji from '@/components/Detalji'
 import Expand from '@/components/Expand'
 import SklopiviRed from '@/components/SklopiviRed'
 import PomeriTermin from '@/components/PomeriTermin'
-import Toast from '@/components/Toast'
+import Toast, { TOAST_AKCIJA } from '@/components/Toast'
 import {
   IconBell, IconBulb, IconCalendar, IconClock, IconClose, IconEdit, IconExternal, IconHidden, IconInfo,
   IconIzvoz, IconLayers, IconList, IconOffline, IconPomeri, IconShare, IconWeek,
 } from '@/components/Ikone'
 import IzmenaBaner from '@/components/IzmenaBaner'
-import { TabPrekidac } from '@/components/Navigacija'
+import ZaglavljeTaba, { opisGrupe } from '@/components/ZaglavljeTaba'
 import { dugmeTrake, ikonaTrake, IzvozDugme, useIzvozPoruka, PORUKA_SLIKA, PORUKA_KALENDAR } from '@/components/Traka'
 import { stagger } from '@/lib/stagger'
 import { useEkran, zabeleziRadnju } from '@/lib/statistikaEkrana'
@@ -837,33 +837,19 @@ export default function RasporedPage() {
       <header>
         <div className="mx-auto max-w-6xl px-3 py-3 sm:px-6 sm:pt-8">
 
-          {/* Naslov + tema + FON */}
-          <div className="flex items-start justify-between gap-3 sm:grid sm:grid-cols-[1fr_auto_1fr]">
-            <div className="min-w-0">
-              <h1 className="truncate text-xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
-                Grupa {meta.group || '-'}
-              </h1>
-              <p className="mt-0.5 truncate text-sm text-gray-500 dark:text-gray-400">
-                {meta.program && `${meta.program} · `}{meta.semester}
-              </p>
-            </div>
-
-            <TabPrekidac />
-
-            <div className="flex shrink-0 items-center gap-2 sm:justify-self-end">
-              <FeedbackButton />
-              <a
-                href="https://oas.fon.bg.ac.rs/raspored-nastave/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#024c7d]/20 dark:border-[#60c3ad]/25
-                           bg-[#024c7d]/10 dark:bg-[#60c3ad]/10 px-3 py-2 text-xs font-semibold backdrop-blur-2xl
-                           text-[#024c7d] dark:text-[#60c3ad] hover:bg-[#024c7d]/15 dark:hover:bg-[#60c3ad]/15 transition-colors"
-              >
-                FON <IconExternal className="h-3.5 w-3.5" />
-              </a>
-            </div>
-          </div>
+          <ZaglavljeTaba naslov="Raspored" podnaslov={opisGrupe(meta.group, meta.program)}>
+            <FeedbackButton />
+            <a
+              href="https://oas.fon.bg.ac.rs/raspored-nastave/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#024c7d]/20 dark:border-[#60c3ad]/25
+                         bg-[#024c7d]/10 dark:bg-[#60c3ad]/10 px-3 py-2 text-xs font-semibold backdrop-blur-2xl
+                         text-[#024c7d] dark:text-[#60c3ad] hover:bg-[#024c7d]/15 dark:hover:bg-[#60c3ad]/15 transition-colors"
+            >
+              FON <IconExternal className="h-3.5 w-3.5" />
+            </a>
+          </ZaglavljeTaba>
 
           {/* Prikaz (Lista/Sedmica) + export + desktop toolbar */}
           <div className="mt-3 flex items-center justify-between gap-2">
@@ -1394,7 +1380,7 @@ export default function RasporedPage() {
 
       <Toast show={!!sakriven}>
         Termin sakriven
-        <button onClick={vratiSakriven} className="font-semibold text-[#60c3ad] dark:text-[#024c7d]">Vrati</button>
+        <button onClick={vratiSakriven} className={TOAST_AKCIJA}>Vrati</button>
       </Toast>
 
       <AnimatePresence>

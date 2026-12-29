@@ -52,6 +52,10 @@ export function opisVrste(e: Termin): string {
   return e.type ? eventTypeLabel(e.type) : ''
 }
 
+// Svi predmeti iz rokova, po abecedi (predlozi u formi za svoj događaj).
+export const predmetiRokova = (svi: RokData[]) =>
+  [...new Set(svi.flatMap(r => r.entries.map(e => e.subject)))].sort()
+
 export const poDatumu = (a: RokEntry, b: RokEntry) =>
   a.date.localeCompare(b.date) || a.start.localeCompare(b.start)
 
