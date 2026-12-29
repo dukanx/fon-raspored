@@ -936,7 +936,7 @@ export default function RokoviPage() {
                 <div className="min-w-0 flex-1 pt-1">
                   <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{POVOD_NASLOV[prijavaNotice.povod]}</p>
                   <p className="mt-0.5 text-xs text-gray-600 dark:text-gray-300">
-                    {prijavaNotice.rok.rok} rok, prijava od {prijavaNotice.rok.prijava_datumi!.join(' do ')}
+                    {prijavaNotice.rok.rok} rok, od {prijavaNotice.rok.prijava_datumi!.map((d, i, sve) => i < sve.length - 1 ? d.replace(/\d{4}\.$/, '') : d).join(' do ')}
                   </p>
                   {prijavaNotice.rok.reklamacija_datum && (
                     <p className="mt-0.5 text-xs text-gray-600 dark:text-gray-300">Reklamacije {prijavaNotice.rok.reklamacija_datum}</p>
