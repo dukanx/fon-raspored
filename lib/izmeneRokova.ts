@@ -1,6 +1,6 @@
 // lib/izmeneRokova.ts
 //
-// Šta se promenilo u rokovima od kad ih je student poslednji put video, za žuti
+// Šta se promenilo u rokovima od kad ih je student poslednji put video, za
 // prozor na vrhu Rokova (isti kao "Raspored je izmenjen" na Rasporedu, v.
 // lib/izmene). Telefon pamti otisak svakog roka onakav kakav ga je student
 // video, pa server ne mora da čuva stare termine.

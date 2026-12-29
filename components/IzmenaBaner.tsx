@@ -107,7 +107,7 @@ export default function IzmenaBaner({
           className="mt-2 ml-[30px] rounded-lg bg-[#024c7d]/10 px-3 py-1.5 text-xs font-semibold text-[#024c7d] transition-colors
                      hover:bg-[#024c7d]/15 dark:bg-[#60c3ad]/10 dark:text-[#60c3ad] dark:hover:bg-[#60c3ad]/15"
         >
-          Pogledaj šta je pomereno
+          Pogledaj šta je izmenjeno
         </button>
       )}
 
