@@ -22,8 +22,8 @@ type Opcija<T extends string> = { v: T; label: string; Icon: ComponentType<{ cla
 type Mera = { sredina: number; sirina: number }
 type Mere = { traka: number; visinaTrake: number; vrh: number; visina: number; dugmad: Mera[] }
 
-const RUB = 9 // širina ogledalske trake uz ivicu
-const SABIJANJE = 1.7 // koliko je slika u toj traci zbijena
+const RUB = 8 // širina ogledalske trake uz ivicu
+const SABIJANJE = 1.25 // koliko je slika u toj traci zbijena
 const POMAK_ZA_PREVLACENJE = 6 // do ovoliko px je i dalje običan dodir
 
 const ogranici = (n: number, od: number, do_: number) => Math.min(do_, Math.max(od, n))
