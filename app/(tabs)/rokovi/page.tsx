@@ -698,18 +698,18 @@ export default function RokoviPage() {
                       <span className="block text-[10px] leading-tight font-medium text-[#024c7d]/70 dark:text-[#60c3ad]/70">{badge}</span>
                     )}
                     {hasEvents && (
-                      <div className="flex flex-col gap-px mt-0.5">
+                      <div className="-mx-0.5 mt-0.5 flex flex-col gap-px sm:mx-0">
                         {dayEntries.slice(0, 3).map((e, i) => (
                           <div
                             key={i}
                             title={[e.subject, opisVrste(e).toLowerCase()].filter(Boolean).join(', ')}
-                            className="flex items-baseline justify-between gap-px overflow-hidden rounded-sm px-0.5 text-[10px] leading-tight"
+                            className="flex items-baseline justify-between gap-0.5 overflow-hidden rounded-sm px-0.5 text-[10px] leading-tight"
                             style={isDark
                               ? { background: COLORS[colorMap[e.subject]].darkBg, color: COLORS[colorMap[e.subject]].darkText }
                               : { background: COLORS[colorMap[e.subject]].bg, color: COLORS[colorMap[e.subject]].text }}
                           >
-                            {/* Duža oznaka je zbijena, da na telefonu stane cela pored slova. */}
-                            <span aria-hidden="true" className={`overflow-hidden font-medium whitespace-nowrap ${(oznake[e.subject]?.length ?? 0) > 3 ? 'tracking-tighter sm:tracking-normal' : ''}`}>{oznake[e.subject] ?? e.subject}</span>
+                            {/* Oznaka duža od tri slova je sitnija, da na telefonu stane cela pored slova. */}
+                            <span aria-hidden="true" className={`overflow-hidden font-medium whitespace-nowrap ${(oznake[e.subject]?.length ?? 0) > 3 ? 'text-[9px] tracking-tighter sm:text-[10px] sm:tracking-normal' : ''}`}>{oznake[e.subject] ?? e.subject}</span>
                             {slovoVrste(e) && <span aria-hidden="true" className="shrink-0 text-[8px] font-bold">{slovoVrste(e)}</span>}
                             <span className="sr-only">{[e.subject, opisVrste(e).toLowerCase()].filter(Boolean).join(', ')}</span>
                           </div>
