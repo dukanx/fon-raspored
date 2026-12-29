@@ -5,7 +5,10 @@ const q = new URLSearchParams(location.search), G = 'C1'
 const J = async f => (await fetch('/data/' + f)).json()
 const danas = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Belgrade' }).format(new Date())
 const [god, rok, pre] = await Promise.all(['3god-zimski.json', 'rokovi.json', 'rokovi-pre-22-12.json'].map(J))
-const moji = ['Baze podataka 2', 'Internet tehnologije', 'Modelovanje poslovnih procesa', 'Napredna analiza podataka', 'Osnove kvaliteta', 'Teorija odlučivanja']
+// p=pun: 8. februar, pravi ispiti iz podataka, a izbor predmeta je sastavljen
+// da dan bude što teži (smene, dug naziv, 17 i 19 sala).
+const pun = q.get('p') === 'pun'
+const moji = pun ? ['Internet tehnologije', 'Osnove informaciono komunikacionih tehnologija', 'Teorija verovatnoće', 'Elektronsko poslovanje (NA)'] : ['Baze podataka 2', 'Internet tehnologije', 'Modelovanje poslovnih procesa', 'Napredna analiza podataka', 'Osnove kvaliteta', 'Teorija odlučivanja']
 const L = (k, v) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v))
 localStorage.clear(); sessionStorage.clear()
 for (const [k, v] of Object.entries({ group: G, year: '3', program: 'Informacioni sistemi i tehnologije', lastName: 'Petrović', semester: god.semester })) {
@@ -18,27 +21,27 @@ L('fon_statistika', { prvi: danas, poslednji: danas, nedelja: '2026-12-28', izab
 L('fon_subjects_' + G, Object.fromEntries(moji.map(s => [s, true])))
 L('fon_rok_first_seen', { Januarski: '2026-12-15', Februarski: '2026-12-15' })
 // i: sad, a ili b (bez toga sva tri, jedan do drugog); dan: otvoren dan.
-const dan = q.get('dan') || '2027-01-19'
+const dan = q.get('dan') || (pun ? '2027-02-08' : '2027-01-19')
 const adresa = i => `/rokovi?izgled=${i}&dan=${dan}`
-// slika: samo kartica dana, uvećana, sa natpisom (za sliku u poređenju).
+// slika=a,b: samo kartice dana, uvećane, jedna do druge (za sliku u poređenju).
 if (q.get('slika')) {
-  const i = q.get('slika'), Z = 2.6
-  document.body.style.cssText = 'display:block;background:#eef3f6;height:100vh;overflow:hidden'
-  const n = document.createElement('p')
-  n.textContent = { sad: 'Sad', a: 'Prvi predlog', b: 'Drugi predlog' }[i]
-  n.style.cssText = 'margin:0;padding:30px 34px 0;font:600 40px Jost,system-ui;color:#024c7d;position:absolute;z-index:2;font-family:inherit'
-  const f = document.createElement('iframe')
-  f.width = 390; f.height = 1500; f.src = adresa(i)
-  f.style.cssText = `position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(${Z})`
-  document.body.append(n, f)
+  const Z = +(q.get('z') || 1.8)
+  document.body.style.cssText = 'display:block;background:#e6edf2;height:100vh;overflow:hidden'
+  const okviri = q.get('slika').split(',').map((i, n) => {
+    const f = document.createElement('iframe')
+    f.width = 390; f.height = 1900; f.src = adresa(i)
+    f.style.cssText = `position:absolute;left:${n * 390 * Z}px;top:0;transform-origin:0 0;transform:scale(${Z})`
+    document.body.append(f)
+    return f
+  })
   for (;;) {
     await new Promise(r => setTimeout(r, 400))
-    const h = [...f.contentDocument.querySelectorAll('h4')].find(x => /19\. jan/.test(x.textContent))
-    if (!h) continue
-    f.style.top = `${100 - h.closest('.liquid-glass').getBoundingClientRect().top * Z}px`
-    n.style.fontFamily = f.contentWindow.getComputedStyle(h).fontFamily
-    f.style.clipPath = `inset(${h.closest('.liquid-glass').getBoundingClientRect().top - 10}px 0 0 0)`
-    f.contentDocument.querySelector('nav').style.display = 'none'
+    for (const f of okviri) {
+      const k = [...f.contentDocument.querySelectorAll('h4')].find(x => /\d\. (jan|feb)/.test(x.textContent))?.closest('.liquid-glass')
+      if (k) f.style.top = `${10 - k.getBoundingClientRect().top * Z}px`
+      const nav = f.contentDocument.querySelector('nav')
+      if (nav) nav.style.display = 'none'
+    }
   }
 }
 if (screen.width < 600 && !q.get('w')) { location.replace(adresa(q.get('i') || 'a')); await new Promise(() => {}) }
