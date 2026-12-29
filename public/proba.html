@@ -14,7 +14,7 @@ for (const [k, v] of Object.entries({ group: G, year: '3', program: 'Informacion
 for (const k of ['notif_intro_seen', 'tutorial_seen', 'uvod_viden', 'app_tour_seen', 'prev_subjects_intro_seen', 'kalendar_intro_seen', 'moji_termini_intro_seen']) L('fon_' + k, '1')
 L('fon_install_banner_skriven', new Date().toISOString())
 L('fon_theme', q.get('t') || 'light')
-L('fon_statistika', { prvi: danas, poslednji: danas, nedelja: danas, izabrao: true, notifikacije: false, godinaNedelja: null })
+L('fon_statistika', { prvi: danas, poslednji: danas, nedelja: '2026-12-28', izabrao: true, notifikacije: false, godinaNedelja: '2026-12-28' })
 L('fon_subjects_' + G, Object.fromEntries(moji.map(s => [s, true])))
 L('fon_rok_first_seen', { Januarski: '2026-12-15', Februarski: '2026-12-15' })
 // Raspored: nekoliko termina "od pre" sa drugim danom, vremenom ili salom.
@@ -30,5 +30,6 @@ L('fon_viden_raspored_' + G, { semester: god.semester, otisak: [...new Set(ot)].
 if (q.get('k')) L('fon_subjects_' + G, Object.fromEntries(moji.map((s, j) => [s, j >= moji.length - +q.get('k')])))
 const f = document.createElement('iframe')
 f.width = q.get('w') || 390; f.height = q.get('h') || 844; f.src = q.get('s') || '/rokovi'
+f.onload = () => { f.contentWindow.navigator.sendBeacon = () => true }
 document.body.append(f)
 </script>
