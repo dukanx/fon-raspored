@@ -5,10 +5,10 @@ const q = new URLSearchParams(location.search), G = 'C1'
 const J = async f => (await fetch('/data/' + f)).json()
 const danas = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Belgrade' }).format(new Date())
 const [god, rok, pre] = await Promise.all(['3god-zimski.json', 'rokovi.json', 'rokovi-pre-22-12.json'].map(J))
-// p=pun: 8. februar, pravi ispiti iz podataka, a izbor predmeta je sastavljen
-// da dan bude što teži (smene, dug naziv, 17 i 19 sala).
+// p=pun: 4. februar, pravi ispiti iz podataka, a izbor predmeta je sastavljen
+// da dan bude što teži (smene, dug naziv, sale na preskok i 12 sala).
 const pun = q.get('p') === 'pun'
-const moji = pun ? ['Internet tehnologije', 'Osnove informaciono komunikacionih tehnologija', 'Teorija verovatnoće', 'Elektronsko poslovanje (NA)'] : ['Baze podataka 2', 'Internet tehnologije', 'Modelovanje poslovnih procesa', 'Napredna analiza podataka', 'Osnove kvaliteta', 'Teorija odlučivanja']
+const moji = pun ? ['Programiranje 1 (NA)', 'Inteligentni sistemi', 'Elektronsko poslovanje (NA)', 'Menadžment proizvodnje i pružanja usluga', 'Modelovanje poslovnih procesa'] : ['Baze podataka 2', 'Internet tehnologije', 'Modelovanje poslovnih procesa', 'Napredna analiza podataka', 'Osnove kvaliteta', 'Teorija odlučivanja']
 const L = (k, v) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v))
 localStorage.clear(); sessionStorage.clear()
 for (const [k, v] of Object.entries({ group: G, year: '3', program: 'Informacioni sistemi i tehnologije', lastName: 'Petrović', semester: god.semester })) {
@@ -21,7 +21,7 @@ L('fon_statistika', { prvi: danas, poslednji: danas, nedelja: '2026-12-28', izab
 L('fon_subjects_' + G, Object.fromEntries(moji.map(s => [s, true])))
 L('fon_rok_first_seen', { Januarski: '2026-12-15', Februarski: '2026-12-15' })
 // i: sad, a ili b (bez toga sva tri, jedan do drugog); dan: otvoren dan.
-const dan = q.get('dan') || (pun ? '2027-02-08' : '2027-01-19')
+const dan = q.get('dan') || (pun ? '2027-02-04' : '2027-01-19')
 const adresa = i => `/rokovi?izgled=${i}&dan=${dan}`
 // slika=a,b: samo kartice dana, uvećane, jedna do druge (za sliku u poređenju).
 if (q.get('slika')) {

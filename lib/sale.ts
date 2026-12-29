@@ -1,7 +1,7 @@
 // lib/sale.ts
 //
 // Spisak sala jednog ispita, za prikaz. Pismeni ispit ume da ima i 19 sala, pa
-// se uzastopne pišu kao opseg: "Sale 13-18, amfiteatri 1-5 i čitaonica". Nijedna
+// se uzastopne pišu kao opseg: "Sale 13-18, amfiteatri 1-5, čitaonica". Nijedna
 // sala se ne izostavlja. Bez React-a, da može da se testira.
 
 export const spoji = (niz: string[]) =>
@@ -26,10 +26,12 @@ export function spisakSala(sale: string[]): string {
   const amfiteatri = sale.flatMap(s => s.match(/^Amfiteatar (\d+)$/)?.[1] ?? [])
   // Čitaonica, i ono što je student sam upisao uz svoj događaj.
   const ostalo = [...new Set(sale.filter(s => !/^(Amfiteatar )?\d+$/.test(s)))]
-  const tekst = spoji([
+  // Vrste se odvajaju zarezom, a "i" je samo unutar vrste ("sale 13, 15 i 18,
+  // amfiteatri 1 i 3, čitaonica"), da ne bude dva "i" zaredom.
+  const tekst = [
     ...(brojevi.length ? [`${brojevi.length > 1 ? 'sale' : 'sala'} ${spoji(opsezi(brojevi))}`] : []),
     ...(amfiteatri.length ? [`${amfiteatri.length > 1 ? 'amfiteatri' : 'amfiteatar'} ${spoji(opsezi(amfiteatri))}`] : []),
     ...ostalo.map(s => (s === 'Čitaonica' ? 'čitaonica' : s)),
-  ])
+  ].join(', ')
   return tekst.charAt(0).toUpperCase() + tekst.slice(1)
 }
