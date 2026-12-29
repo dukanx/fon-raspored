@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>proba</title>
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>proba</title>
 <style>body{margin:0;background:#8a8f98;display:flex;justify-content:center}iframe{border:0;background:#fff}</style>
 <script type="module">
 const q = new URLSearchParams(location.search), G = 'C1'
@@ -28,6 +28,8 @@ const ot = god.entries.filter(e => e.groups.includes(G)).map(e => {
 L('fon_viden_raspored_' + G, { semester: god.semester, otisak: [...new Set(ot)].sort() })
 // k: samo toliko predmeta, za kratak spisak.
 if (q.get('k')) L('fon_subjects_' + G, Object.fromEntries(moji.map((s, j) => [s, j >= moji.length - +q.get('k')])))
+// Na pravom telefonu odmah otvori aplikaciju, bez okvira.
+if (screen.width < 600 && !q.get('w')) { location.replace(q.get('s') || '/rokovi'); await new Promise(() => {}) }
 const f = document.createElement('iframe')
 f.width = q.get('w') || 390; f.height = q.get('h') || 844; f.src = q.get('s') || '/rokovi'
 f.onload = () => { f.contentWindow.navigator.sendBeacon = () => true }
