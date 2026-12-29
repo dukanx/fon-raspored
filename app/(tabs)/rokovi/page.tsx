@@ -683,7 +683,7 @@ export default function RokoviPage() {
                       if (hasEvents) izaberiDan(isoDate)
                       else if (!isPast) setEventModal({ mode: 'add', date: isoDate })
                     }}
-                    className={`relative min-h-13 rounded-lg p-1.5 transition-[color,background-color,border-color,box-shadow,transform] duration-150 sm:min-h-20 sm:p-2
+                    className={`relative min-h-13 rounded-lg px-1 py-1.5 transition-[color,background-color,border-color,box-shadow,transform] duration-150 sm:min-h-20 sm:p-2
                       ${isClickable ? 'cursor-pointer active:scale-[0.95]' : ''}
                       ${isToday ? 'border-2 border-[#024c7d] dark:border-[#60c3ad]' : 'border border-gray-100 dark:border-gray-800'}
                       ${kind ? `${kind.cell} ${hasEvents ? 'hover:brightness-[0.98] dark:hover:brightness-125' : ''}` : hasEvents ? 'bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800' : 'bg-gray-50/50 dark:bg-gray-900/30'}
@@ -708,7 +708,8 @@ export default function RokoviPage() {
                               ? { background: COLORS[colorMap[e.subject]].darkBg, color: COLORS[colorMap[e.subject]].darkText }
                               : { background: COLORS[colorMap[e.subject]].bg, color: COLORS[colorMap[e.subject]].text }}
                           >
-                            <span aria-hidden="true" className="truncate font-medium">{oznake[e.subject] ?? e.subject}</span>
+                            {/* Duža oznaka je zbijena, da na telefonu stane cela pored slova. */}
+                            <span aria-hidden="true" className={`overflow-hidden font-medium whitespace-nowrap ${(oznake[e.subject]?.length ?? 0) > 3 ? 'tracking-tighter sm:tracking-normal' : ''}`}>{oznake[e.subject] ?? e.subject}</span>
                             {slovoVrste(e) && <span aria-hidden="true" className="shrink-0 text-[8px] font-bold">{slovoVrste(e)}</span>}
                             <span className="sr-only">{[e.subject, opisVrste(e).toLowerCase()].filter(Boolean).join(', ')}</span>
                           </div>
