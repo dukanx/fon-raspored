@@ -14,7 +14,7 @@ for (const [k, v] of Object.entries({ group: G, year: '3', program: 'Informacion
 for (const k of ['notif_intro_seen', 'tutorial_seen', 'uvod_viden', 'app_tour_seen', 'prev_subjects_intro_seen', 'kalendar_intro_seen', 'moji_termini_intro_seen']) L('fon_' + k, '1')
 L('fon_install_banner_skriven', new Date().toISOString())
 L('fon_theme', q.get('t') || 'light')
-L('fon_statistika', { prvi: danas, poslednji: danas, nedelja: '2026-12-28', izabrao: true, notifikacije: false, godinaNedelja: '2026-12-28' })
+L('fon_statistika', { prvi: danas, poslednji: danas, nedelja: '2026-12-28', izabrao: true, notifikacije: false, godinaNedelja: '2026-12-28', uredjajNedelja: '2026-12-28', uredjajNotif: false })
 L('fon_subjects_' + G, Object.fromEntries(moji.map(s => [s, true])))
 L('fon_rok_first_seen', { Januarski: '2026-12-15', Februarski: '2026-12-15' })
 // Raspored: nekoliko termina "od pre" sa drugim danom, vremenom ili salom.
