@@ -710,7 +710,7 @@ export default function RokoviPage() {
                           >
                             {/* Oznaka duža od tri slova je sitnija, da na telefonu stane cela pored slova. */}
                             <span aria-hidden="true" className={`overflow-hidden font-medium whitespace-nowrap ${(oznake[e.subject]?.length ?? 0) > 3 ? 'text-[9px] tracking-tighter sm:text-[10px] sm:tracking-normal' : ''}`}>{oznake[e.subject] ?? e.subject}</span>
-                            {slovoVrste(e) && <span aria-hidden="true" className="shrink-0 text-[8px] font-bold">{slovoVrste(e)}</span>}
+                            {slovoVrste(e) && <span aria-hidden="true" className="shrink-0 text-[7px] font-medium">{slovoVrste(e)}</span>}
                             <span className="sr-only">{[e.subject, opisVrste(e).toLowerCase()].filter(Boolean).join(', ')}</span>
                           </div>
                         ))}
@@ -761,7 +761,7 @@ export default function RokoviPage() {
               {terminiDana.map(e => {
                 const c = COLORS[colorMap[e.subject]]
                 const isCustom = 'custom' in e && e.custom
-                // "Pismeni" i "Usmeni" su jači od ostatka, da se razlika vidi na prvi pogled.
+                // "Pismeni" i "Usmeni" su malo jači od ostatka reda, ali tiši od naziva predmeta.
                 const vrsta = opisVrste(e).split(' ')[0]
                 const vrstaINapomena = [opisVrste(e), e.note].filter(Boolean).join(', ')
                 return (
@@ -772,7 +772,7 @@ export default function RokoviPage() {
                         <p className="flex flex-wrap gap-x-3 text-xs text-gray-500 dark:text-gray-400">
                           <span className="font-medium whitespace-nowrap tabular-nums text-[#024c7d] dark:text-[#60c3ad]">{e.start} - {e.end}</span>
                           <span>
-                            <span className="font-semibold text-gray-900 dark:text-gray-100">{vrsta}</span>
+                            <span className="font-medium text-gray-700 dark:text-gray-300">{vrsta}</span>
                             {vrstaINapomena.slice(vrsta.length)}
                           </span>
                         </p>
