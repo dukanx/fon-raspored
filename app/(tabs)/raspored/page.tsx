@@ -23,7 +23,7 @@ import { ponudaSad, preskocioPonudu, turCeka, type Ponuda } from '@/lib/ponudaNo
 import { canvasFont } from '@/lib/canvasFont'
 import { canvasToFile, shareOrDownloadFile, preuzmiKalendar } from '@/lib/shareOrDownload'
 import Modal from '@/components/Modal'
-import StakleniPrekidac from '@/components/StakleniPrekidac'
+import StakleniPrekidac from '@/components/proba/Prekidac'
 import Detalji from '@/components/Detalji'
 import Expand from '@/components/Expand'
 import SklopiviRed from '@/components/SklopiviRed'

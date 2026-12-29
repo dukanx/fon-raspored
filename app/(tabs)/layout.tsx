@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import BottomNav from '@/components/BottomNav'
+import BottomNav from '@/components/proba/Meni'
 import FirstRunOverlays from '@/components/FirstRunOverlays'
 import InstallBanner from '@/components/InstallBanner'
 

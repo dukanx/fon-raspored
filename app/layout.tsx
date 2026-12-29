@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Jost } from "next/font/google";
 import { Providers } from "./providers";
@@ -149,6 +150,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
+        <script dangerouslySetInnerHTML={{ __html: readFileSync('public/merenje.js', 'utf8') }} />
         {/* Postavi temu PRE prvog iscrtavanja. Bez ovoga se `dark` klasa dodaje
             tek u useEffect-u (providers.tsx), pa svaki pun reload bljesne belo.
             Offline je to posebno vidljivo jer tada svaka navigacija postaje
