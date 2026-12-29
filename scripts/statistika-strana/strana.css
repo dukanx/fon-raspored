@@ -1,0 +1,163 @@
+/* Boje su iz aplikacije (app/globals.css). Parovi za grafikone su provereni za
+   daltonizam i kontrast na obe pozadine, zato tamna tema ima svoje nijanse. */
+:root {
+  color-scheme: light;
+  --pozadina: #f8fafb;
+  --ploca: #ffffff;
+  --tekst: #171717;
+  --tekst-2: #59636b;
+  --linija: #dfe5e9;
+  --osa: #b9c3ca;
+  --naslov: #024c7d;
+  --plava: #1d6799;
+  --tirkiz: #27a58b;
+  --traka: #e3ebf0;
+  --izabrano: #ffffff;
+  --g1: #0b4a75; --g2: #2f78a8; --g3: #5a9cc6; --g4: #86b8d6;
+  --na-g1: #fff; --na-g2: #fff; --na-g3: #0b1a24; --na-g4: #0b1a24;
+  --celija: 29, 103, 153;
+  --senka: 0 8px 24px rgba(2, 76, 125, .16);
+}
+:root[data-tema="tamna"] {
+  color-scheme: dark;
+  --pozadina: #0c0f11;
+  --ploca: #171c1f;
+  --tekst: #ededed;
+  --tekst-2: #a0abb2;
+  --linija: #252c31;
+  --osa: #46525a;
+  --naslov: #60c3ad;
+  --plava: #3a83b8;
+  --tirkiz: #43b49b;
+  --traka: #1f282e;
+  --izabrano: #37444c;
+  --g1: #b5dcf2; --g2: #7db9dd; --g3: #4a8fbd; --g4: #2a648c;
+  --na-g1: #0b1a24; --na-g2: #0b1a24; --na-g3: #0b1a24; --na-g4: #fff;
+  --celija: 52, 116, 160;
+  --senka: 0 8px 24px rgba(0, 0, 0, .5);
+}
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  background: var(--pozadina);
+  color: var(--tekst);
+  font: 400 17px/1.5 Jost, system-ui, sans-serif;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 40px 48px 96px;
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:focus-visible { outline: 2px solid var(--tirkiz); outline-offset: 3px; border-radius: 4px; }
+
+.zaglavlje { display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: center; justify-content: space-between; padding-bottom: 36px; }
+.ime { display: flex; gap: 16px; align-items: center; }
+h1 { font-size: 34px; line-height: 1.1; font-weight: 600; letter-spacing: -.01em; color: var(--naslov); }
+#procitano { color: var(--tekst-2); }
+.kontrole { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+.kontrole button { font: inherit; color: var(--naslov); background: none; border: 0; padding: 6px 0; cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 5px; }
+.kontrole button:hover { text-decoration-color: currentColor; }
+#tema { min-width: 92px; text-align: left; }
+.period { border: 0; padding: 4px; display: flex; background: var(--traka); border-radius: 12px; }
+.period span { display: block; padding: 5px 14px; border-radius: 9px; cursor: pointer; color: var(--tekst-2); }
+.period label:hover span { color: var(--tekst); }
+.period input { position: absolute; opacity: 0; }
+.period input:checked + span { background: var(--izabrano); color: var(--tekst); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.period input:focus-visible + span { outline: 2px solid var(--tirkiz); }
+
+.greska { border-left: 3px solid #dc3c3d; padding: 6px 0 6px 16px; margin-bottom: 32px; }
+
+main { transition: opacity .15s; }
+main[aria-busy="true"] { opacity: .45; }
+
+/* Svaka celina: levo šta je i na šta paziti, desno crtež. */
+section { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 24px 64px; padding: 44px 0; border-top: 1px solid var(--linija); }
+h2 { font-size: 23px; line-height: 1.25; font-weight: 600; letter-spacing: -.005em; }
+h3 { font-size: 17px; font-weight: 600; margin-bottom: 12px; }
+.uz p { color: var(--tekst-2); margin-top: 10px; text-wrap: pretty; }
+.uz .glavno { color: var(--tekst); font-size: 19px; line-height: 1.35; margin-top: 18px; }
+.uz .glavno b { display: block; font-size: 60px; line-height: 1; font-weight: 600; letter-spacing: -.02em; color: var(--naslov); margin-bottom: 6px; }
+.crtez > * + * { margin-top: 36px; }
+.prazno { color: var(--tekst-2); }
+
+.legenda { display: flex; flex-wrap: wrap; gap: 4px 24px; color: var(--tekst-2); font-size: 16px; }
+.legenda span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--boja); margin-right: 8px; vertical-align: -1px; }
+
+/* Stubići po danu */
+.stubici { display: block; width: 100%; overflow: visible; }
+.stubici text { font-size: 15px; fill: var(--tekst-2); font-variant-numeric: tabular-nums; }
+.stubici .vrh { fill: var(--tekst); font-weight: 600; }
+.stubici .mreza { stroke: var(--linija); }
+.stubici .osa { stroke: var(--osa); }
+.stubici .danas { opacity: .5; }
+.stubici .pokazivac { fill: var(--tekst); opacity: 0; }
+.stubici .pokazivac.vidi { opacity: .05; }
+.crtez .legenda + .stubici { margin-top: 12px; }
+
+.oblacic { position: fixed; z-index: 5; pointer-events: none; background: var(--ploca); border: 1px solid var(--linija); border-radius: 10px; box-shadow: var(--senka); padding: 10px 14px; font-size: 16px; line-height: 1.45; }
+.oblacic strong { font-weight: 600; }
+.oblacic div { display: flex; gap: 10px; align-items: baseline; color: var(--tekst-2); }
+.oblacic div b { color: var(--tekst); font-weight: 600; min-width: 34px; text-align: right; }
+
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th { font-weight: 400; color: var(--tekst-2); text-align: left; font-size: 16px; line-height: 1.3; padding: 0 20px 10px 0; vertical-align: bottom; }
+td, tbody th { padding: 7px 20px 7px 0; border-top: 1px solid var(--linija); }
+tbody th { color: var(--tekst); font-size: 17px; vertical-align: middle; }
+.broj { text-align: right; }
+th:last-child, td:last-child { padding-right: 0; }
+
+/* Traka i broj u istom redu; dužina je udeo od najveće vrednosti u koloni. */
+.traka { display: flex; align-items: center; gap: 10px; }
+.traka i { display: block; height: 14px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--boja, var(--plava)); width: calc(var(--v) * (100% - 92px)); }
+.ekrani th:first-child { width: 27%; }
+.ekrani .t { width: 29%; }
+
+/* Druga kolona je traka, treća broj uređaja. */
+.predmeti th:first-child { width: 44%; }
+.predmeti td:last-child { width: 70px; }
+.predmeti .traka i { width: calc(var(--v) * (100% - 48px)); }
+
+.uzo { max-width: 620px; }
+.uzo th:first-child { width: 46%; }
+
+details summary { cursor: pointer; color: var(--naslov); width: fit-content; }
+details table { margin-top: 16px; }
+
+/* Povratak */
+.povratak td { border: 0; padding: 0; }
+.povratak tbody th { border: 0; white-space: nowrap; }
+.povratak tbody th small { display: block; color: var(--tekst-2); font-size: 15px; }
+.povratak { border-collapse: separate; border-spacing: 2px; width: auto; }
+.povratak th:first-child { padding-right: 24px; position: sticky; left: 0; background: var(--pozadina); }
+.povratak td div { min-width: 58px; padding: 7px 9px; border-radius: 6px; line-height: 1.25; background: rgba(var(--celija), var(--jacina)); }
+.povratak td div.jako { color: #fff; }
+.povratak td div.bezudela { background: var(--traka); }
+.povratak td small { display: block; font-size: 15px; }
+.povratak thead th { padding: 0 9px 6px; white-space: nowrap; vertical-align: top; }
+.povratak thead th:first-child { padding-left: 0; }
+.listaj { overflow-x: auto; }
+
+/* Godine */
+.godine { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 14px 24px; align-items: center; }
+.godine small { display: block; color: var(--tekst-2); font-size: 16px; line-height: 1.3; }
+.podela { display: flex; gap: 2px; height: 28px; }
+.podela span { flex: var(--n) 0 0; min-width: 2px; border-radius: 4px; background: var(--boja); color: var(--na); font-size: 16px; line-height: 28px; padding-left: 9px; white-space: nowrap; }
+
+/* Grupe */
+.smer { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; padding: 6px 0; align-items: center; }
+.smer + .smer.nova { margin-top: 18px; }
+.smer small { color: var(--tekst-2); font-size: 16px; }
+.grupe { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; }
+.grupe div { background: rgba(var(--celija), var(--jacina)); border-radius: 6px; padding: 5px 10px; line-height: 1.2; font-weight: 600; }
+.grupe div.jako { color: #fff; }
+.grupe div.nula { background: none; box-shadow: inset 0 0 0 1px var(--linija); color: var(--tekst-2); font-weight: 400; }
+.grupe small { display: block; font-size: 14px; font-weight: 400; color: inherit; }
+
+@media (max-width: 900px) {
+  body { padding: 24px 18px 64px; }
+  section { grid-template-columns: minmax(0, 1fr); padding: 32px 0; }
+  .crtez { overflow-x: auto; }
+  .godine, .smer { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .ekrani { min-width: 620px; }
+  .grupe { grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { main { transition: none; } }

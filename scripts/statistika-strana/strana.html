@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Statistika, FON Raspored</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400..700&display=swap">
+<link rel="stylesheet" href="/strana.css">
+<script src="/strana.js" type="module"></script>
+</head>
+<body>
+<header class="zaglavlje">
+  <div class="ime">
+    <img src="/logo.svg" alt="" width="50" height="44">
+    <div>
+      <h1>Statistika</h1>
+      <p id="procitano" role="status">Čitam brojeve iz baze</p>
+    </div>
+  </div>
+  <div class="kontrole">
+    <fieldset class="period" id="period">
+      <legend class="sr">Period</legend>
+      <label><input type="radio" name="dana" value="7"><span>7 dana</span></label>
+      <label><input type="radio" name="dana" value="14" checked><span>14 dana</span></label>
+      <label><input type="radio" name="dana" value="30"><span>30 dana</span></label>
+      <label><input type="radio" name="dana" value="90"><span>90 dana</span></label>
+    </fieldset>
+    <button type="button" id="osvezi">Osveži</button>
+    <button type="button" id="tema">Tamna tema</button>
+  </div>
+</header>
+<p id="greska" class="greska" role="alert" hidden></p>
+<main id="sadrzaj" aria-busy="true"></main>
+<div id="oblacic" class="oblacic" hidden></div>
+</body>
+</html>
