@@ -13,6 +13,7 @@ import {
 } from '@/lib/rokovi'
 import { mojiDogadjaji } from '@/lib/mojiDogadjaji'
 import { slikaRokova, meseciSaTerminima, type IzborSlike } from '@/lib/rokSlika'
+import { spisakSala } from '@/lib/sale'
 import { pickPrijavaPovod, nazivRoka, opsegPrijave, prijavaPocela, SVI_POVODI, POVOD_NASLOV, type PrijavaPovod } from '@/lib/prijavaBanner'
 import Obavestenje, { OBAVESTENJE_DUGME } from '@/components/Obavestenje'
 import NotificationIntro from '@/components/NotificationIntro'
@@ -404,6 +405,9 @@ export default function RokoviPage() {
       if (!map[e.date]) map[e.date] = []
       map[e.date].push(e)
     }
+    // Po početku: u podacima je dan poređan po predmetu, pa bi ispit od 9
+    // stajao ispod onog od 15.
+    Object.values(map).forEach(dan => dan.sort(poDatumu))
     return map
   }, [allFilteredEntries])
 
@@ -524,9 +528,9 @@ export default function RokoviPage() {
                               <div className="w-1 self-stretch rounded-full shrink-0" style={{ background: c.bar }} />
                               <div className="flex-1 min-w-0">
                                 <span className="text-sm text-gray-900 dark:text-gray-100 block truncate">{e.subject}</span>
-                                <span className="text-xs text-gray-400 dark:text-gray-500">
-                                  {e.rooms.join(', ')}
-                                  {e.note ? ` · ${e.note}` : ''}
+                                <span className="flex flex-wrap gap-x-3 text-xs text-gray-400 dark:text-gray-500">
+                                  {e.rooms.length > 0 && <span className="text-pretty">{spisakSala(e.rooms)}</span>}
+                                  {e.note && <span>{e.note}</span>}
                                 </span>
                               </div>
                               {vrsta && (
@@ -758,15 +762,25 @@ export default function RokoviPage() {
                 const isCustom = 'custom' in e && e.custom
                 return (
                   <SklopiviRed key={kljucTermina(e)}>
-                    <div className="flex items-start gap-3 pb-3">
-                      <div className="w-1 h-8 rounded-full shrink-0 mt-0.5" style={{ background: c.bar }} />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm text-gray-900 dark:text-gray-100">{e.subject}</p>
-                        <p className="text-xs text-gray-400 dark:text-gray-500">
-                          {e.start}-{e.end} · {e.rooms.join(', ')}
-                          {opisVrste(e) && ` · ${opisVrste(e)}`}
+                    <div className="flex items-start gap-3 pb-4">
+                      {/* Crtica ispred kraja visi levo, pa su cifre jedna ispod druge. */}
+                      <div className="w-10 shrink-0 text-right tabular-nums">
+                        <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{e.start}</p>
+                        <p className="text-xs whitespace-nowrap text-gray-500 dark:text-gray-400">
+                          <span className="sr-only">do </span>
+                          <span aria-hidden="true" className="mr-0.5">-</span>
+                          {e.end}
                         </p>
-                        {e.note && <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{e.note}</p>}
+                      </div>
+                      <div className="my-0.5 w-1 shrink-0 self-stretch rounded-full" style={{ background: c.bar }} />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{e.subject}</p>
+                        <p className="text-xs text-gray-700 dark:text-gray-300">
+                          {[opisVrste(e), e.note].filter(Boolean).join(', ')}
+                        </p>
+                        {e.rooms.length > 0 && (
+                          <p className="mt-0.5 text-xs text-pretty text-gray-500 dark:text-gray-400">{spisakSala(e.rooms)}</p>
+                        )}
                       </div>
                       <button
                         onClick={() => isCustom ? setEventModal({ mode: 'edit', entry: e as CustomRokEntry }) : hideEntry(e)}

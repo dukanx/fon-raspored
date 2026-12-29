@@ -11,6 +11,7 @@ import type { Promena, TerminNastave } from './izmene'
 import type { PromenaRoka, TerminRoka } from './izmeneRokova'
 import { DAYS, DAY_SHORT } from './schedule'
 import { formatDateSr, getDaySr } from './date'
+import { spoji } from './sale'
 
 // Red u levoj koloni; `novo` je ono što se promenilo, pa je istaknuto.
 export interface Deo {
@@ -41,8 +42,6 @@ export interface SekcijaIzmena {
 }
 
 const jedinstveno = (niz: string[]) => [...new Set(niz)]
-const spoji = (niz: string[]) =>
-  niz.length < 2 ? niz.join('') : `${niz.slice(0, -1).join(', ')} i ${niz[niz.length - 1]}`
 
 // "sala 6", "sale 4 i 5", "Amfiteatar 2", "8 sala"
 export function opisSala(sale: string[]): string {
