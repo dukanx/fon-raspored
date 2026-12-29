@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { pickPrijavaPovod, srDatumUISO, isoMinusDana } from './prijavaBanner'
+import { pickPrijavaPovod, srDatumUISO, isoMinusDana, nazivRoka, opsegPrijave, prijavaPocela } from './prijavaBanner'
 
 // Prijava traje 25.06 - 28.06.2026. "uskoro" (najavaDana=1, podrazumevano) pada
 // na 27.06 - dan pred istek (28.06), ne pre početka.
@@ -107,5 +107,28 @@ describe('pickPrijavaPovod - ivični slučajevi', () => {
     // 26.06: poslednji dan.
     expect(pickPrijavaPovod({ prijavaDatumi: dvodnevna, todayStr: '2026-06-26', jeNov: false })).toBe('poslednji')
     // Kroz ceo dvodnevni period korisnik vidi TAČNO dve poruke, ne tri.
+  })
+})
+
+describe('prijavaPocela', () => {
+  it('tek od prvog dana prijave', () => {
+    expect(prijavaPocela(PRIJAVA, '2026-06-24')).toBe(false)
+    expect(prijavaPocela(PRIJAVA, '2026-06-25')).toBe(true)
+    expect(prijavaPocela(PRIJAVA, '2026-06-28')).toBe(true)
+    expect(prijavaPocela(undefined, '2026-06-28')).toBe(false)
+  })
+})
+
+describe('tekst obaveštenja', () => {
+  it('ispitnom roku dodaje reč "rok", kolokvijumu ne', () => {
+    expect(nazivRoka({ rok: 'Februarski', tip: 'ispit' })).toBe('Februarski rok')
+    expect(nazivRoka({ rok: 'Januarski ispitni rok', tip: 'ispit' })).toBe('Januarski ispitni rok')
+    expect(nazivRoka({ rok: 'Drugi zimski kolokvijum 2026/27', tip: 'kolokvijum' })).toBe('Drugi zimski kolokvijum 2026/27')
+  })
+
+  it('godinu piše jednom, osim preko Nove godine', () => {
+    expect(opsegPrijave(['28.01.2027.', '31.01.2027.'])).toBe('od 28.01. do 31.01.2027.')
+    expect(opsegPrijave(['30.12.2026.', '02.01.2027.'])).toBe('od 30.12.2026. do 02.01.2027.')
+    expect(opsegPrijave(['28.01.2027.'])).toBe('28.01.2027.')
   })
 })

@@ -10,7 +10,7 @@
 //                a na Androidu bi notifikacije radile i ovde, ali instalirana
 //                aplikacija ih zadrži i lakše se otvara.
 //
-// Na računaru u browseru se ne nudi ništa; zvonce na Rokovima i red u Izmeni su
+// Na računaru u browseru se ne nudi ništa; red „Notifikacije“ u Izmeni je
 // tu za svakoga ko ih traži.
 //
 // Nov student je vidi kao poslednji slajd tura posle izbora predmeta
@@ -42,7 +42,7 @@ export type StanjePonude = {
 }
 
 // Koliko dana posle prve, druge i treće ponude ide sledeća. Posle četvrte više
-// ne pitamo; zvonce na Rokovima i red u Izmeni ostaju.
+// ne pitamo; red „Notifikacije“ u Izmeni ostaje.
 export const RAZMACI_DANA = [3, 7, 14]
 
 const danaIzmedju = (od: string, do_: string) => Math.round((Date.parse(do_) - Date.parse(od)) / 86_400_000)

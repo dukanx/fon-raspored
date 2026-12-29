@@ -1,6 +1,6 @@
 // Deljeni Web Push sloj - jedno mesto za detekciju platforme i (od)pretplatu.
 //
-// Koriste ga i NotificationBell (na /rokovi) i ponuda posle izbora predmeta
+// Koriste ga i NotificationBell (red u Izmeni) i ponuda posle izbora predmeta
 // (lib/ponudaNotifikacija), da se logika oko dozvola, VAPID-a i service workera
 // ne duplira na dva mesta.
 import { subscribeUser, unsubscribeUser, type PushPodaci } from '@/lib/backend'

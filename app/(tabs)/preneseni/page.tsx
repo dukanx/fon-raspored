@@ -890,7 +890,7 @@ export default function PreneseniPage() {
         </Sekcija>
 
         <Sekcija naslov="Aplikacija" style={stagger(3, 50)} className="anim-up">
-          <NotificationBell red />
+          <NotificationBell />
           {/* Tema: ovo je jedino mesto (zaglavlja ostalih tabova je nemaju). */}
           <RedSaKontrolom ikona={TEME.find(([t]) => t === tema)?.[2] ?? IconAuto} naslov="Tema">
             <div className="inline-flex rounded-full bg-gray-200/60 p-0.5 dark:bg-white/10">

@@ -420,7 +420,7 @@ export default function RasporedPage() {
     key: 'notifikacije',
     icon: IconBell,
     title: 'Notifikacije',
-    desc: 'Uključuješ ih zvoncem na Rokovima.',
+    desc: 'Uključuješ ih u Izmeni, u delu „Aplikacija“.',
     features: [
       { icon: IconCalendar, title: 'Novi rokovi', desc: 'Čim FON objavi ispite ili kolokvijume.' },
       { icon: IconClock, title: 'Prijava ispita', desc: 'Podsetnik prvog i poslednjeg dana prijave.' },

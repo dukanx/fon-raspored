@@ -17,11 +17,11 @@ import { IconBell, IconBellFilled, IconCalendar, IconClock } from './Ikone'
 
 const GLASS = 'liquid-glass'
 
-// Kompaktno ikonica-dugme. Klik ne (od)prijavljuje odmah - otvara popup sa
-// istim objašnjenjem kao NotificationIntro (prvi-put modal) plus dugme za
-// uključi/isključi, tako da objašnjenje ostaje dostupno i posle prvog puta.
-// `red`: umesto ikonice ceo red u listi, sa stanjem ispod naziva (Izmena).
-export default function NotificationBell({ className = '', red = false }: { className?: string; red?: boolean }) {
+// Red „Notifikacije“ u Izmeni, sa stanjem ispod naziva. Klik ne (od)prijavljuje
+// odmah - otvara popup sa istim objašnjenjem kao NotificationIntro (prvi-put
+// modal) plus dugme za uključi/isključi, tako da objašnjenje ostaje dostupno i
+// posle prvog puta.
+export default function NotificationBell() {
   const [supported, setSupported] = useState<boolean | null>(null)
   const [subscribed, setSubscribed] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -78,31 +78,24 @@ export default function NotificationBell({ className = '', red = false }: { clas
   }
 
   // Samo dok se ne utvrdi platforma (pre hidracije) - da ne bljesne pogrešan UI.
-  if (supported === null) return red ? <Red ikona={IconBell} naslov="Notifikacije" opis={'\u00a0'} /> : null
+  if (supported === null) return <Red ikona={IconBell} naslov="Notifikacije" opis={'\u00a0'} />
 
-  const btnClass = (active: boolean) =>
-    `flex h-9 w-9 items-center justify-center rounded-full transition-colors ${GLASS} hover:bg-white/80 dark:hover:bg-gray-800/70 ${
-      active ? 'text-[#024c7d] dark:text-[#60c3ad]' : 'text-gray-600 dark:text-gray-300'
-    }`
-
-  const dugme = (otvori: () => void, label: string, opis: string, aktivno?: boolean) => {
-    const onClick = () => { otvori(); zabeleziRadnju('notifikacije-meni') }
-    const Ikona = aktivno ? IconBellFilled : IconBell
-    if (red) return <Red ikona={Ikona} naslov="Notifikacije" opis={opis} onClick={onClick} />
-    return (
-      <button onClick={onClick} aria-label={label} aria-pressed={aktivno} className={btnClass(!!aktivno)}>
-        <Ikona className="h-[18px] w-[18px]" />
-      </button>
-    )
-  }
+  const dugme = (otvori: () => void, opis: string, aktivno = false) => (
+    <Red
+      ikona={aktivno ? IconBellFilled : IconBell}
+      naslov="Notifikacije"
+      opis={opis}
+      onClick={() => { otvori(); zabeleziRadnju('notifikacije-meni') }}
+    />
+  )
 
   // iOS pre instalacije: dugme otvara uputstvo (Web Push radi tek iz home screen-a).
   // Provera ide PRE pushSupported() jer iOS van standalone moda ne izlaže
   // PushManager - inače bi uputstvo bilo skriveno baš onima kojima treba.
   if (isIOS && !isStandalone) {
     return (
-      <div className={className}>
-        {dugme(() => setShowIOSModal(true), 'Uključi notifikacije', 'Isključene')}
+      <div>
+        {dugme(() => setShowIOSModal(true), 'Isključene')}
 
         <Modal
           open={showIOSModal}
@@ -117,7 +110,7 @@ export default function NotificationBell({ className = '', red = false }: { clas
             <li>Klikni <span className="font-medium">Share</span> u Safariju.</li>
             <li>Izaberi <span className="font-medium">{'„Add to Home Screen”'}</span>.</li>
             <li>Otvori aplikaciju sa home screen-a.</li>
-            <li>Tu ponovo klikni <span className="font-medium">{'„Uključi notifikacije”'}</span>.</li>
+            <li>Tu ponovo dođi u Izmenu i otvori <span className="font-medium">{'„Notifikacije”'}</span>.</li>
           </ol>
           <button
             onClick={() => setShowIOSModal(false)}
@@ -131,11 +124,11 @@ export default function NotificationBell({ className = '', red = false }: { clas
   }
 
   // Bez podrške za push (star pregledač, in-app webview iz Instagrama/Facebooka…).
-  // Zvonce ipak stoji - inače korisnik nema gde da sazna zašto notifikacija nema.
+  // Red ipak stoji - inače korisnik nema gde da sazna zašto notifikacija nema.
   if (!supported) {
     return (
-      <div className={className}>
-        {dugme(() => setShowIOSModal(true), 'Notifikacije', 'Ovaj pregledač ih ne podržava')}
+      <div>
+        {dugme(() => setShowIOSModal(true), 'Ovaj pregledač ih ne podržava')}
 
         <Modal
           open={showIOSModal}
@@ -163,10 +156,9 @@ export default function NotificationBell({ className = '', red = false }: { clas
   }
 
   return (
-    <div className={className}>
+    <div>
       {dugme(
         () => setShowInfo(true),
-        subscribed ? 'Notifikacije uključene - detalji' : 'Uključi notifikacije',
         subscribed ? 'Uključene' : 'Isključene',
         subscribed
       )}
