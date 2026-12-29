@@ -26,6 +26,8 @@ const ot = god.entries.filter(e => e.groups.includes(G)).map(e => {
   return [x.subject, x.type_short, x.day, x.start, x.room].join('|')
 })
 L('fon_viden_raspored_' + G, { semester: god.semester, otisak: [...new Set(ot)].sort() })
+// b: obaveštenje za prijavu (zuto | novi), tad bez prozora sa izmenama.
+if (q.get('b')) L('proba_prijava', q.get('b'))
 // k: samo toliko predmeta, za kratak spisak.
 if (q.get('k')) L('fon_subjects_' + G, Object.fromEntries(moji.map((s, j) => [s, j >= moji.length - +q.get('k')])))
 // Na pravom telefonu odmah otvori aplikaciju, bez okvira.
