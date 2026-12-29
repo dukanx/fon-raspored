@@ -38,7 +38,8 @@ import { stagger } from '@/lib/stagger'
 import { useEkran, zabeleziRadnju } from '@/lib/statistikaEkrana'
 import { bootDecision, type BootDecision } from '@/lib/waiting'
 import { DAY_KIND_STYLE } from '@/lib/kalendar'
-import { otisak, odlukaOIzmeni, opisPromene, type Promena } from '@/lib/izmene'
+import { otisak, odlukaOIzmeni, type Promena } from '@/lib/izmene'
+import { redoviRasporeda } from '@/lib/redoviIzmena'
 import { osveziDodate, type UskladjeniDodati } from '@/lib/dodatiTermini'
 import { vazeciPomereni, primeniPomerene, nepomereni, pomeri, novTermin, type NovoMesto, type PomerenTermin } from '@/lib/pomereniTermini'
 
@@ -895,22 +896,13 @@ export default function RasporedPage() {
         <Expand open={promeneRasporeda.length > 0 && !loadError} samoIzlaz>
           <IzmenaBaner
             naslov="Raspored je izmenjen"
-            broj={promeneRasporeda.length}
+            grupe={[{ redovi: redoviRasporeda(promeneRasporeda) }]}
+            azurirano="Tvoj raspored je već ažuriran."
             onZatvori={() => {
               if (noviOtisak.current) byGroup.videnRaspored(meta.group).set(noviOtisak.current)
               setPromeneRasporeda([])
             }}
-          >
-            <ul className="mt-1.5 space-y-1 text-xs text-amber-700 dark:text-amber-400">
-              {promeneRasporeda.map(p => (
-                <li key={`${p.predmet}|${p.tip}`}>{opisPromene(p)}</li>
-              ))}
-            </ul>
-            {/* Ko je izvezao raspored (slika, kalendar), ima staru verziju. */}
-            <div className="mt-2">
-              <IzvozDugme saNazivom natpis="Izvezi ponovo" {...izvoz} />
-            </div>
-          </IzmenaBaner>
+          />
         </Expand>
 
         {loadError ? (

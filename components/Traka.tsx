@@ -17,9 +17,8 @@ export const dugmeTrake = (saNazivom: boolean, aktivan = false) => saNazivom
 export const ikonaTrake = (saNazivom: boolean) => (saNazivom ? 'h-4 w-4 opacity-80' : 'h-[18px] w-[18px]')
 
 // Slika i kalendar su oba izvoz, pa su jedno dugme sa menijem.
-export function IzvozDugme({ saNazivom = false, natpis = 'Izvezi', disabled = false, onSlika, onKalendar }: {
+export function IzvozDugme({ saNazivom = false, disabled = false, onSlika, onKalendar }: {
   saNazivom?: boolean
-  natpis?: string
   disabled?: boolean
   onSlika: () => void
   onKalendar: () => void
@@ -31,11 +30,11 @@ export function IzvozDugme({ saNazivom = false, natpis = 'Izvezi', disabled = fa
         onClick={() => setOpen(o => !o)}
         disabled={disabled}
         aria-expanded={open}
-        aria-label={natpis}
+        aria-label="Izvezi"
         className={dugmeTrake(saNazivom)}
       >
         <IconIzvoz className={ikonaTrake(saNazivom)} />
-        {saNazivom && natpis}
+        {saNazivom && 'Izvezi'}
       </button>
       <Popover open={open} onClose={() => setOpen(false)}>
         <button onClick={() => { setOpen(false); onSlika() }} className={POPOVER_STAVKA}>

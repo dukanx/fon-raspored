@@ -380,7 +380,7 @@ human looks. Colloquium PDFs and Word files are not second-read yet.
 the server keeps only the current `rokovi.json`.
 **Decision:** like the class-schedule banner (`lib/izmene.ts`), the phone stores
 a fingerprint of every period as the student last saw it (`lib/izmeneRokova.ts`)
-and shows a yellow window on Rokovi with the changes for the subjects the
+and shows a window on Rokovi with the changes for the subjects the
 student follows. A one-time baseline (`public/data/rokovi-pre-22-12.json`, the two
 periods as they were before FON changed them on 22.12.2026) lets a phone that
 had stored nothing yet, but first saw those periods before that day, still see

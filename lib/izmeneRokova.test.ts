@@ -1,12 +1,12 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { readFileSync } from 'node:fs'
 import {
-  kljucRoka, otisakRoka, videniRokovi, promeneRoka, odlukaORokovima, opisPromeneRoka,
+  kljucRoka, otisakRoka, videniRokovi, promeneRoka, odlukaORokovima,
   naslovIzmeneRokova, poRoku, koristiPrethodne, pocetnoVideno, PRE_IZMENE,
   type OdlukaORokovima, type VideniRokovi,
 } from './izmeneRokova'
-import { brojPromena } from './izmene'
 import { byGroup } from './storage'
+import { opisPromeneRoka } from './testIzmene'
 import { postaviMemStorage, ukloniStorage } from './testStorage'
 import type { RokData, RokEntry } from './types'
 
@@ -310,14 +310,5 @@ describe('jednokratno: izmena od 22. 12. (PRE_IZMENE)', () => {
     // Termini koje je FON pomerio 22. 12. su u fajlu po starom.
     const jan = fajl.find(r => r.rok === 'Januarski')!
     expect(jan.entries.some(e => e.subject === 'Programiranje 1 (NA)' && e.date === '2027-01-20' && e.start === '14:00')).toBe(true)
-  })
-})
-
-describe('brojPromena', () => {
-  it.each([
-    [1, '1 promena'], [2, '2 promene'], [4, '4 promene'], [5, '5 promena'], [11, '11 promena'],
-    [12, '12 promena'], [14, '14 promena'], [21, '21 promena'], [22, '22 promene'], [112, '112 promena'],
-  ] as [number, string][])('%i', (n, ocekivano) => {
-    expect(brojPromena(n)).toBe(ocekivano)
   })
 })
