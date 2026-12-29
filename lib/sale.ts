@@ -5,7 +5,7 @@
 // sala se ne izostavlja. Bez React-a, da može da se testira.
 
 export const spoji = (niz: string[]) =>
-  niz.length < 2 ? niz.join('') : `${niz.slice(0, -1).join(', ')} i ${niz[niz.length - 1]}`
+  niz.length < 2 ? niz.join('') : `${niz.slice(0, -1).join(', ')} i\u00a0${niz[niz.length - 1]}`
 
 // ["12", "13", "14", "20", "21"] -> ["12-14", "20", "21"]. Opseg tek od tri
 // uzastopne (dve su kraće zarezom), i samo kad su iste dužine: "09" i "10" su

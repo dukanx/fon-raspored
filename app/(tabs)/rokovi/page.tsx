@@ -768,7 +768,7 @@ export default function RokoviPage() {
                   <SklopiviRed key={kljucTermina(e)}>
                     <div className={`flex items-start gap-3 ${proba === 'sad' ? 'pb-3' : 'pb-4'}`}>
                       {proba === 'a' && (
-                        <div className="w-10 shrink-0 text-right tabular-nums">
+                        <div className={`w-10 shrink-0 tabular-nums ${proba === 'c' ? 'mr-1' : 'text-right'}`}>
                           <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{e.start}</p>
                           <p className="text-xs text-gray-500 dark:text-gray-400">{e.end}</p>
                         </div>
@@ -776,6 +776,12 @@ export default function RokoviPage() {
                       {proba === 'sad'
                         ? <div className="w-1 h-8 rounded-full shrink-0 mt-0.5" style={{ background: c.bar }} />
                         : <div className="my-0.5 w-1 shrink-0 self-stretch rounded-full" style={{ background: c.bar }} />}
+                      {proba === 'c' && (
+                        <div className={`w-10 shrink-0 tabular-nums ${proba === 'c' ? 'mr-1' : 'text-right'}`}>
+                          <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{e.start}</p>
+                          <p className="text-xs text-gray-500 dark:text-gray-400">{e.end}</p>
+                        </div>
+                      )}
                       {proba === 'sad' ? (
                         <div className="flex-1 min-w-0">
                           <p className="text-sm text-gray-900 dark:text-gray-100">{e.subject}</p>
@@ -788,7 +794,7 @@ export default function RokoviPage() {
                       ) : (
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{e.subject}</p>
-                          {proba === 'a' ? (
+                          {proba !== 'b' ? (
                             <p className="text-xs text-gray-700 dark:text-gray-300">{[opisVrste(e), e.note].filter(Boolean).join(', ')}</p>
                           ) : (
                             <p className="flex flex-wrap items-baseline gap-x-3 text-[13px] text-gray-700 dark:text-gray-300">
