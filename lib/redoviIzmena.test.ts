@@ -108,6 +108,24 @@ describe('redoviRokova', () => {
       .toEqual(['pon, 11. jan 15:30 [druge sale] | Matematika 3 | pismeni'])
   })
 
+  it('promenjena samo oznaka smene ili napomena: to i piše, a ne "drugo vreme"', () => {
+    const t = T('2027-01-11', '15:30', '17:45', ['6'], 'I smena')
+    const smena = rokovi([t], [{ ...t, note: 'II smena' }])
+    expect(smena.map(red)).toEqual(['pon, 11. jan 15:30 [II smena] | Matematika 3 | pismeni | bilo I smena'])
+    expect(sekcijeIzmena(smena)[0].naslov).toBe('Isti dan, druga smena')
+    expect(sazetakIzmena(smena)).toBe('1 termin ima samo drugu smenu.')
+    const napomena = rokovi([{ ...t, note: '' }], [{ ...t, note: 'test' }])
+    expect(napomena.map(red)).toEqual(['pon, 11. jan 15:30 [test] | Matematika 3 | pismeni | bilo bez oznake'])
+    expect(sazetakIzmena(napomena)).toBe('1 termin ima samo drugu napomenu.')
+  })
+
+  it('smene zamenile sale: i to je izmena sale', () => {
+    const s = (start: string, sala: string, note: string) => T('2027-01-11', start, '', [sala], note)
+    const r = rokovi([s('10:00', '1', 'I smena'), s('12:00', '2', 'II smena')], [s('10:00', '2', 'I smena'), s('12:00', '1', 'II smena')])
+    expect(r.map(red)).toEqual(['pon, 11. jan 10:00 i 12:00 [druge sale] | Matematika 3 | pismeni'])
+    expect(sazetakIzmena(r)).toBe('1 termin ima samo drugu salu.')
+  })
+
   it('nov i uklonjen termin', () => {
     const t = T('2027-01-11', '15:30', '17:45', ['6'])
     expect(rokovi([], [t]).map(r => [r.vrsta, red(r)])).toEqual([['novo', '[pon, 11. jan] 15:30 | Matematika 3 | pismeni']])
@@ -205,7 +223,13 @@ describe('sazetakIzmena', () => {
     [[...r('dan', 12), ...r('isti', 4, ['vreme'])], '12 termina je pomereno na drugi dan, a 4 imaju samo drugo vreme.'],
     [r('isti', 1, ['sala']), '1 termin ima samo drugu salu.'],
     [[...r('isti', 2, ['sala']), ...r('isti', 3, ['vreme'])], '5 termina ima samo drugo vreme ili salu.'],
-    [[...r('dan', 2), ...r('novo', 1), ...r('nema', 1)], '2 termina su pomerena na drugi dan, 1 je nov, a 1 više nema.'],
+    [[...r('dan', 2), ...r('novo', 1), ...r('nema', 1)], '2 termina su pomerena na drugi dan, 1 je nov, a 1 je izbačen.'],
+    [r('nema', 1), '1 termin je izbačen.'],
+    [r('nema', 3), '3 termina su izbačena.'],
+    [r('nema', 5), '5 termina je izbačeno.'],
+    [r('nema', 21), '21 termin je izbačen.'],
+    [r('novo', 2), '2 termina su nova.'],
+    [[...r('dan', 21), ...r('isti', 5, ['vreme'])], '21 termin je pomeren na drugi dan, a 5 ima samo drugo vreme.'],
   ] as [RedIzmene[], string][])('%#', (redovi, ocekivano) => {
     expect(sazetakIzmena(redovi)).toBe(ocekivano)
   })

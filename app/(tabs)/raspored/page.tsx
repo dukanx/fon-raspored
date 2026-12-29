@@ -26,7 +26,7 @@ import SklopiviRed from '@/components/SklopiviRed'
 import PomeriTermin from '@/components/PomeriTermin'
 import Toast, { TOAST_AKCIJA } from '@/components/Toast'
 import {
-  IconBell, IconBulb, IconCalendar, IconCalendarExport, IconClock, IconClose, IconEdit, IconExternal, IconHidden, IconImage, IconInfo,
+  IconBell, IconBulb, IconCalendar, IconClock, IconClose, IconEdit, IconExternal, IconHidden, IconInfo,
   IconIzvoz, IconLayers, IconList, IconOffline, IconPomeri, IconShare, IconWeek,
 } from '@/components/Ikone'
 import IzmenaBaner from '@/components/IzmenaBaner'
@@ -904,27 +904,12 @@ export default function RasporedPage() {
           <IzmenaBaner
             naslov="Raspored je izmenjen"
             grupe={[{ redovi: redoviRasporeda(promeneRasporeda) }]}
+            azurirano="Tvoj raspored je već ažuriran."
             onZatvori={() => {
               if (noviOtisak.current) byGroup.videnRaspored(meta.group).set(noviOtisak.current)
               setPromeneRasporeda([])
             }}
-          >
-            {/* Ko je izvezao raspored (slika, kalendar), ima staru verziju. Dugmad
-                su otvorena, jer bi meni ovde bio odsečen ivicom prozora. */}
-            <div className="mb-3">
-              <p className="text-xs text-gray-500 dark:text-gray-400">Ranije izvezena slika ili kalendar imaju stare termine.</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                <button onClick={izvoz.onSlika} className={dugmeTrake(true)}>
-                  <IconImage className={ikonaTrake(true)} />
-                  Nova slika
-                </button>
-                <button onClick={izvoz.onKalendar} className={dugmeTrake(true)}>
-                  <IconCalendarExport className={ikonaTrake(true)} />
-                  Dodaj u kalendar
-                </button>
-              </div>
-            </div>
-          </IzmenaBaner>
+          />
         </Expand>
 
         {loadError ? (

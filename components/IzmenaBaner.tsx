@@ -65,18 +65,18 @@ function Spisak({ grupa, saNaslovima }: { grupa: GrupaIzmena; saNaslovima: boole
 // Prozor "Ispiti su izmenjeni" / "Raspored je izmenjen" na vrhu strane. Stoji
 // dok ga student ne zatvori (✕ ili "Skloni obaveštenje"); tek tada strana pamti
 // novo stanje (onZatvori). Zatvaranje kartice sa spiskom ga ne sklanja.
+// `azurirano` kaže studentu da su izmene već u prikazu ispod, pa ne mora ništa
+// da proverava ni da menja.
 export default function IzmenaBaner({
   naslov,
   grupe,
-  napomena,
+  azurirano,
   onZatvori,
-  children,
 }: {
   naslov: string
   grupe: GrupaIzmena[]
-  napomena?: string
+  azurirano: string
   onZatvori: () => void
-  children?: React.ReactNode
 }) {
   const [otvoren, setOtvoren] = useState(false)
   const redovi = grupe.flatMap(g => g.redovi)
@@ -90,6 +90,7 @@ export default function IzmenaBaner({
         <div className="min-w-0 flex-1 pt-1">
           <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{naslov}</p>
           <p className="mt-0.5 text-xs text-gray-600 dark:text-gray-300">{sazetakIzmena(redovi)}</p>
+          <p className="mt-0.5 text-xs font-medium text-gray-900 dark:text-gray-100">{azurirano}</p>
         </div>
         <button onClick={onZatvori} className={DUGME_X} aria-label="Skloni obaveštenje">
           <IconClose className="h-4 w-4" />
@@ -99,7 +100,6 @@ export default function IzmenaBaner({
       {odmah ? (
         <div className="mt-2 space-y-3 pr-2">
           {grupe.map((g, i) => <Spisak key={i} grupa={g} saNaslovima={saNaslovima} />)}
-          {children}
         </div>
       ) : (
         <button
@@ -120,8 +120,11 @@ export default function IzmenaBaner({
           dark:bg-gray-900/95 dark:ring-white/15
           ${grupe.length > 1 ? 'max-w-md lg:max-w-4xl' : 'max-w-md'}`}
       >
-        <div className="flex items-center justify-between gap-3 py-3 pr-3 pl-5">
-          <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">{naslov}</h3>
+        <div className="flex items-start justify-between gap-3 py-3 pr-3 pl-5">
+          <div className="min-w-0 pt-1">
+            <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">{naslov}</h3>
+            <p className="mt-0.5 text-xs text-gray-600 dark:text-gray-300">{azurirano}</p>
+          </div>
           <button onClick={() => setOtvoren(false)} className={DUGME_X} aria-label="Zatvori spisak">
             <IconClose className="h-4 w-4" />
           </button>
@@ -131,9 +134,7 @@ export default function IzmenaBaner({
           {grupe.map((g, i) => <Spisak key={i} grupa={g} saNaslovima={saNaslovima} />)}
         </div>
         <div className={`border-t border-[#024c7d]/10 px-5 py-4 dark:border-white/10 ${
-          grupe.length > 1 ? 'lg:flex lg:items-center lg:justify-between lg:gap-6' : ''}`}>
-          {napomena && <p className={`mb-3 text-xs text-gray-500 dark:text-gray-400 ${grupe.length > 1 ? 'lg:mb-0' : ''}`}>{napomena}</p>}
-          {children}
+          grupe.length > 1 ? 'lg:flex lg:justify-end' : ''}`}>
           <button
             onClick={() => { setOtvoren(false); onZatvori() }}
             className={`w-full rounded-xl bg-[#024c7d] px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#013d6a]

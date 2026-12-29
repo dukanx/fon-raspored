@@ -22,6 +22,8 @@ export interface Deo {
 // novo: termin kog nije bilo; nema: termin kog više nema.
 export type VrstaReda = 'dan' | 'novo' | 'nema' | 'isti'
 
+type StaSeMenja = 'vreme' | 'sala' | 'smena' | 'napomena'
+
 export interface RedIzmene {
   kljuc: string
   vrsta: VrstaReda
@@ -29,7 +31,7 @@ export interface RedIzmene {
   sta: string // "pismeni", "vežbe", "pismeni, II smena"
   levo: Deo[]
   staro: string // prazno kad nema šta da se poredi (nov ili uklonjen termin)
-  menja: ('vreme' | 'sala')[] // samo za vrstu "isti"
+  menja: StaSeMenja[] // samo za vrstu "isti"
 }
 
 export interface SekcijaIzmena {
@@ -148,19 +150,35 @@ function redRoka(p: PromenaRoka, { bilo, sada, deo }: Par, i: number): RedIzmene
   // Isti dan: samo ono što se stvarno promenilo.
   const drugoVreme = saKrajem(bilo) !== saKrajem(sada)
   const drugiPocetak = poceci(bilo).join() !== poceci(sada).join()
-  const drugaSala = saleTermina(bilo).join() !== saleTermina(sada).join()
+  // Kad je vreme isto, poredi se termin po termin: smene mogu i da zamene sale
+  // ili oznake, a da spisak svih sala i oznaka ostane isti.
+  const poPocetku = (t: TerminRoka[], sta: (x: TerminRoka) => string) => t.map(x => `${x.start} ${sta(x)}`).sort().join('|')
+  const drugaSala = drugoVreme
+    ? saleTermina(bilo).join() !== saleTermina(sada).join()
+    : poPocetku(bilo, x => x.sale.join()) !== poPocetku(sada, x => x.sale.join())
+  const drugaOznaka = !drugoVreme && poPocetku(bilo, x => x.note) !== poPocetku(sada, x => x.note)
+  const oznake = (t: TerminRoka[]) =>
+    spoji([...t].sort((x, y) => x.start.localeCompare(y.start)).map(x => x.note || 'bez oznake'))
+  const jeSmenaIzmena = [...bilo, ...sada].every(t => !t.note || jeSmena(t.note))
   const sale = parSala(saleTermina(bilo), saleTermina(sada))
   const opis = (t: TerminRoka[]) => (drugiPocetak ? opisPocetaka(t) : saKrajem(t))
   return {
     ...osnovno,
+    // Nova oznaka je levo, među onim što se promenilo.
+    sta: drugaOznaka ? vrstaIspita : osnovno.sta,
     vrsta: 'isti',
     levo: [
       { tekst: dan, novo: false },
       { tekst: drugoVreme ? opis(sada) : vreme, novo: drugoVreme },
       ...(drugaSala ? [{ tekst: sale.novo, novo: true }] : []),
+      ...(drugaOznaka ? [{ tekst: oznake(sada), novo: true }] : []),
     ],
-    staro: [drugoVreme ? opis(bilo) : '', drugaSala ? sale.staro : ''].filter(Boolean).join(', '),
-    menja: [...(drugoVreme ? ['vreme' as const] : []), ...(drugaSala ? ['sala' as const] : [])],
+    staro: [drugoVreme ? opis(bilo) : '', drugaSala ? sale.staro : '', drugaOznaka ? oznake(bilo) : ''].filter(Boolean).join(', '),
+    menja: [
+      ...(drugoVreme ? ['vreme' as const] : []),
+      ...(drugaSala ? ['sala' as const] : []),
+      ...(drugaOznaka ? [jeSmenaIzmena ? 'smena' as const : 'napomena' as const] : []),
+    ],
   }
 }
 
@@ -243,11 +261,18 @@ export function redoviRasporeda(promene: Promena[]): RedIzmene[] {
 
 const RED_SEKCIJA: VrstaReda[] = ['dan', 'novo', 'nema', 'isti']
 
-// "drugo vreme", "druga sala" ili "drugo vreme ili sala"
-function staSeMenja(redovi: RedIzmene[]): string {
-  const vreme = redovi.some(r => r.menja.includes('vreme'))
-  const sala = redovi.some(r => r.menja.includes('sala'))
-  return vreme && sala ? 'drugo vreme ili sala' : sala ? 'druga sala' : 'drugo vreme'
+const NAZIV_IZMENE: Record<StaSeMenja, [naslov: string, recenica: string]> = {
+  vreme: ['drugo vreme', 'drugo vreme'],
+  sala: ['druga sala', 'drugu salu'],
+  smena: ['druga smena', 'drugu smenu'],
+  napomena: ['druga napomena', 'drugu napomenu'],
+}
+
+// "drugo vreme", "druga sala", "drugo vreme ili sala"... (`oblik` 1 je za rečenicu)
+function staSeMenja(redovi: RedIzmene[], oblik: 0 | 1): string {
+  const sve = (Object.keys(NAZIV_IZMENE) as StaSeMenja[]).filter(m => redovi.some(r => r.menja.includes(m)))
+  const delovi = sve.map((m, i) => (i === 0 ? NAZIV_IZMENE[m][oblik] : NAZIV_IZMENE[m][oblik].split(' ')[1]))
+  return delovi.length < 2 ? delovi.join('') : `${delovi.slice(0, -1).join(', ')} ili ${delovi[delovi.length - 1]}`
 }
 
 // Redovi po težini: prvo ono što je na drugom danu, na kraju sitna pomeranja.
@@ -255,8 +280,8 @@ export function sekcijeIzmena(redovi: RedIzmene[]): SekcijaIzmena[] {
   const naslov = (vrsta: VrstaReda, r: RedIzmene[]) => ({
     dan: 'Pomereno na drugi dan',
     novo: 'Novi termini',
-    nema: 'Više ih nema',
-    isti: `Isti dan, ${staSeMenja(r)}`,
+    nema: 'Izbačeni termini',
+    isti: `Isti dan, ${staSeMenja(r, 0)}`,
   })[vrsta]
   return RED_SEKCIJA
     .map(vrsta => ({ vrsta, redovi: redovi.filter(r => r.vrsta === vrsta) }))
@@ -280,9 +305,8 @@ export function sazetakIzmena(redovi: RedIzmene[]): string {
     switch (vrsta) {
       case 'dan': return uzBroj(n, 'termin je pomeren', 'termina su pomerena', 'termina je pomereno') + ' na drugi dan'
       case 'novo': return uzBroj(n, 'termin je nov', 'termina su nova', 'termina je novo')
-      case 'nema': return `${n} termina više nema`
-      case 'isti': return `${uzBroj(n, 'termin ima', 'termina imaju', 'termina ima')} samo ${
-        { 'drugo vreme': 'drugo vreme', 'druga sala': 'drugu salu' }[staSeMenja(r)] ?? 'drugo vreme ili salu'}`
+      case 'nema': return uzBroj(n, 'termin je izbačen', 'termina su izbačena', 'termina je izbačeno')
+      case 'isti': return `${uzBroj(n, 'termin ima', 'termina imaju', 'termina ima')} samo ${staSeMenja(r, 1)}`
     }
   })
   // Reč "termin" samo u prvom delu; dalje je jasno na šta se broj odnosi.
