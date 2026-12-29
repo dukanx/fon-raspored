@@ -12,6 +12,8 @@ import type { SubjectMeta } from '@/lib/subjects'
 import { session, saved as savedStore, app, byGroup, note as noteStore, resetSubjectsForNewSemester } from '@/lib/storage'
 import { useIsDark, useIsHydrated } from '@/lib/theme'
 import { formatDateSr } from '@/lib/date'
+import { nazivRoka } from '@/lib/prijavaBanner'
+import { spisakSala } from '@/lib/sale'
 import Link from 'next/link'
 import FeedbackButton from '@/components/FeedbackButton'
 import FonMeni from '@/components/FonMeni'
@@ -1164,12 +1166,13 @@ export default function RasporedPage() {
                   <h4 className="mb-2 text-xs font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">Rokovi</h4>
                   <div className="space-y-1.5">
                     {subjectRokovi.map((e, i) => (
-                      <div key={i} className="flex items-center gap-2.5 text-sm">
+                      <div key={i} className="flex items-baseline gap-2.5 text-sm">
                         <span className="w-14 shrink-0 text-xs font-medium text-gray-700 dark:text-gray-200">{formatDateSr(e.date)}</span>
                         <span className="shrink-0 text-xs tabular-nums text-gray-500 dark:text-gray-400">{e.start}</span>
-                        <span className="truncate text-xs text-gray-500 dark:text-gray-400">
-                          {e.tip === 'ispit' ? 'Ispit' : 'Kolokvijum'} · {e.rok}{e.rooms.length ? ` · ${e.rooms.join(', ')}` : ''}
-                        </span>
+                        <div className="min-w-0 text-xs text-gray-500 dark:text-gray-400">
+                          <p>{nazivRoka(e)}</p>
+                          {e.rooms.length > 0 && <p className="text-pretty">{spisakSala(e.rooms)}</p>}
+                        </div>
                       </div>
                     ))}
                   </div>
