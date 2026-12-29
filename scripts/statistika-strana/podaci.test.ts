@@ -39,6 +39,10 @@ describe('podaci za stranu', () => {
     expect(podaci.pretplate).toMatchObject({ ukupno: 2, bezGodine: 1, predmeti: [['Ekonomija', 1]] })
   })
 
+  it('koraci su null dok nijedan nije zabeležen', () => {
+    expect(podaci.koraci).toBeNull()
+  })
+
   it('u podacima nema endpoint-a ni ključeva', () => {
     expect(JSON.stringify(podaci)).not.toMatch(/tajna|kljuc|https/)
   })
