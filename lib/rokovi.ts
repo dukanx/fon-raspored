@@ -52,6 +52,11 @@ export function opisVrste(e: Termin): string {
   return e.type ? eventTypeLabel(e.type) : ''
 }
 
+// Slovo za ćeliju kalendara: P pismeni, U usmeni. Kolokvijum i ostalo nemaju
+// slovo, jer bi K ili O samo zbunilo.
+export const slovoVrste = (e: Termin): 'P' | 'U' | '' =>
+  e.tip !== 'kolokvijum' && (e.type === 'P' || e.type === 'U') ? e.type : ''
+
 // Svi predmeti iz rokova, po abecedi (predlozi u formi za svoj događaj).
 export const predmetiRokova = (svi: RokData[]) =>
   [...new Set(svi.flatMap(r => r.entries.map(e => e.subject)))].sort()
@@ -160,12 +165,14 @@ export function napraviICS(termini: Termin[]): string {
 }
 
 // Po jedan termin svakog predmeta, redom kojim se predmeti prvi put javljaju
-// (za ćeliju kalendara, gde je mesta za tri reda).
-export function jedanPoPredmetu<T extends { subject: string }>(termini: T[]): T[] {
+// (za ćeliju kalendara, gde je mesta za tri reda). Pismeni i usmeni istog
+// predmeta u istom danu ostaju oba, inače bi slovo prećutalo jedan.
+export function jedanPoPredmetu(termini: Termin[]): Termin[] {
   const videni = new Set<string>()
   return termini.filter(t => {
-    if (videni.has(t.subject)) return false
-    videni.add(t.subject)
+    const kljuc = `${t.subject}|${slovoVrste(t)}`
+    if (videni.has(kljuc)) return false
+    videni.add(kljuc)
     return true
   })
 }
