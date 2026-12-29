@@ -115,7 +115,9 @@ export default function IzmenaBaner({
         open={otvoren}
         onClose={() => setOtvoren(false)}
         overlayClassName="z-100 flex items-end justify-center bg-black/40 px-4 py-6 backdrop-blur-sm sm:items-center"
-        className={`flex max-h-full w-full flex-col overflow-hidden rounded-2xl ring-1 ring-[#024c7d]/15 dark:ring-white/15 ${GLASS}
+        // Skoro neprovidna, a ne staklo: spisak je dug, pa mora da se čita bez napora.
+        className={`flex max-h-full w-full flex-col overflow-hidden rounded-2xl bg-white/95 shadow-xl ring-1 ring-[#024c7d]/15 backdrop-blur-xl
+          dark:bg-gray-900/95 dark:ring-white/15
           ${grupe.length > 1 ? 'max-w-md lg:max-w-4xl' : 'max-w-md'}`}
       >
         <div className="flex items-center justify-between gap-3 py-3 pr-3 pl-5">

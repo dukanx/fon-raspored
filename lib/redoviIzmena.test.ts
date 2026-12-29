@@ -144,7 +144,7 @@ describe('stvarna izmena od 22. 12. 2026.', () => {
 
   it('prvo drugi dan po datumu, pa isti dan; odbrana seminarskog je zaseban red', () => {
     expect(sekcijeIzmena(redovi).map(s => [s.naslov, s.redovi.map(red)])).toEqual([
-      ['Drugi dan', [
+      ['Pomereno na drugi dan', [
         '[uto, 9. feb] 14:15 | Projektovanje softvera | pismeni | bilo uto, 2. feb',
         '[uto, 23. feb] 09:00 | Projektovanje softvera | pismeni, odbrana sem. | bilo pon, 22. feb',
         '[uto, 23. feb] 12:00 | Projektovanje softvera | usmeni | bilo pon, 22. feb',
