@@ -20,6 +20,27 @@ L('fon_rok_first_seen', { Januarski: '2026-12-15', Februarski: '2026-12-15' })
 // i: sad, a ili b (bez toga sva tri, jedan do drugog); dan: otvoren dan.
 const dan = q.get('dan') || '2027-01-19'
 const adresa = i => `/rokovi?izgled=${i}&dan=${dan}`
+// slika: samo kartica dana, uvećana, sa natpisom (za sliku u poređenju).
+if (q.get('slika')) {
+  const i = q.get('slika'), Z = 2.6
+  document.body.style.cssText = 'display:block;background:#eef3f6;height:100vh;overflow:hidden'
+  const n = document.createElement('p')
+  n.textContent = { sad: 'Sad', a: 'Prvi predlog', b: 'Drugi predlog' }[i]
+  n.style.cssText = 'margin:0;padding:30px 34px 0;font:600 40px Jost,system-ui;color:#024c7d;position:absolute;z-index:2;font-family:inherit'
+  const f = document.createElement('iframe')
+  f.width = 390; f.height = 1500; f.src = adresa(i)
+  f.style.cssText = `position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(${Z})`
+  document.body.append(n, f)
+  for (;;) {
+    await new Promise(r => setTimeout(r, 400))
+    const h = [...f.contentDocument.querySelectorAll('h4')].find(x => /19\. jan/.test(x.textContent))
+    if (!h) continue
+    f.style.top = `${100 - h.closest('.liquid-glass').getBoundingClientRect().top * Z}px`
+    n.style.fontFamily = f.contentWindow.getComputedStyle(h).fontFamily
+    f.style.clipPath = `inset(${h.closest('.liquid-glass').getBoundingClientRect().top - 10}px 0 0 0)`
+    f.contentDocument.querySelector('nav').style.display = 'none'
+  }
+}
 if (screen.width < 600 && !q.get('w')) { location.replace(adresa(q.get('i') || 'a')); await new Promise(() => {}) }
 for (const i of q.get('i') ? [q.get('i')] : ['sad', 'a', 'b']) {
   const f = document.createElement('iframe')
