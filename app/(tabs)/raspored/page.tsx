@@ -20,9 +20,15 @@ import { isStandalone, pushSupported } from '@/lib/push'
 import { canvasFont } from '@/lib/canvasFont'
 import { canvasToFile, shareOrDownloadFile, preuzmiKalendar } from '@/lib/shareOrDownload'
 import Modal from '@/components/Modal'
+import Detalji from '@/components/Detalji'
+import Expand from '@/components/Expand'
+import SklopiviRed from '@/components/SklopiviRed'
 import PomeriTermin from '@/components/PomeriTermin'
 import Toast from '@/components/Toast'
-import { IconHidden, IconEdit, IconIzvoz, IconClose, IconClock, IconPomeri, IconInfo } from '@/components/Ikone'
+import {
+  IconBell, IconBulb, IconCalendar, IconClock, IconClose, IconEdit, IconExternal, IconHidden, IconInfo,
+  IconIzvoz, IconLayers, IconList, IconOffline, IconPomeri, IconShare, IconWeek,
+} from '@/components/Ikone'
 import IzmenaBaner from '@/components/IzmenaBaner'
 import { TabPrekidac } from '@/components/Navigacija'
 import { dugmeTrake, ikonaTrake, IzvozDugme, useIzvozPoruka, PORUKA_SLIKA, PORUKA_KALENDAR } from '@/components/Traka'
@@ -38,8 +44,6 @@ const DAY_OFFSET: Record<DayOfWeek, number> = {
   Ponedeljak: 0, Utorak: 1, Sreda: 2, Četvrtak: 3, Petak: 4
 }
 
-
-
 const COLORS = [
   { bg: '#d6f0ec', text: '#1a5e52', bar: '#60c3ad', darkBg: '#0f3530', darkText: '#8ed8ca' },
   { bg: '#e8e7f5', text: '#44408a', bar: '#9b95c9', darkBg: '#1e1b3d', darkText: '#b8b4e0' },
@@ -51,50 +55,6 @@ const COLORS = [
 
 // Liquid-glass površina (frosted) - koristi se za kartice, dugmad, header, bar
 const GLASS = 'liquid-glass'
-
-/* ---------- Ikonice (stroke, currentColor - rade u obe teme) ---------- */
-type IconProps = React.SVGProps<SVGSVGElement>
-const baseIcon = (props: IconProps) => ({
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.75,
-  strokeLinecap: 'round' as const,
-  strokeLinejoin: 'round' as const,
-  ...props,
-})
-const IconCalendar = (p: IconProps) => (
-  <svg {...baseIcon(p)}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
-)
-// Izvoz u kalendar - kalendar sa strelicom nadole. Ista ikonica kao u Rokovima,
-// da ista radnja svuda izgleda isto.
-const IconShare = (p: IconProps) => (
-  <svg {...baseIcon(p)}><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg>
-)
-const IconLayers = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 13 9 5 9-5" /></svg>
-)
-const IconBell = (p: IconProps) => (
-  <svg {...baseIcon(p)}>
-    <path d="M6 9a6 6 0 0 1 12 0v.75a8.97 8.97 0 0 0 2.31 6.02c.3.33.06.86-.38.98A23.85 23.85 0 0 1 12 18a23.85 23.85 0 0 1-7.93-1.25c-.44-.12-.68-.65-.38-.98A8.97 8.97 0 0 0 6 9.75Z" />
-    <path d="M9.5 20a2.5 2.5 0 0 0 5 0" />
-  </svg>
-)
-const IconBulb = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M9 18h6" /><path d="M10 21h4" /><path d="M12 3a6 6 0 0 0-3.5 10.9c.3.3.5.7.5 1.1h6c0-.4.2-.8.5-1.1A6 6 0 0 0 12 3Z" /></svg>
-)
-const IconOffline = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M3 3l18 18" /><path d="M5 12.5a10 10 0 0 1 4-2.4" /><path d="M1.4 8.8a15 15 0 0 1 5-3.3" /><path d="M17.6 13.4A10 10 0 0 0 12 10" /><path d="M22.6 8.8a15 15 0 0 0-8.7-4.2" /><path d="M8.8 16.3a5 5 0 0 1 6.4 0" /><path d="M12 20h.01" /></svg>
-)
-const IconExternal = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
-)
-const IconWeek = (p: IconProps) => (
-  <svg {...baseIcon(p)}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11M15 9v11" /></svg>
-)
-const IconList = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>
-)
 
 function SwipeableListItem({ onHide, onPomeri, children }: { onHide: () => void; onPomeri: () => void; children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
@@ -117,16 +77,16 @@ function SwipeableListItem({ onHide, onPomeri, children }: { onHide: () => void;
                      hover:bg-[#024c7d]/15 dark:hover:bg-[#60c3ad]/25 transition-colors"
           aria-label="Pomeri termin"
         >
-          <IconPomeri className="h-4 w-4" />
+          <IconPomeri className="h-[18px] w-[18px]" />
         </button>
         <button
           onClick={() => { onHide(); setOpen(false) }}
           className="flex h-9 w-9 items-center justify-center rounded-full
-                     text-red-500 bg-red-50 dark:bg-red-950/60 dark:text-red-400
-                     hover:bg-red-100 dark:hover:bg-red-900/60 transition-colors"
+                     text-gray-600 bg-gray-200/70 dark:bg-white/10 dark:text-gray-300
+                     hover:bg-gray-200 dark:hover:bg-white/15 transition-colors"
           aria-label="Sakrij termin"
         >
-          <IconClose className="h-4 w-4" />
+          <IconHidden className="h-[18px] w-[18px]" />
         </button>
       </div>
       <div
@@ -138,6 +98,14 @@ function SwipeableListItem({ onHide, onPomeri, children }: { onHide: () => void;
       </div>
     </div>
   )
+}
+
+// Beleška raste u visinu prema sadržaju. Kao `ref` se pozove čim se polje
+// pojavi, pre nego što Detalji izmere visinu kartice.
+function visinaPoSadrzaju(el: HTMLTextAreaElement | null) {
+  if (!el) return
+  el.style.height = 'auto'
+  el.style.height = `${el.scrollHeight}px`
 }
 
 function useSubjectColors(entries: ScheduleEntry[]) {
@@ -186,7 +154,6 @@ export default function RasporedPage() {
   const [rokovi, setRokovi] = useState<RokData[]>([])
   const [subjectsMeta, setSubjectsMeta] = useState<Record<string, SubjectMeta>>({})
   const [note, setNote] = useState('')
-  const noteRef = useRef<HTMLTextAreaElement>(null)
 
   const isDark = useIsDark()
   const isHydrated = useIsHydrated()
@@ -528,14 +495,6 @@ export default function RasporedPage() {
       .then((d: Record<string, SubjectMeta>) => setSubjectsMeta(d && typeof d === 'object' ? d : {}))
       .catch(() => setSubjectsMeta({}))
   }, [isHydrated])
-
-  // Beleška raste u visinu prema sadržaju.
-  useEffect(() => {
-    const el = noteRef.current
-    if (!el) return
-    el.style.height = 'auto'
-    el.style.height = `${el.scrollHeight}px`
-  }, [note, selectedSubject])
 
   // Otvori panel predmeta i učitaj njegovu belešku (bez setState u efektu).
   function openSubject(subject: string) {
@@ -954,7 +913,7 @@ export default function RasporedPage() {
       <main className="mx-auto w-full max-w-6xl px-3 pt-5 pb-32 sm:px-6 sm:pb-10">
 
         {/* Izmena rasporeda: tačne promene za predmete koje student prati. */}
-        {promeneRasporeda.length > 0 && !loadError && (
+        <Expand open={promeneRasporeda.length > 0 && !loadError} samoIzlaz>
           <IzmenaBaner
             naslov="Raspored je izmenjen"
             broj={promeneRasporeda.length}
@@ -973,7 +932,7 @@ export default function RasporedPage() {
               <IzvozDugme saNazivom natpis="Izvezi ponovo" {...izvoz} />
             </div>
           </IzmenaBaner>
-        )}
+        </Expand>
 
         {loadError ? (
           <OfflineNotice />
@@ -1060,17 +1019,18 @@ export default function RasporedPage() {
                               key={i}
                               onClick={() => openSubject(e.subject)}
                               style={{ background: isDark ? c.darkBg : c.bg }}
-                              className={`group/card flex-1 cursor-pointer rounded-lg p-1.5 min-h-11 relative transition-shadow sm:min-h-20 sm:p-2.5
+                              className={`group/card flex-1 cursor-pointer rounded-lg p-1.5 min-h-11 relative transition-[box-shadow,transform] duration-150 active:scale-[0.97] sm:min-h-20 sm:p-2.5
                                 ${selectedSubject === e.subject ? 'ring-2 ring-inset ring-[#024c7d]/50 dark:ring-[#60c3ad]/50' : ''}`}
                             >
                               <button
                                 onClick={ev => { ev.stopPropagation(); hideEntry(e) }}
+                                aria-label="Sakrij termin"
                                 style={{ color: isDark ? c.darkText : c.text }}
-                                className="absolute top-1 right-1 hidden w-4 h-4 rounded items-center justify-center opacity-0 group-hover/card:opacity-60 hover:opacity-100! transition-opacity text-[10px] leading-none bg-black/10 dark:bg-white/10 sm:flex"
+                                className="absolute top-1 right-1 hidden h-5 w-5 rounded items-center justify-center opacity-0 group-hover/card:opacity-60 hover:opacity-100! transition-opacity bg-black/10 dark:bg-white/10 sm:flex"
                               >
-                                ✕
+                                <IconHidden className="h-3.5 w-3.5" />
                               </button>
-                              <p style={{ color: isDark ? c.darkText : c.text }} className="text-[11px] font-medium leading-snug line-clamp-2 sm:text-xs sm:pr-4">
+                              <p style={{ color: isDark ? c.darkText : c.text }} className="text-[11px] font-medium leading-snug line-clamp-2 sm:text-xs sm:pr-5">
                                 {e.subject}
                               </p>
                               <p style={{ color: isDark ? c.darkText : c.text }} className="text-[10px] mt-0.5 opacity-70 truncate sm:text-xs sm:mt-1">
@@ -1089,7 +1049,7 @@ export default function RasporedPage() {
             </div>
           </div>
         ) : (
-          <div className="space-y-6">
+          <AnimatePresence initial={false}>
             {DAYS.map((day, di) => {
               const dayEntries = visibleEntries
                 .filter(e => e.day === day)
@@ -1098,166 +1058,176 @@ export default function RasporedPage() {
               if (!dayEntries.length) return null
 
               return (
-                <div key={day} className="anim-up" style={stagger(di, 50)}>
-                  <h2 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider
-                                 mb-2 pb-2 border-b border-gray-200 dark:border-gray-800">
-                    {day}
-                  </h2>
-                  <div className="space-y-1">
-                    {dayEntries.map((e, i) => {
-                      const c = COLORS[colorMap[e.subject]]
-                      return (
-                        <SwipeableListItem key={i} onHide={() => hideEntry(e)} onPomeri={() => setPomeranje(e)}>
-                          <div className="flex items-center gap-2 py-2.5 border-b border-gray-100 dark:border-gray-800 sm:gap-3">
-                            <span className="text-xs font-medium text-gray-500 dark:text-gray-300 tabular-nums w-[72px] shrink-0 sm:w-24">
-                              {SLOT_LABEL[e.start]}
-                            </span>
-                            <div className="w-1 self-stretch rounded-full" style={{ background: c.bar }} />
-                            <div className="flex-1 min-w-0">
-                              <span className="text-sm text-gray-900 dark:text-gray-100 block truncate">
-                                {e.subject}
-                              </span>
-                              <span className="text-xs text-gray-400 dark:text-gray-500">
-                                {e.room}{pomereniKeys.has(entryKey(e)) && ' · pomeren'}
-                              </span>
-                            </div>
-                            <span style={{ background: isDark ? c.darkBg : c.bg, color: isDark ? c.darkText : c.text }} className="text-xs font-medium px-2 py-0.5 rounded-md shrink-0">
-                              {e.type_short}
-                            </span>
-                            <button
-                              onClick={() => setPomeranje(e)}
-                              aria-label="Pomeri termin"
-                              className="hidden sm:flex w-6 h-6 items-center justify-center rounded-md text-gray-300 dark:text-gray-600 hover:bg-[#024c7d]/10 dark:hover:bg-[#60c3ad]/15 hover:text-[#024c7d] dark:hover:text-[#60c3ad] transition-colors shrink-0"
-                            >
-                              <IconPomeri className="h-3.5 w-3.5" />
-                            </button>
-                            <button
-                              onClick={() => hideEntry(e)}
-                              aria-label="Sakrij termin"
-                              className="hidden sm:flex w-6 h-6 items-center justify-center rounded-md text-gray-300 dark:text-gray-600 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-400 transition-colors shrink-0 text-xs"
-                            >
-                              ✕
-                            </button>
-                          </div>
-                        </SwipeableListItem>
-                      )
-                    })}
+                <SklopiviRed key={day}>
+                  <div className="anim-up pb-6" style={stagger(di, 50)}>
+                    <h2 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider
+                                   mb-2 pb-2 border-b border-gray-200 dark:border-gray-800">
+                      {day}
+                    </h2>
+                    <AnimatePresence initial={false}>
+                      {dayEntries.map(e => {
+                        const c = COLORS[colorMap[e.subject]]
+                        return (
+                          <SklopiviRed key={entryKey(e)}>
+                            <SwipeableListItem onHide={() => hideEntry(e)} onPomeri={() => setPomeranje(e)}>
+                              <div className="mb-1 flex items-center gap-2 py-2.5 border-b border-gray-100 dark:border-gray-800 sm:gap-3">
+                                <span className="text-xs font-medium text-gray-500 dark:text-gray-300 tabular-nums w-[72px] shrink-0 sm:w-24">
+                                  {SLOT_LABEL[e.start]}
+                                </span>
+                                <div className="w-1 self-stretch rounded-full" style={{ background: c.bar }} />
+                                <div className="flex-1 min-w-0">
+                                  <span className="text-sm text-gray-900 dark:text-gray-100 block truncate">
+                                    {e.subject}
+                                  </span>
+                                  <span className="text-xs text-gray-400 dark:text-gray-500">
+                                    {e.room}{pomereniKeys.has(entryKey(e)) && ' · pomeren'}
+                                  </span>
+                                </div>
+                                <span style={{ background: isDark ? c.darkBg : c.bg, color: isDark ? c.darkText : c.text }} className="text-xs font-medium px-2 py-0.5 rounded-md shrink-0">
+                                  {e.type_short}
+                                </span>
+                                <button
+                                  onClick={() => setPomeranje(e)}
+                                  aria-label="Pomeri termin"
+                                  className="hidden sm:flex w-6 h-6 items-center justify-center rounded-md text-gray-400 dark:text-gray-500 hover:bg-[#024c7d]/10 dark:hover:bg-[#60c3ad]/15 hover:text-[#024c7d] dark:hover:text-[#60c3ad] transition-colors shrink-0"
+                                >
+                                  <IconPomeri className="h-4 w-4" />
+                                </button>
+                                <button
+                                  onClick={() => hideEntry(e)}
+                                  aria-label="Sakrij termin"
+                                  className="hidden sm:flex w-6 h-6 items-center justify-center rounded-md text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-600 dark:hover:text-gray-300 transition-colors shrink-0"
+                                >
+                                  <IconHidden className="h-4 w-4" />
+                                </button>
+                              </div>
+                            </SwipeableListItem>
+                          </SklopiviRed>
+                        )
+                      })}
+                    </AnimatePresence>
                   </div>
-                </div>
+                </SklopiviRed>
               )
             })}
-          </div>
+          </AnimatePresence>
         )}
 
         {/* Panel predmeta - tap na blok u sedmici otvara info ispod */}
-        {selectedSubject && (
-          <div className={`mx-auto mt-6 max-w-3xl rounded-2xl p-4 sm:p-5 ${GLASS}`}>
-            <div className="mb-4 flex items-start justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <div className="h-5 w-1 shrink-0 rounded-full" style={{ background: COLORS[colorMap[selectedSubject]].bar }} />
-                <h3 className="truncate text-sm font-semibold text-gray-900 dark:text-gray-100">{selectedSubject}</h3>
-              </div>
-              <button
-                onClick={() => setSelectedSubject(null)}
-                aria-label="Zatvori"
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-500 dark:text-gray-400 ${GLASS} hover:bg-white/80 dark:hover:bg-gray-800/70 transition-colors`}
-              >
-                <IconClose className="h-4 w-4" />
-              </button>
-            </div>
-
-            {/* O predmetu - ESPB / katedra / link na FON sajt (ako imamo meta) */}
-            {subjectMeta && (
-              <div className="mb-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-                {subjectMeta.espb && (
-                  <span className="shrink-0 rounded-full bg-[#024c7d]/10 px-2 py-0.5 text-xs font-medium text-[#024c7d] dark:bg-[#60c3ad]/15 dark:text-[#60c3ad]">
-                    {/^\d+$/.test(subjectMeta.espb) ? `${subjectMeta.espb} ESPB` : `ESPB: ${subjectMeta.espb}`}
-                  </span>
-                )}
-                {subjectMeta.katedra && (
-                  <span className="min-w-0 truncate text-xs text-gray-500 dark:text-gray-400">{subjectMeta.katedra}</span>
-                )}
-                <a
-                  href={subjectMeta.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="ml-auto inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#024c7d] hover:underline dark:text-[#60c3ad]"
+        <Detalji kljuc={selectedSubject} razmakClass="pt-6" className={`mx-auto max-w-3xl rounded-2xl p-4 sm:p-5 ${GLASS}`}>
+          {selectedSubject && (
+            <>
+              <div className="mb-4 flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="h-5 w-1 shrink-0 rounded-full" style={{ background: COLORS[colorMap[selectedSubject]].bar }} />
+                  <h3 className="truncate text-sm font-semibold text-gray-900 dark:text-gray-100">{selectedSubject}</h3>
+                </div>
+                <button
+                  onClick={() => setSelectedSubject(null)}
+                  aria-label="Zatvori"
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-500 dark:text-gray-400 ${GLASS} hover:bg-white/80 dark:hover:bg-gray-800/70 transition-colors`}
                 >
-                  FON sajt
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3">
-                    <path d="M7 17 17 7M9 7h8v8" />
-                  </svg>
-                </a>
+                  <IconClose className="h-4 w-4" />
+                </button>
               </div>
-            )}
 
-            {/* Termini u nedelji */}
-            <div className="mb-4">
-              <h4 className="mb-2 text-xs font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">Termini</h4>
-              {/* Redovi sa razmakom i crtom između, da se P i V lako pogode prstom. */}
-              <div className="divide-y divide-gray-100 dark:divide-gray-800">
-                {subjectTermine.map((e, i) => (
-                  <div key={i} className="flex items-center gap-2.5 py-1.5 text-sm">
-                    <span className="w-8 shrink-0 text-xs font-medium text-gray-500 dark:text-gray-400">{DAY_SHORT[e.day]}</span>
-                    <span className="w-24 shrink-0 text-xs tabular-nums text-gray-500 dark:text-gray-400">{SLOT_LABEL[e.start] ?? `${e.start}-${e.end}`}</span>
-                    <span className="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">{e.type_short}</span>
-                    <span className="flex-1 truncate text-xs text-gray-500 dark:text-gray-400">
-                      {kratkaSala(e.room)}{pomereniKeys.has(entryKey(e)) && ' · pomeren'}
+              {/* O predmetu - ESPB / katedra / link na FON sajt (ako imamo meta) */}
+              {subjectMeta && (
+                <div className="mb-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                  {subjectMeta.espb && (
+                    <span className="shrink-0 rounded-full bg-[#024c7d]/10 px-2 py-0.5 text-xs font-medium text-[#024c7d] dark:bg-[#60c3ad]/15 dark:text-[#60c3ad]">
+                      {/^\d+$/.test(subjectMeta.espb) ? `${subjectMeta.espb} ESPB` : `ESPB: ${subjectMeta.espb}`}
                     </span>
-                    <button
-                      onClick={() => setPomeranje(e)}
-                      aria-label="Pomeri termin"
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:text-gray-500 dark:hover:bg-gray-800 dark:hover:text-gray-300"
-                    >
-                      <IconPomeri className="h-[18px] w-[18px]" />
-                    </button>
-                    <button
-                      onClick={() => hideEntry(e)}
-                      aria-label="Sakrij termin"
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:text-gray-500 dark:hover:bg-gray-800 dark:hover:text-gray-300"
-                    >
-                      <IconHidden className="h-[18px] w-[18px]" />
-                    </button>
-                  </div>
-                ))}
-                {subjectTermine.length === 0 && (
-                  <p className="text-xs italic text-gray-400 dark:text-gray-500">Svi termini ovog predmeta su skriveni.</p>
-                )}
-              </div>
-            </div>
+                  )}
+                  {subjectMeta.katedra && (
+                    <span className="min-w-0 truncate text-xs text-gray-500 dark:text-gray-400">{subjectMeta.katedra}</span>
+                  )}
+                  <a
+                    href={subjectMeta.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ml-auto inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#024c7d] hover:underline dark:text-[#60c3ad]"
+                  >
+                    FON sajt
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3">
+                      <path d="M7 17 17 7M9 7h8v8" />
+                    </svg>
+                  </a>
+                </div>
+              )}
 
-            {/* Vezani rokovi - samo ako ih ima */}
-            {subjectRokovi.length > 0 && (
+              {/* Termini u nedelji */}
               <div className="mb-4">
-                <h4 className="mb-2 text-xs font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">Rokovi</h4>
-                <div className="space-y-1.5">
-                  {subjectRokovi.map((e, i) => (
-                    <div key={i} className="flex items-center gap-2.5 text-sm">
-                      <span className="w-14 shrink-0 text-xs font-medium text-gray-700 dark:text-gray-200">{formatDateSr(e.date)}</span>
-                      <span className="shrink-0 text-xs tabular-nums text-gray-500 dark:text-gray-400">{e.start}</span>
-                      <span className="truncate text-xs text-gray-500 dark:text-gray-400">
-                        {e.tip === 'ispit' ? 'Ispit' : 'Kolokvijum'} · {e.rok}{e.rooms.length ? ` · ${e.rooms.join(', ')}` : ''}
-                      </span>
-                    </div>
-                  ))}
+                <h4 className="mb-2 text-xs font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">Termini</h4>
+                {/* Redovi sa razmakom i crtom između, da se P i V lako pogode prstom. */}
+                <div className="divide-y divide-gray-100 dark:divide-gray-800">
+                  <AnimatePresence initial={false}>
+                    {subjectTermine.map(e => (
+                      <SklopiviRed key={entryKey(e)}>
+                        <div className="flex items-center gap-2.5 py-1.5 text-sm">
+                          <span className="w-8 shrink-0 text-xs font-medium text-gray-500 dark:text-gray-400">{DAY_SHORT[e.day]}</span>
+                          <span className="w-24 shrink-0 text-xs tabular-nums text-gray-500 dark:text-gray-400">{SLOT_LABEL[e.start] ?? `${e.start}-${e.end}`}</span>
+                          <span className="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">{e.type_short}</span>
+                          <span className="flex-1 truncate text-xs text-gray-500 dark:text-gray-400">
+                            {kratkaSala(e.room)}{pomereniKeys.has(entryKey(e)) && ' · pomeren'}
+                          </span>
+                          <button
+                            onClick={() => setPomeranje(e)}
+                            aria-label="Pomeri termin"
+                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:text-gray-500 dark:hover:bg-gray-800 dark:hover:text-gray-300"
+                          >
+                            <IconPomeri className="h-[18px] w-[18px]" />
+                          </button>
+                          <button
+                            onClick={() => hideEntry(e)}
+                            aria-label="Sakrij termin"
+                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:text-gray-500 dark:hover:bg-gray-800 dark:hover:text-gray-300"
+                          >
+                            <IconHidden className="h-[18px] w-[18px]" />
+                          </button>
+                        </div>
+                      </SklopiviRed>
+                    ))}
+                  </AnimatePresence>
+                  {subjectTermine.length === 0 && (
+                    <p className="text-xs italic text-gray-400 dark:text-gray-500">Svi termini ovog predmeta su skriveni.</p>
+                  )}
                 </div>
               </div>
-            )}
 
-            {/* Lična beleška */}
-            <div className="rounded-xl border border-gray-200/80 bg-gray-50/60 p-3 dark:border-gray-700/70 dark:bg-gray-800/40">
-              <h4 className="mb-2 text-xs font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">Beleška</h4>
-              <textarea
-                ref={noteRef}
-                value={note}
-                onChange={ev => saveNote(ev.target.value)}
-                placeholder="Npr. poeni na vežbama, napomene..."
-                rows={2}
-                className="block max-h-64 min-h-14 w-full resize-none overflow-y-auto rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-[#024c7d] dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-100 dark:placeholder:text-gray-600 dark:focus:ring-[#60c3ad]"
-              />
-            </div>
-          </div>
-        )}
+              {/* Vezani rokovi - samo ako ih ima */}
+              {subjectRokovi.length > 0 && (
+                <div className="mb-4">
+                  <h4 className="mb-2 text-xs font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">Rokovi</h4>
+                  <div className="space-y-1.5">
+                    {subjectRokovi.map((e, i) => (
+                      <div key={i} className="flex items-center gap-2.5 text-sm">
+                        <span className="w-14 shrink-0 text-xs font-medium text-gray-700 dark:text-gray-200">{formatDateSr(e.date)}</span>
+                        <span className="shrink-0 text-xs tabular-nums text-gray-500 dark:text-gray-400">{e.start}</span>
+                        <span className="truncate text-xs text-gray-500 dark:text-gray-400">
+                          {e.tip === 'ispit' ? 'Ispit' : 'Kolokvijum'} · {e.rok}{e.rooms.length ? ` · ${e.rooms.join(', ')}` : ''}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Lična beleška */}
+              <div className="rounded-xl border border-gray-200/80 bg-gray-50/60 p-3 dark:border-gray-700/70 dark:bg-gray-800/40">
+                <h4 className="mb-2 text-xs font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">Beleška</h4>
+                <textarea
+                  ref={visinaPoSadrzaju}
+                  value={note}
+                  onChange={ev => { saveNote(ev.target.value); visinaPoSadrzaju(ev.target) }}
+                  placeholder="Npr. poeni na vežbama, napomene..."
+                  rows={2}
+                  className="block max-h-64 min-h-14 w-full resize-none overflow-y-auto rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-[#024c7d] dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-100 dark:placeholder:text-gray-600 dark:focus:ring-[#60c3ad]"
+                />
+              </div>
+            </>
+          )}
+        </Detalji>
       </main>
 
       {/* "Nov semestar" - reset predmeta (kredencijali ostaju) */}

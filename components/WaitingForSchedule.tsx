@@ -11,6 +11,7 @@ import {
 } from '@/lib/push'
 import type { PendingSemester } from '@/lib/season'
 import InstallPrompt from './InstallPrompt'
+import { IconCalendarClock } from './Ikone'
 
 type PushState = 'loading' | 'off' | 'on' | 'ios-install' | 'unsupported'
 
@@ -67,11 +68,7 @@ export default function WaitingForSchedule({
     <div className="anim-up mt-7 lg:mt-9" style={{ animationDuration: '0.4s' }}>
       <div className="flex items-start gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#024c7d]/10 text-[#024c7d] dark:bg-[#60c3ad]/15 dark:text-[#60c3ad]">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" className="size-5" aria-hidden="true">
-            <rect x="3" y="5" width="18" height="16" rx="2.5" />
-            <path d="M3 10h18M8 3v4M16 3v4" />
-            <path d="M12 13.5V16l1.5 1" />
-          </svg>
+          <IconCalendarClock className="size-5" aria-hidden="true" />
         </span>
         <div>
           <h2 className="text-base font-semibold text-gray-900 lg:text-lg dark:text-gray-100">

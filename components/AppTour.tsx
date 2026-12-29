@@ -2,17 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
-
-export type IconProps = React.SVGProps<SVGSVGElement>
-export const baseIcon = (p: IconProps) => ({
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.75,
-  strokeLinecap: 'round' as const,
-  strokeLinejoin: 'round' as const,
-  ...p,
-})
+import { type IconProps } from './Ikone'
 
 export type TourFeature = {
   icon: (p: IconProps) => React.JSX.Element

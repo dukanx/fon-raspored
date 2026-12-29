@@ -10,35 +10,7 @@ import {
   getPushSubscription,
   enablePush,
 } from '@/lib/push'
-
-type IconProps = React.SVGProps<SVGSVGElement>
-const baseIcon = (p: IconProps) => ({
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.75,
-  strokeLinecap: 'round' as const,
-  strokeLinejoin: 'round' as const,
-  ...p,
-})
-const IconBell = (p: IconProps) => (
-  <svg {...baseIcon(p)}>
-    <path d="M6 9a6 6 0 0 1 12 0v.75a8.97 8.97 0 0 0 2.31 6.02c.3.33.06.86-.38.98A23.85 23.85 0 0 1 12 18a23.85 23.85 0 0 1-7.93-1.25c-.44-.12-.68-.65-.38-.98A8.97 8.97 0 0 0 6 9.75Z" />
-    <path d="M9.5 20a2.5 2.5 0 0 0 5 0" />
-  </svg>
-)
-const IconCalendar = (p: IconProps) => (
-  <svg {...baseIcon(p)}>
-    <rect x="3" y="5" width="18" height="16" rx="2.5" />
-    <path d="M3 10h18M8 3v4M16 3v4" />
-  </svg>
-)
-const IconClock = (p: IconProps) => (
-  <svg {...baseIcon(p)}>
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 7.5V12l3 2" />
-  </svg>
-)
+import { IconBell, IconCalendar, IconClock } from './Ikone'
 
 // Prvi-put modal koji pita za notifikacije u instaliranoj PWA. Prikazuje se
 // jednom (fon_notif_intro_seen), svakome ko nije već uključio notifikacije.

@@ -131,7 +131,7 @@ export default function DeliPage() {
         )}
 
         {state.kind === 'ready' && (
-          <>
+          <div className="anim-up">
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
               Neko ti je podelio svoj raspored:
             </p>
@@ -214,7 +214,7 @@ export default function DeliPage() {
                 Otkaži
               </button>
             </div>
-          </>
+          </div>
         )}
       </div>
     </main>

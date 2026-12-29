@@ -3,30 +3,9 @@
 import { useEffect, useState } from 'react'
 import Expand from './Expand'
 import { useInstalacija, type Platforma } from '@/lib/install'
+import { IconAddToHome, IconChevronDown, IconIzvoz } from './Ikone'
 
 const GLASS = 'liquid-glass'
-
-type IconProps = React.SVGProps<SVGSVGElement>
-const baseIcon = (p: IconProps) => ({
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.75,
-  strokeLinecap: 'round' as const,
-  strokeLinejoin: 'round' as const,
-  ...p,
-})
-// Strelica u fioku - "instaliraj / preuzmi".
-export const IconInstall = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M12 3v11M8 10l4 4 4-4" /><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /></svg>
-)
-const IconChevron = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="m6 9 6 6 6-6" /></svg>
-)
-// Zaobljeni kvadrat sa plusom - iOS "Dodaj na početni ekran".
-const IconAddToHome = (p: IconProps) => (
-  <svg {...baseIcon(p)}><rect x="3" y="3" width="18" height="18" rx="5" /><path d="M12 8v8M8 12h8" /></svg>
-)
 
 // Koraci za instalaciju kad browser ne nudi sistemski prozor. Koriste ih i
 // kartica i baner na vrhu tabova (InstallBanner).
@@ -145,7 +124,7 @@ export default function InstallPrompt({
 
   const title = (
     <>
-      <IconInstall className="h-4 w-4 text-[#024c7d] dark:text-[#60c3ad]" />
+      <IconIzvoz className="h-4 w-4 text-[#024c7d] dark:text-[#60c3ad]" />
       Instaliraj aplikaciju
     </>
   )
@@ -168,7 +147,7 @@ export default function InstallPrompt({
         className="no-hover-lift flex w-full items-center gap-1.5 px-4 py-3 text-left text-sm font-medium text-gray-900 dark:text-gray-100"
       >
         {title}
-        <IconChevron
+        <IconChevronDown
           className={`ml-auto h-4 w-4 text-gray-400 transition-transform duration-300 dark:text-gray-500 ${open ? 'rotate-180' : ''}`}
         />
       </button>

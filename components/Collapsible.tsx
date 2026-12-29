@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from 'motion/react'
 import Expand from './Expand'
+import { IconChevronDown } from './Ikone'
 
 // Sekcija koja se otvara na tap: zaglavlje sa naslovom i brojem izabranih,
 // a sadržaj se glatko raširi (visina 0 → auto).
@@ -49,18 +50,10 @@ export default function Collapsible({
             </motion.span>
           )}
         </AnimatePresence>
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.75}
-          strokeLinecap="round"
-          strokeLinejoin="round"
+        <IconChevronDown
           aria-hidden="true"
           className={`size-4 shrink-0 text-gray-400 transition-transform duration-300 dark:text-gray-500 ${open ? 'rotate-180' : ''}`}
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        />
       </button>
 
       <Expand open={open} className="space-y-3 px-3.5 pt-0.5 pb-3.5">

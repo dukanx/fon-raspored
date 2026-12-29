@@ -2,34 +2,9 @@
 
 import { useEffect, useState } from 'react'
 import { useSwipeable } from 'react-swipeable'
+import { IconBell, IconHidden, IconInfo, IconShare, IconSparkle, type IconProps } from './Ikone'
 
 const GLASS = 'liquid-glass'
-
-type IconProps = React.SVGProps<SVGSVGElement>
-const baseIcon = (p: IconProps) => ({
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.75,
-  strokeLinecap: 'round' as const,
-  strokeLinejoin: 'round' as const,
-  ...p,
-})
-const IconInfo = (p: IconProps) => (
-  <svg {...baseIcon(p)}><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><path d="M12 8h.01" /></svg>
-)
-const IconHide = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M3 3l18 18" /><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" /><path d="M9.9 4.2A10.8 10.8 0 0 1 12 4c5 0 9 5 9 5s-.9 1.1-2.3 2.4" /><path d="M6.6 6.6C4.4 8 3 10 3 10s4 5 9 5c1.2 0 2.3-.2 3.3-.6" /></svg>
-)
-const IconSparkle = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18" /><circle cx="12" cy="12" r="2.5" /></svg>
-)
-const IconBell = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M6 9a6 6 0 0 1 12 0v.75a8.97 8.97 0 0 0 2.31 6.02c.3.33.06.86-.38.98A23.85 23.85 0 0 1 12 18a23.85 23.85 0 0 1-7.93-1.25c-.44-.12-.68-.65-.38-.98A8.97 8.97 0 0 0 6 9.75Z" /><path d="M9.5 20a2.5 2.5 0 0 0 5 0" /></svg>
-)
-const IconShare = (p: IconProps) => (
-  <svg {...baseIcon(p)}><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 10.5 6.8-3.9M8.6 13.5l6.8 3.9" /></svg>
-)
 
 type Slide = {
   key: string
@@ -54,9 +29,9 @@ const SLIDES: Slide[] = [
   {
     key: 'hide',
     title: 'Ne treba ti termin? Sakrij ga',
-    description: 'Prevuci termin ulevo ili klikni X kod detalja predmeta da ga skloniš iz prikaza, u svakom trenutku možeš da ga vratiš nazad iz taba „Izmena".',
+    description: 'Prevuci termin ulevo ili klikni precrtano oko kod detalja predmeta da ga skloniš iz prikaza, u svakom trenutku možeš da ga vratiš nazad iz taba „Izmena".',
     images: ['/tutorial/hide-1.png', '/tutorial/hide-2.png'],
-    Icon: IconHide,
+    Icon: IconHidden,
   },
   {
     key: 'izmena',

@@ -62,9 +62,9 @@ function Row({ start, current, picks }: { start: string; current: ScheduleEntry[
             + (existing.length > 0 ? ` - menja ${existing.map(e => e.subject).join(', ')}` : '')
           return (
             <div
-              key={day}
+              key={`${day}|${title}`}
               title={title}
-              className={`flex h-8 flex-col items-center justify-center rounded-md text-[10px] font-semibold leading-tight ${
+              className={`blok-in flex h-8 flex-col items-center justify-center rounded-md text-[10px] font-semibold leading-tight ${
                 conflict
                   ? 'bg-red-500 text-white ring-2 ring-red-500/30'
                   : 'bg-[#024c7d] text-white ring-2 ring-[#024c7d]/25 dark:bg-[#60c3ad] dark:text-[#024c7d] dark:ring-[#60c3ad]/30'

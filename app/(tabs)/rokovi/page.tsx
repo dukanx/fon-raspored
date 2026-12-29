@@ -17,16 +17,21 @@ import NotificationBell from '@/components/NotificationBell'
 import FeedbackButton from '@/components/FeedbackButton'
 import OfflineNotice from '@/components/OfflineNotice'
 import { canvasToFile, shareOrDownloadFile, preuzmiKalendar } from '@/lib/shareOrDownload'
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import Modal from '@/components/Modal'
 import Expand from '@/components/Expand'
+import Detalji from '@/components/Detalji'
+import SklopiviRed from '@/components/SklopiviRed'
 import IzmenaBaner from '@/components/IzmenaBaner'
 import {
   odlukaORokovima, opisPromeneRoka, naslovIzmeneRokova, poRoku, koristiPrethodne, pocetnoVideno, PRE_IZMENE,
   type PromenaRoka, type VideniRokovi,
 } from '@/lib/izmeneRokova'
 import Toast from '@/components/Toast'
-import { IconHidden, IconImage, IconEdit } from '@/components/Ikone'
+import {
+  IconBack, IconCalendar, IconCheck, IconEdit, IconExternal, IconFilter, IconForward,
+  IconHidden, IconImage, IconList, IconPlus,
+} from '@/components/Ikone'
 import { TabPrekidac } from '@/components/Navigacija'
 import { uniqueInitials } from '@/lib/schedule'
 import { dugmeTrake, ikonaTrake, IzvozDugme, useIzvozPoruka, PORUKA_SLIKA, PORUKA_KALENDAR } from '@/components/Traka'
@@ -38,44 +43,6 @@ import { dayStyle, dayBadge, DAY_KIND_STYLE, type ActivityCalendar, type Calenda
 const GLASS = 'liquid-glass'
 // Širina kalendara i liste, ispod zaglavlja.
 const UZE = 'mx-auto max-w-4xl'
-
-type IconProps = React.SVGProps<SVGSVGElement>
-const baseIcon = (props: IconProps) => ({
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.75,
-  strokeLinecap: 'round' as const,
-  strokeLinejoin: 'round' as const,
-  ...props,
-})
-const IconBack = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
-)
-const IconForward = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
-)
-const IconExternal = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
-)
-const IconCalendar = (p: IconProps) => (
-  <svg {...baseIcon(p)}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
-)
-// Izvoz u kalendar - isti okvir kao IconCalendar, ali sa strelicom nadole.
-// Namerno različita od IconCalendar (koja je prikaz „Kalendar"), jer su stajale
-// jedna do druge i izgledale kao isto dugme.
-const IconList = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>
-)
-const IconFilter = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M4 7h16M7 12h10M10 17h4" /></svg>
-)
-const IconCheck = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="m5 12 5 5 9-10" /></svg>
-)
-const IconPlus = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M12 5v14M5 12h14" /></svg>
-)
 
 function SwipeableListItem({ onHide, children }: { onHide: () => void; children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
@@ -94,11 +61,11 @@ function SwipeableListItem({ onHide, children }: { onHide: () => void; children:
         <button
           onClick={() => { onHide(); setOpen(false) }}
           className="flex h-9 w-9 items-center justify-center rounded-full
-                     text-red-500 bg-red-50 dark:bg-red-950/60 dark:text-red-400
-                     hover:bg-red-100 dark:hover:bg-red-900/60 transition-colors"
+                     text-gray-600 bg-gray-200/70 dark:bg-white/10 dark:text-gray-300
+                     hover:bg-gray-200 dark:hover:bg-white/15 transition-colors"
           aria-label="Sakrij termin"
         >
-          ✕
+          <IconHidden className="h-[18px] w-[18px]" />
         </button>
       </div>
       <div
@@ -111,6 +78,9 @@ function SwipeableListItem({ onHide, children }: { onHide: () => void; children:
     </div>
   )
 }
+
+// Stalan ključ termina, da se pri skrivanju skupi baš taj red.
+const kljucTermina = (e: Termin) => ('custom' in e && e.custom ? (e as CustomRokEntry).id : rokEntryKey(e))
 
 type EventModalState =
   | { mode: 'add'; date?: string }
@@ -142,8 +112,8 @@ export default function RokoviPage() {
     return { year: now.getFullYear(), month: now.getMonth() }
   })
   // Smer poslednje promene meseca u kalendaru (-1 nazad, 1 napred, 0 bez
-  // animacije). Vraća se na 0 posle animacije: CalendarView se montira iznova
-  // na svaki render, pa bi inače svaki klik na dan ponovo pokrenuo klizanje.
+  // animacije). Vraća se na 0 posle animacije, da mesec ne klizi i kad se
+  // student vrati sa liste na kalendar.
   const [monthDir, setMonthDir] = useState(0)
   useEffect(() => {
     if (!monthDir) return
@@ -166,7 +136,12 @@ export default function RokoviPage() {
     preventScrollOnSwipe: true,
     trackMouse: false,
   })
-  const [tooltip, setTooltip] = useState<{ date: string } | null>(null)
+  // Dan čiji su detalji otvoreni ispod kalendara, i sa koje strane ulaze:
+  // kasniji dan zdesna, raniji sleva, prvi odozdo.
+  const [tooltip, setTooltip] = useState<{ date: string; smer: -1 | 0 | 1 } | null>(null)
+  function izaberiDan(date: string) {
+    setTooltip(t => t?.date === date ? null : { date, smer: !t ? 0 : date > t.date ? 1 : -1 })
+  }
   // Ključevi su `rok|povod`.
   const [dismissedBanners, setDismissedBanners] = useState<Set<string>>(new Set())
   // Snimak "prvi put viđeno" u trenutku montiranja. Mora da bude zamrznut: efekat
@@ -200,9 +175,8 @@ export default function RokoviPage() {
     setFilterMeni(false)
   }
 
-  // Stavke liste ulaze jedna za drugom samo prvi put kad se lista prikaže.
-  // ListView je definisan unutar strane pa se montira iznova na svaki render,
-  // i bez ovog prekidača bi se animacija ponavljala na svaku promenu stanja.
+  // Stavke liste ulaze jedna za drugom samo prvi put kad se lista prikaže, ne
+  // i pri svakom povratku sa kalendara.
   const [listIntroDone, setListIntroDone] = useState(false)
   useEffect(() => {
     if (view !== 'list' || !isHydrated || listIntroDone) return
@@ -439,9 +413,14 @@ export default function RokoviPage() {
   }, [allFilteredEntries])
 
 
+  // Delovi strane ispod (filterDugme, actionButtons, listView, calendarView) se
+  // pozivaju kao obične funkcije, ne kao komponente. Kao `<CalendarView />` bi
+  // na svaki render bili nova komponenta, pa bi ih React montirao iznova i
+  // nijedna animacija ne bi mogla da se nastavi. Zato u njima nema hook-ova.
+
   // Šta se vidi: vrsta rokova i skriveni termini. Kad nešto nije prikazano,
   // dugme je obojeno.
-  function FilterDugme({ saNazivom = false }: { saNazivom?: boolean }) {
+  function filterDugme(saNazivom: boolean) {
     const aktivan = filter !== 'sve'
     return (
       <div className="relative">
@@ -481,10 +460,10 @@ export default function RokoviPage() {
     onKalendar: downloadICS,
   }
 
-  function ActionButtons() {
+  function actionButtons() {
     return (
       <>
-        <FilterDugme saNazivom />
+        {filterDugme(true)}
         <button onClick={() => setEventModal({ mode: 'add' })} className={dugmeTrake(true)}>
           <IconPlus className={ikonaTrake(true)} />
           Dodaj
@@ -495,7 +474,7 @@ export default function RokoviPage() {
   }
 
   // --- Lista view ---
-  function ListView() {
+  function listView() {
     const groups = [
       ...activeRokovi.map(r => ({ label: r.rok, entries: filterEntries(r).map(e => ({ ...e, tip: r.tip })).sort(poDatumu) as Termin[] })),
       { label: 'Moji događaji', entries: [...mojiDogadjaji].sort(poDatumu) as Termin[] },
@@ -506,87 +485,94 @@ export default function RokoviPage() {
     }
 
     return (
-      <div className="space-y-8">
+      <AnimatePresence initial={false}>
         {groups.map(g => (
-          <div key={g.label}>
-            <div className="flex items-center gap-3 mb-3">
-              <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
-              <h2 className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider whitespace-nowrap">
-                {g.label}
-              </h2>
-              <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
-            </div>
-            <div className="space-y-3">
-              {Object.entries(
-                g.entries.reduce((acc, e) => {
-                  if (!acc[e.date]) acc[e.date] = []
-                  acc[e.date].push(e)
-                  return acc
-                }, {} as Record<string, typeof g.entries>)
-              ).map(([date, dateEntries], di) => (
-                <div
-                  key={date}
-                  className={listIntroDone ? undefined : 'anim-up'}
-                  style={listIntroDone ? undefined : stagger(di, 45)}
-                >
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-xs font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">
-                      {getDaySr(date)}, {formatDateSr(date)}
-                    </span>
-                    <div className="h-px flex-1 bg-gray-100 dark:bg-gray-800" />
-                  </div>
-                  {dateEntries.map((e, i) => {
-                    const c = COLORS[colorMap[e.subject]]
-                    const isCustom = 'custom' in e && e.custom
-                    const vrsta = opisVrste(e)
-                    const row = (
-                      <div
-                        onClick={isCustom ? () => setEventModal({ mode: 'edit', entry: e as CustomRokEntry }) : undefined}
-                        className={`flex items-center gap-3 py-2 border-b border-gray-100 dark:border-gray-800 last:border-0 ${isCustom ? 'cursor-pointer' : ''}`}
-                      >
-                        <span className="text-xs text-gray-400 dark:text-gray-500 w-10 text-right shrink-0">{e.start}</span>
-                        <div className="w-1 self-stretch rounded-full shrink-0" style={{ background: c.bar }} />
-                        <div className="flex-1 min-w-0">
-                          <span className="text-sm text-gray-900 dark:text-gray-100 block truncate">{e.subject}</span>
-                          <span className="text-xs text-gray-400 dark:text-gray-500">
-                            {e.rooms.join(', ')}
-                            {e.note ? ` · ${e.note}` : ''}
-                          </span>
-                        </div>
-                        {vrsta && (
-                          <span
-                            style={{ background: isDark ? c.darkBg : c.bg, color: isDark ? c.darkText : c.text }}
-                            className="text-xs font-medium px-2 py-0.5 rounded-md shrink-0"
-                          >
-                            {vrsta}
-                          </span>
-                        )}
-                        <button
-                          onClick={ev => {
-                            if (isCustom) {
-                              ev.stopPropagation()
-                              setEventModal({ mode: 'edit', entry: e as CustomRokEntry })
-                            } else {
-                              hideEntry(e)
-                            }
-                          }}
-                          className={`${isCustom ? 'flex' : 'hidden sm:flex'} w-6 h-6 items-center justify-center rounded-md text-gray-300 dark:text-gray-600 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-400 transition-colors shrink-0 text-xs`}
-                          aria-label={isCustom ? 'Izmeni događaj' : 'Sakrij termin'}
-                        >
-                          {isCustom ? <IconEdit className="h-3.5 w-3.5" /> : '✕'}
-                        </button>
+          <SklopiviRed key={g.label}>
+            <div className="pb-5">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
+                <h2 className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                  {g.label}
+                </h2>
+                <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
+              </div>
+              <AnimatePresence initial={false}>
+                {Object.entries(
+                  g.entries.reduce((acc, e) => {
+                    if (!acc[e.date]) acc[e.date] = []
+                    acc[e.date].push(e)
+                    return acc
+                  }, {} as Record<string, typeof g.entries>)
+                ).map(([date, dateEntries], di) => (
+                  <SklopiviRed key={date}>
+                    <div
+                      className={`pb-3 ${listIntroDone ? '' : 'anim-up'}`}
+                      style={listIntroDone ? undefined : stagger(di, 45)}
+                    >
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-xs font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                          {getDaySr(date)}, {formatDateSr(date)}
+                        </span>
+                        <div className="h-px flex-1 bg-gray-100 dark:bg-gray-800" />
                       </div>
-                    )
-                    return isCustom
-                      ? <div key={i}>{row}</div>
-                      : <SwipeableListItem key={i} onHide={() => hideEntry(e)}>{row}</SwipeableListItem>
-                  })}
-                </div>
-              ))}
+                      <AnimatePresence initial={false}>
+                        {dateEntries.map(e => {
+                          const c = COLORS[colorMap[e.subject]]
+                          const isCustom = 'custom' in e && e.custom
+                          const vrsta = opisVrste(e)
+                          const row = (
+                            <div
+                              onClick={isCustom ? () => setEventModal({ mode: 'edit', entry: e as CustomRokEntry }) : undefined}
+                              className={`flex items-center gap-3 py-2 border-b border-gray-100 dark:border-gray-800 last:border-0 ${isCustom ? 'cursor-pointer' : ''}`}
+                            >
+                              <span className="text-xs text-gray-400 dark:text-gray-500 w-10 text-right shrink-0">{e.start}</span>
+                              <div className="w-1 self-stretch rounded-full shrink-0" style={{ background: c.bar }} />
+                              <div className="flex-1 min-w-0">
+                                <span className="text-sm text-gray-900 dark:text-gray-100 block truncate">{e.subject}</span>
+                                <span className="text-xs text-gray-400 dark:text-gray-500">
+                                  {e.rooms.join(', ')}
+                                  {e.note ? ` · ${e.note}` : ''}
+                                </span>
+                              </div>
+                              {vrsta && (
+                                <span
+                                  style={{ background: isDark ? c.darkBg : c.bg, color: isDark ? c.darkText : c.text }}
+                                  className="text-xs font-medium px-2 py-0.5 rounded-md shrink-0"
+                                >
+                                  {vrsta}
+                                </span>
+                              )}
+                              <button
+                                onClick={ev => {
+                                  if (isCustom) {
+                                    ev.stopPropagation()
+                                    setEventModal({ mode: 'edit', entry: e as CustomRokEntry })
+                                  } else {
+                                    hideEntry(e)
+                                  }
+                                }}
+                                className={`${isCustom ? 'flex' : 'hidden sm:flex'} w-6 h-6 items-center justify-center rounded-md text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-600 dark:hover:text-gray-300 transition-colors shrink-0`}
+                                aria-label={isCustom ? 'Izmeni događaj' : 'Sakrij termin'}
+                              >
+                                {isCustom ? <IconEdit className="h-4 w-4" /> : <IconHidden className="h-4 w-4" />}
+                              </button>
+                            </div>
+                          )
+                          return (
+                            <SklopiviRed key={kljucTermina(e)}>
+                              {isCustom ? row : <SwipeableListItem onHide={() => hideEntry(e)}>{row}</SwipeableListItem>}
+                            </SklopiviRed>
+                          )
+                        })}
+                      </AnimatePresence>
+                    </div>
+                  </SklopiviRed>
+                ))}
+              </AnimatePresence>
             </div>
-          </div>
+          </SklopiviRed>
         ))}
-      </div>
+      </AnimatePresence>
     )
   }
 
@@ -620,8 +606,10 @@ export default function RokoviPage() {
     )
   }
 
-  function CalendarView() {
+  function calendarView() {
     const { year, month } = calendarMonth
+    const mesecUlazi = monthDir > 0 ? 'month-in-next' : monthDir < 0 ? 'month-in-prev' : ''
+    const terminiDana = tooltip ? byDate[tooltip.date] ?? [] : []
     const firstDay = new Date(year, month, 1).getDay()
     const daysInMonth = new Date(year, month + 1, 0).getDate()
     const startOffset = (firstDay + 6) % 7
@@ -645,7 +633,10 @@ export default function RokoviPage() {
             aria-label="Prethodni mesec"
             className={`flex h-8 w-8 items-center justify-center rounded-lg text-gray-600 dark:text-gray-300 ${GLASS} hover:bg-white/80 dark:hover:bg-gray-800/70 transition-colors`}
           ><IconBack className="h-4 w-4" /></button>
-          <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 capitalize">
+          <h3
+            key={`${year}-${month}`}
+            className={`text-sm font-semibold text-gray-900 dark:text-gray-100 capitalize ${mesecUlazi}`}
+          >
             {SR_MONTHS[month]} {year}
           </h3>
           <button
@@ -665,7 +656,7 @@ export default function RokoviPage() {
         <div
           {...monthSwipe}
           key={`${year}-${month}`}
-          className={monthDir > 0 ? 'month-in-next' : monthDir < 0 ? 'month-in-prev' : undefined}
+          className={mesecUlazi}
         >
           {weeks.map((week, wi) => (
             <div key={wi} className="mb-1 grid grid-cols-7 gap-1 sm:mb-1.5 sm:gap-1.5">
@@ -688,11 +679,11 @@ export default function RokoviPage() {
                     key={di}
                     title={activity?.napomena ?? kind?.label}
                     onClick={() => {
-                      if (hasEvents) setTooltip(t => t?.date === isoDate ? null : { date: isoDate })
+                      if (hasEvents) izaberiDan(isoDate)
                       else if (!isPast) setEventModal({ mode: 'add', date: isoDate })
                     }}
-                    className={`relative min-h-13 rounded-lg p-1.5 transition-colors sm:min-h-20 sm:p-2
-                      ${isClickable ? 'cursor-pointer' : ''}
+                    className={`relative min-h-13 rounded-lg p-1.5 transition-[color,background-color,border-color,box-shadow,transform] duration-150 sm:min-h-20 sm:p-2
+                      ${isClickable ? 'cursor-pointer active:scale-[0.95]' : ''}
                       ${isToday ? 'border-2 border-[#024c7d] dark:border-[#60c3ad]' : 'border border-gray-100 dark:border-gray-800'}
                       ${kind ? `${kind.cell} ${hasEvents ? 'hover:brightness-[0.98] dark:hover:brightness-125' : ''}` : hasEvents ? 'bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800' : 'bg-gray-50/50 dark:bg-gray-900/30'}
                       ${tooltip?.date === isoDate ? 'ring-2 ring-[#024c7d]/30 dark:ring-[#60c3ad]/30' : ''}
@@ -737,8 +728,14 @@ export default function RokoviPage() {
 
         <ActivityLegend year={year} month={month} days={activityDays} />
 
-        {tooltip && (byDate[tooltip.date]?.length ?? 0) > 0 && (
-          <div className={`mt-4 rounded-xl p-4 ${GLASS}`}>
+        <Detalji
+          kljuc={terminiDana.length > 0 ? tooltip!.date : null}
+          smer={tooltip?.smer}
+          razmakClass="pt-4"
+          className={`rounded-xl px-4 pt-4 pb-1 ${GLASS}`}
+        >
+          {tooltip && (
+            <>
             <div className="flex items-center justify-between mb-3">
               <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
                 {getDaySr(tooltip.date)}, {formatDateSr(tooltip.date)}
@@ -760,34 +757,37 @@ export default function RokoviPage() {
                 </button>
               </div>
             </div>
-            <div className="space-y-3">
-              {(byDate[tooltip.date] ?? []).map((e, i) => {
+            <AnimatePresence initial={false}>
+              {terminiDana.map(e => {
                 const c = COLORS[colorMap[e.subject]]
                 const isCustom = 'custom' in e && e.custom
                 return (
-                  <div key={i} className="flex items-start gap-3">
-                    <div className="w-1 h-8 rounded-full shrink-0 mt-0.5" style={{ background: c.bar }} />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm text-gray-900 dark:text-gray-100">{e.subject}</p>
-                      <p className="text-xs text-gray-400 dark:text-gray-500">
-                        {e.start}-{e.end} · {e.rooms.join(', ')}
-                        {opisVrste(e) && ` · ${opisVrste(e)}`}
-                      </p>
-                      {e.note && <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{e.note}</p>}
+                  <SklopiviRed key={kljucTermina(e)}>
+                    <div className="flex items-start gap-3 pb-3">
+                      <div className="w-1 h-8 rounded-full shrink-0 mt-0.5" style={{ background: c.bar }} />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm text-gray-900 dark:text-gray-100">{e.subject}</p>
+                        <p className="text-xs text-gray-400 dark:text-gray-500">
+                          {e.start}-{e.end} · {e.rooms.join(', ')}
+                          {opisVrste(e) && ` · ${opisVrste(e)}`}
+                        </p>
+                        {e.note && <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{e.note}</p>}
+                      </div>
+                      <button
+                        onClick={() => isCustom ? setEventModal({ mode: 'edit', entry: e as CustomRokEntry }) : hideEntry(e)}
+                        className="-mt-1 flex h-8 w-8 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-white/70 hover:text-gray-700 dark:hover:bg-gray-800/70 dark:hover:text-gray-100 shrink-0"
+                        aria-label={isCustom ? 'Izmeni događaj' : 'Sakrij termin'}
+                      >
+                        {isCustom ? <IconEdit className="h-4 w-4" /> : <IconHidden className="h-4 w-4" />}
+                      </button>
                     </div>
-                    <button
-                      onClick={() => isCustom ? setEventModal({ mode: 'edit', entry: e as CustomRokEntry }) : hideEntry(e)}
-                      className="w-6 h-6 flex items-center justify-center rounded-md text-gray-300 dark:text-gray-600 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-400 transition-colors shrink-0 text-xs"
-                      aria-label={isCustom ? 'Izmeni događaj' : 'Sakrij termin'}
-                    >
-                      {isCustom ? <IconEdit className="h-3.5 w-3.5" /> : '✕'}
-                    </button>
-                  </div>
+                  </SklopiviRed>
                 )
               })}
-            </div>
-          </div>
-        )}
+            </AnimatePresence>
+            </>
+          )}
+        </Detalji>
 
         {allFilteredEntries.length > 0 && (
           <div className="mt-6 space-y-1">
@@ -1119,7 +1119,7 @@ export default function RokoviPage() {
             {/* Telefon: tri okrugla dugmeta (filter, dodaj, izvoz). */}
             {isHydrated && (
               <div className="flex items-center gap-2 sm:hidden">
-                <FilterDugme />
+                {filterDugme(false)}
                 <button onClick={() => setEventModal({ mode: 'add' })} aria-label="Dodaj događaj" className={dugmeTrake(false)}>
                   <IconPlus className={ikonaTrake(false)} />
                 </button>
@@ -1129,7 +1129,7 @@ export default function RokoviPage() {
 
             {isHydrated && (
               <div className="hidden items-center gap-2 sm:flex">
-                <ActionButtons />
+                {actionButtons()}
               </div>
             )}
           </div>
@@ -1138,7 +1138,7 @@ export default function RokoviPage() {
         <div className={UZE}>
 
         {/* Izmena rokova: tačne promene za predmete koje student prati. */}
-        {promeneRokova.length > 0 && !loadError && (
+        <Expand open={promeneRokova.length > 0 && !loadError} samoIzlaz>
           <IzmenaBaner naslov={naslovIzmeneRokova(promeneRokova)} broj={promeneRokova.length} onZatvori={zatvoriIzmene}>
             <div className="mt-1.5 space-y-2 text-xs text-amber-700 dark:text-amber-400">
               {poRoku(promeneRokova).map(g => (
@@ -1153,34 +1153,36 @@ export default function RokoviPage() {
               ))}
             </div>
           </IzmenaBaner>
-        )}
+        </Expand>
 
         {/* Baner za prijavu ispita ili kolokvijuma */}
-        {prijavaNotice && (
-          <div className="anim-up mb-4 flex items-start gap-3 px-4 py-3 rounded-xl
-                          bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800">
-            <svg className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-            </svg>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
-                {POVOD_NASLOV[prijavaNotice.povod]}
-              </p>
-              <p className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">
-                {prijavaNotice.rok.tip === 'kolokvijum' ? 'Predispitne obaveze' : 'Ispiti'} · {prijavaNotice.rok.rok} · {prijavaNotice.rok.prijava_datumi!.join(' - ')}
-                {prijavaNotice.rok.reklamacija_datum && ` · Reklamacije: ${prijavaNotice.rok.reklamacija_datum}`}
-              </p>
+        <Expand open={!!prijavaNotice} samoIzlaz>
+          {prijavaNotice && (
+            <div className="anim-up mb-4 flex items-start gap-3 px-4 py-3 rounded-xl
+                            bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800">
+              <svg className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
+                  {POVOD_NASLOV[prijavaNotice.povod]}
+                </p>
+                <p className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">
+                  {prijavaNotice.rok.tip === 'kolokvijum' ? 'Predispitne obaveze' : 'Ispiti'} · {prijavaNotice.rok.rok} · {prijavaNotice.rok.prijava_datumi!.join(' - ')}
+                  {prijavaNotice.rok.reklamacija_datum && ` · Reklamacije: ${prijavaNotice.rok.reklamacija_datum}`}
+                </p>
+              </div>
+              <button
+                onClick={() => dismissBanner(prijavaNotice.rok.rok, prijavaNotice.povod)}
+                className="text-amber-400 dark:text-amber-600 hover:text-amber-600 dark:hover:text-amber-400 transition-colors shrink-0 text-sm leading-none mt-0.5"
+                aria-label="Zatvori"
+              >
+                ✕
+              </button>
             </div>
-            <button
-              onClick={() => dismissBanner(prijavaNotice.rok.rok, prijavaNotice.povod)}
-              className="text-amber-400 dark:text-amber-600 hover:text-amber-600 dark:hover:text-amber-400 transition-colors shrink-0 text-sm leading-none mt-0.5"
-              aria-label="Zatvori"
-            >
-              ✕
-            </button>
-          </div>
-        )}
+          )}
+        </Expand>
 
         <Expand open={showHidden && hiddenEntries.length > 0}>
           <div className={`mb-5 rounded-xl p-4 ${GLASS}`}>
@@ -1219,7 +1221,7 @@ export default function RokoviPage() {
           // Ključ je prikaz i filter, pa se omotač (i njegova animacija) menja
           // samo pri promeni jednog od njih, ne na svaki render.
           <div key={`${view}-${filter}`} className="view-in">
-            {view === 'list' ? <ListView /> : <CalendarView />}
+            {view === 'list' ? listView() : calendarView()}
           </div>
         )}
 

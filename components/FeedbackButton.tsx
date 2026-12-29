@@ -5,46 +5,9 @@ import { usePathname } from 'next/navigation'
 import { submitFeedback } from '@/lib/backend'
 import Modal from './Modal'
 import { zabeleziRadnju } from '@/lib/statistikaEkrana'
+import { IconCoffee, IconExternal, IconFeedback, IconMail } from './Ikone'
 
 const GLASS = 'liquid-glass'
-
-type IconProps = React.SVGProps<SVGSVGElement>
-const baseIcon = (p: IconProps) => ({
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.75,
-  strokeLinecap: 'round' as const,
-  strokeLinejoin: 'round' as const,
-  ...p,
-})
-const IconFeedback = (p: IconProps) => (
-  <svg {...baseIcon(p)}>
-    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" />
-    <path d="M12 8v4" strokeWidth="2" />
-    <path d="M12 15.2h.01" strokeWidth="2.4" />
-  </svg>
-)
-const IconMail = (p: IconProps) => (
-  <svg {...baseIcon(p)}>
-    <rect x="3" y="5" width="18" height="14" rx="2.5" />
-    <path d="m4 7 8 6 8-6" />
-  </svg>
-)
-
-const IconCoffee = (p: IconProps) => (
-  <svg {...baseIcon(p)}>
-    <path d="M17 8h1a4 4 0 0 1 0 8h-1" />
-    <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
-    <path d="M7 2v2M11 2v2M15 2v2" />
-  </svg>
-)
-const IconExternal = (p: IconProps) => (
-  <svg {...baseIcon(p)}>
-    <path d="M14 4h6v6M20 4l-9 9" />
-    <path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" />
-  </svg>
-)
 
 // Link za donacije (Buy Me a Coffee). null = red se ne prikazuje.
 const DONATE_URL: string | null = 'https://buymeacoffee.com/nikoladukin'
@@ -127,8 +90,8 @@ export default function FeedbackButton({ className = '' }: { className?: string 
         className={`w-full max-w-sm rounded-[1.75rem] p-6 ring-1 ring-[#024c7d]/15 dark:ring-white/15 ${GLASS}`}
       >
         {status === 'sent' ? (
-          <div className="text-center">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-500/15 text-green-600 dark:text-green-400">
+          <div className="anim-up text-center">
+            <span className="anim-pop mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-500/15 text-green-600 dark:text-green-400">
               ✓
             </span>
             <h2 className="mt-3 text-base font-semibold text-gray-900 dark:text-gray-100">Hvala!</h2>

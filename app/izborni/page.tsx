@@ -15,31 +15,9 @@ import OfflineNotice from '@/components/OfflineNotice'
 import Collapsible from '@/components/Collapsible'
 import CheckRow from '@/components/CheckRow'
 import { stagger } from '@/lib/stagger'
+import { IconBack, IconClose, IconForward, IconSearch } from '@/components/Ikone'
 
 const GLASS = 'liquid-glass'
-
-type IconProps = React.SVGProps<SVGSVGElement>
-const baseIcon = (p: IconProps) => ({
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.75,
-  strokeLinecap: 'round' as const,
-  strokeLinejoin: 'round' as const,
-  ...p,
-})
-const IconBack = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
-)
-const IconForward = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
-)
-const IconSearch = (p: IconProps) => (
-  <svg {...baseIcon(p)}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-)
-const IconClose = (p: IconProps) => (
-  <svg {...baseIcon(p)}><path d="M18 6 6 18M6 6l12 12" /></svg>
-)
 
 /* ---------- Delovi sekcija sa dodatnim predmetima ---------- */
 
