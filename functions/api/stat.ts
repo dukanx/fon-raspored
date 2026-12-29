@@ -4,7 +4,9 @@
 //
 // Polja: novi, vratio, vratio:<kohorta>, nedelja:<kohorta> (telefon se tako broji
 // jednom u nedelji), izabrao, izabrao_prvi_dan, notifikacije, godina:<1-4>
-// (godina studija, svaki telefon jednom u nedelji).
+// (godina studija, svaki telefon jednom u nedelji), uredjaj:<vrsta>:<app|web>:<da|ne>
+// (isto jednom u nedelji; da/ne: notifikacije) i ukljucio:<vrsta>:<app|web>
+// (javljen kao "ne", pa ih iste nedelje uključio).
 // Kohorta je ponedeljak nedelje prvog ulaska, ili "pre" za telefon koji je
 // aplikaciju koristio pre brojanja. Pregled: node scripts/statistika.mjs.
 //
@@ -16,15 +18,22 @@ import { danasBg } from '../../lib/date'
 import { uvecanjaZa } from '../../lib/ekrani'
 
 const DOGADJAJI = ['novi', 'vratio', 'izabrao', 'notifikacije', 'godina'] as const
+const UREDJAJ = /^(ios|android|racunar):(app|web)$/
+const UREDJAJ_NOTIF = /^(ios|android|racunar):(app|web):(da|ne)$/
 const KOHORTA = /^(pre|\d{4}-\d{2}-\d{2})$/
 const GODINA = /^[1-4]$/
 // Dani se čuvaju nešto više od godinu dana.
 const TRAJANJE_S = 400 * 24 * 3600
 
 export function poljaZa(telo: unknown): string[] | null {
-  const { dogadjaj, kohorta, prvaUNedelji, prviDan, godina } = (telo ?? {}) as Record<string, unknown>
+  const { dogadjaj, kohorta, prvaUNedelji, prviDan, godina, uredjaj } = (telo ?? {}) as Record<string, unknown>
   if (!DOGADJAJI.includes(dogadjaj as (typeof DOGADJAJI)[number])) return null
-  if (dogadjaj === 'godina') return typeof godina === 'string' && GODINA.test(godina) ? [`godina:${godina}`] : null
+  if (dogadjaj === 'godina') {
+    const nedeljno: string[] = []
+    if (typeof godina === 'string' && GODINA.test(godina)) nedeljno.push(`godina:${godina}`)
+    if (typeof uredjaj === 'string' && UREDJAJ_NOTIF.test(uredjaj)) nedeljno.push(`uredjaj:${uredjaj}`)
+    return nedeljno.length ? nedeljno : null
+  }
   const polja = [dogadjaj as string]
   if (dogadjaj === 'vratio') {
     if (typeof kohorta !== 'string' || !KOHORTA.test(kohorta)) return null
@@ -32,6 +41,7 @@ export function poljaZa(telo: unknown): string[] | null {
     if (prvaUNedelji === true) polja.push(`nedelja:${kohorta}`)
   }
   if (dogadjaj === 'izabrao' && prviDan === true) polja.push('izabrao_prvi_dan')
+  if (dogadjaj === 'notifikacije' && typeof uredjaj === 'string' && UREDJAJ.test(uredjaj)) polja.push(`ukljucio:${uredjaj}`)
   return polja
 }
 

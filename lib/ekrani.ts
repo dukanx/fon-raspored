@@ -32,6 +32,9 @@ export const RADNJE = [
   'notifikacije-meni', // otvoren prozor zvonca
   'povratna-info', // otvoren prozor za utisak ili grešku
   'github-link', // "Made by dukanx" u podnožju početne
+  'ponuda-notifikacija', // instalirana aplikacija je sama ponudila notifikacije
+  'ponuda-notifikacija-da', // uključene iz te ponude
+  'ponuda-instalacija', // telefon u browseru: umesto toga korak za početni ekran
 ] as const
 
 export type Ekran = (typeof EKRANI)[number]

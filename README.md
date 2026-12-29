@@ -18,12 +18,12 @@ Personalizovani pregled rasporeda nastave, ispita i kolokvijuma za Fakultet orga
 - **Obavezni i izborni po modulu** - pri izboru predmeta čekirani su samo obavezni predmeti za studentov modul, po planu sa sajta modula; ako FON još nije objavio raspored nekog izbornog bloka, aplikacija to napomene; u Mojim predmetima su obavezni i izborni u odvojenim odeljcima
 - **Izborni, preneseni i drugosemestralni predmeti** - tok pri onboardingu za izbor izbornih predmeta, dodavanje prenesenih predmeta iz prethodnih godina i štikliranje predmeta iz drugog semestra (radi tačnih rokova); sve se kasnije može menjati i iz Izmena taba ("Moji predmeti"), ne samo pri onboardingu; tu je i red "Grupa" za promenu grupe (godina, smer i prezime su već popunjeni)
 - **Izmena** - ručno biranje termina (predavanje/vežbe) za prenesene predmete ili alternativnog termina za tekući predmet, uz predlog termina bez preklapanja (algoritam bira, AI objasni izbor); dodati termini prate FON-ove izmene, pa pomeren termin sam dobije novo vreme i salu
-- **Onboarding tur** - posle prvog izbora predmeta, četiri kratka slajda (Izmena, deljenje i izvoz, notifikacije, korisne sitnice); ako korisnik ima prenesene predmete, dodatni slajd ga upućuje da im ručno podesi termin
+- **Onboarding tur** - posle prvog izbora predmeta, kratki slajdovi (Izmena, deljenje i izvoz, korisne sitnice), a na kraju korak za početni ekran ili, u instaliranoj aplikaciji, uključivanje notifikacija; ako korisnik ima prenesene predmete, dodatni slajd ga upućuje da im ručno podesi termin
 - **Navigacija** - Raspored i Rokovi su glavni tabovi, a Izmena je odvojeno okruglo dugme pored njih, isto na telefonu (donji meni) i na računaru (zaglavlje); izabrani prikazi (lista, kalendar, filter) se pamte
 - **Tema** - svetla, tamna ili automatski po telefonu, bira se u Izmeni
 - **Glass dizajn** - responzivni "liquid glass" UI, mobilni donji navbar i jasnije razdvojene akcije za raspored, rokove i izmenu termina; font je Jost, i u aplikaciji i na PNG slikama
 - **Notifikacija o prijavi** - baner na stranici ispita/kolokvijuma koji se prikazuje kada se bliži ili otvori period prijave; sadrži datume prijave i reklamacija; može se odbaciti za sesiju
-- **Push notifikacije (PWA)** - aplikacija se može instalirati na home screen (iOS 16.4+, Android, desktop) i primati Web Push obaveštenja: kada scraper doda nov ispitni/kolokvijumski rok, kad FON ponovo okači rok sa promenjenim terminima („Izmenjen raspored ispita", samo onima koji prate promenjen predmet), na dan početka i poslednjeg dana prijave (ujutru, od 9h, sa linkom ka eStudentu), kad izađe raspored nastave, i kad se izmeni raspored (samo onima kojima se promenio predmet koji prate ili termin koji su dodali, uz naziv predmeta u poruci)
+- **Push notifikacije (PWA)** - aplikacija se može instalirati na home screen (iOS 16.4+, Android, desktop) i primati Web Push obaveštenja: kada scraper doda nov ispitni/kolokvijumski rok, kad FON ponovo okači rok sa promenjenim terminima („Izmenjen raspored ispita", samo onima koji prate promenjen predmet), na dan početka i poslednjeg dana prijave (ujutru, od 9h, sa linkom ka eStudentu), kad izađe raspored nastave, i kad se izmeni raspored (samo onima kojima se promenio predmet koji prate ili termin koji su dodali, uz naziv predmeta u poruci). Telefonu u browseru aplikacija posle izbora predmeta pokaže kako se dodaje na početni ekran, a instalirana sama ponudi notifikacije; ko odloži, podseti ga još nekoliko puta na Rokovima
 - **Izmene rokova** - kad FON promeni termine u roku, na vrhu Rokova se pojavi žuti prozor sa onim što se promenilo za studentove predmete, isti kao „Raspored je izmenjen" na Rasporedu; telefon pamti rok onakav kakav ga je student video, pa server ne čuva stare termine
 - **Offline rad** - posle prve posete raspored i rokovi se učitavaju i bez interneta; service worker čuva ljusku aplikacije i podatke, a sveže podatke uvek prvo traži sa mreže kad je veza dostupna
 - **Onboarding** - pri prvom posetu student bira godinu, program i grupu; aplikacija pamti izbor
@@ -55,9 +55,10 @@ components/
   OfflineNotice.tsx       # Kartica kad podaci nisu keširani, a nema veze
   BottomNav.tsx           # Mobilni donji navbar za glavne tabove
   NotificationBell.tsx    # Dugme za uključivanje notifikacija + iOS uputstvo
-  NotificationIntro.tsx   # Prvi-put modal koji pita za notifikacije u instaliranoj PWA
+  NotificationIntro.tsx   # Ponuda za notifikacije kao zaseban prozor, za one koji su tur već prošli
+  usePonudaSlajd.tsx      # Slajd sa ponudom za notifikacije (tur i NotificationIntro)
   AppTour.tsx             # Generički multi-slajd popup (koristi ga onboarding tur)
-  FirstRunOverlays.tsx    # Orkestrira first-run popup-ove (trenutno: notifikacije)
+  FirstRunOverlays.tsx    # Na svakom tabu osvežava podatke push pretplate
   Tutorial.tsx            # Story-carousel walkthrough - izgrađen, privremeno isključen
   InstallPrompt.tsx       # Uputstvo za instalaciju PWA na home screen
   WaitingForSchedule.tsx  # Početna dok novi raspored nije objavljen (notifikacije, instalacija)
@@ -81,7 +82,8 @@ lib/
   canvasFont.ts    # Jost za PNG izvoz (canvas ne nasleđuje CSS)
   statistika.ts    # Brojanje posetilaca bez ličnih podataka (novi, izabrali, vratili se, notifikacije)
   ekrani.ts, statistikaEkrana.ts  # Brojanje ekrana, vremena na ekranu i radnji
-  theme.ts, date.ts, types.ts, push.ts, shareOrDownload.ts
+  ponudaNotifikacija.ts  # Kad se i kome same ponude notifikacije (sa testovima)
+  theme.ts, date.ts, types.ts, push.ts, uredjaj.ts, shareOrDownload.ts
 
 public/
   sw.js                  # Service worker - prima Web Push i prikazuje notifikaciju
@@ -243,12 +245,13 @@ Cloudflare Web Analytics broji posete i preglede stranica, ali ne zna koliko je 
 - **Vratili se:** telefon koji je aplikaciju otvorio ranijeg dana, jednom dnevno; uz to i nedelja prvog ulaska, pa se vidi koliko se vraća iz svake nedelje
 - **Notifikacije:** prvo uključivanje notifikacija na tom telefonu (ukupan broj pretplatnika je i dalje u `push:subs`)
 - **Godina studija:** izabrana godina, jednom nedeljno po telefonu, da se vidi koliko telefona je na kojoj godini
+- **Vrsta uređaja:** uz godinu, samo iPhone, Android ili računar, da li je aplikacija instalirana i da li su notifikacije uključene; i ovo se samo sabira, bez podatka o kom uređaju je reč
 
 Telefon javlja samo vrstu događaja (i godinu studija), a šta je već javio pamti u `localStorage` (`fon_statistika`). Server sabira brojeve po danu u Redis hash-u `stat:<YYYY-MM-DD>` (čuva se 400 dana) i ne pamti ni IP, ni uređaj, ni bilo kakav ID. Telefon koji je aplikaciju koristio pre nego što je brojanje uvedeno broji se kao „vratio se", sa kohortom „pre".
 
 ### Ekrani i vreme
 
-Uz to se broji koliko se koji ekran otvara i koliko se na njemu ostaje (`lib/ekrani.ts` → `lib/statistikaEkrana.ts`): Početna (samo kad se zaista vidi), Izbor predmeta, Raspored (sedmica i lista posebno), Rokovi (kalendar i lista posebno), Preneseni i tuđi podeljen raspored. Prelaz sa liste na kalendar se broji kao otvaranje kalendara. Broje se i radnje: izvoz slike i izvoz u kalendar (posebno za Raspored i Rokove), „Podeli raspored", otvoreno zvonce i otvoren prozor za utisak.
+Uz to se broji koliko se koji ekran otvara i koliko se na njemu ostaje (`lib/ekrani.ts` → `lib/statistikaEkrana.ts`): Početna (samo kad se zaista vidi), Izbor predmeta, Raspored (sedmica i lista posebno), Rokovi (kalendar i lista posebno), Preneseni i tuđi podeljen raspored. Prelaz sa liste na kalendar se broji kao otvaranje kalendara. Broje se i radnje: izvoz slike i izvoz u kalendar (posebno za Raspored i Rokove), „Podeli raspored", otvoreno zvonce, prikazana i prihvaćena ponuda za notifikacije i otvoren prozor za utisak.
 
 Dok se aplikacija koristi, ništa se ne šalje; zbirovi se drže u memoriji i šalju jednim `navigator.sendBeacon` zahtevom kad aplikacija ode u pozadinu ili se zatvori. Ni tu nema ID-a: server dodaje `ekran:<x>` (otvaranja), `sekunde:<x>` (ukupno vreme), `telefona:<x>` (telefon koji je ekran tog dana otvorio prvi put; telefon to pamti u `fon_statistika_ekrani`) i `radnja:<x>`. Jedno neprekidno gledanje se računa najviše 30 minuta, a vreme dok je aplikacija u pozadini se ne računa. Ako slanje ne uspe, ti brojevi se gube.
 

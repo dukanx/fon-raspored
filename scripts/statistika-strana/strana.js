@@ -296,6 +296,37 @@ function celinaGodine(d) {
         el('tbody', {}, GODINE.map(g => el('tr', {}, el('th', { scope: 'row' }, `${g}. godina`), kolone.map(([, x]) => el('td', { class: 'broj' }, broj(x[g])))))))))
 }
 
+function celinaUredjaji(d) {
+  const naslov = 'Koliko telefona ima notifikacije'
+  const koga = p('Broji se svaki uređaj sa izabranom godinom, jednom nedeljno. iPhone u browseru ne može da ih primi, a isti iPhone sa početnog ekrana se broji kao drugi uređaj.')
+  const nedelje = d.uredjaji.slice(-6).reverse()
+  if (!nedelje.length) return celina(naslov, koga, prazno('U ovom periodu još nijedan uređaj nije javio da li ih ima.'))
+  const sad = nedelje[0]
+  const uToku = sad.nedelja === nedeljaOd(d.danas)
+  const kad = n => (n.nedelja === nedeljaOd(d.danas) ? 'ova nedelja, u toku' : `nedelja od ${datum(n.nedelja)}`)
+  return celina(naslov,
+    [
+      glavno(udeo(sad.notif, sad.ukupno), `ima uključene notifikacije, ${broj(sad.notif)} od ${broj(sad.ukupno)} uređaja ${uToku ? 'ove nedelje' : `u nedelji od ${datum(sad.nedelja)}`}`),
+      p(`Instaliranu aplikaciju koristi ${broj(sad.instalirana)}, to jest ${udeo(sad.instalirana, sad.ukupno)}.`),
+      koga,
+    ],
+    el('table', { class: 'uredjaji' },
+      el('thead', {}, el('tr', {}, el('th', {}, `Uređaj, ${kad(sad)}`), el('th', {}, 'Udeo sa notifikacijama'), el('th', { class: 'broj' }, 'Uključene'), el('th', { class: 'broj' }, 'Svi'))),
+      el('tbody', {}, sad.uredjaji.map(u => el('tr', {},
+        el('th', { scope: 'row' }, u.naziv),
+        el('td', {}, traka(udeo(u.notif, u.n), u.n ? u.notif / u.n : 0)),
+        el('td', { class: 'broj' }, broj(u.notif)),
+        el('td', { class: 'broj' }, broj(u.n)))))),
+    nedelje.length > 1 ? el('details', {}, el('summary', {}, 'Po nedeljama'),
+      el('table', { class: 'uredjaji' },
+        el('thead', {}, el('tr', {}, el('th', {}, 'Nedelja'), el('th', {}, 'Udeo sa notifikacijama'), el('th', { class: 'broj' }, 'Uključene'), el('th', { class: 'broj' }, 'Svi'))),
+        el('tbody', {}, nedelje.map(n => el('tr', {},
+          el('th', { scope: 'row' }, kad(n)),
+          el('td', {}, traka(udeo(n.notif, n.ukupno), n.ukupno ? n.notif / n.ukupno : 0)),
+          el('td', { class: 'broj' }, broj(n.notif)),
+          el('td', { class: 'broj' }, broj(n.ukupno))))))) : null)
+}
+
 function celinaGrupe({ ukupno, poGodini, saDodatim }) {
   const max = najvise(poGodini.flatMap(g => g.grupe.map(x => x.n)))
   const redovi = poGodini.flatMap(g => ['ISiT', 'MiO', null].map(smer => ({ g, smer, grupe: g.grupe.filter(x => x.smer === smer) })))
@@ -345,6 +376,7 @@ function nacrtaj(d) {
     celinaEkrani(d.ekrani),
     celinaPovratak(d),
     celinaGodine(d),
+    celinaUredjaji(d),
     celinaGrupe(d.pretplate),
     celinaPredmeti(d.pretplate),
   ].filter(Boolean))
