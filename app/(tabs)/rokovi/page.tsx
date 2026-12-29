@@ -712,7 +712,7 @@ export default function RokoviPage() {
                           >
                             {/* Oznaka duža od tri slova je sitnija, da na telefonu stane cela pored slova. */}
                             <span aria-hidden="true" className={`overflow-hidden font-medium whitespace-nowrap ${(oznake[e.subject]?.length ?? 0) > 3 ? 'text-[9px] tracking-tighter sm:text-[10px] sm:tracking-normal' : ''}`}>{oznake[e.subject] ?? e.subject}</span>
-                            {slovoVrste(e) && <span aria-hidden="true" className="shrink-0 text-[6px] font-medium">{slovoVrste(e)}</span>}
+                            {slovoVrste(e) && <span aria-hidden="true" className="shrink-0 text-[6px]">{slovoVrste(e)}</span>}
                             <span className="sr-only">{[e.subject, opisVrste(e).toLowerCase()].filter(Boolean).join(', ')}</span>
                           </div>
                           )
@@ -764,9 +764,6 @@ export default function RokoviPage() {
               {terminiDana.map(e => {
                 const c = COLORS[colorMap[e.subject]]
                 const isCustom = 'custom' in e && e.custom
-                // Podebljano je samo početno P ili U, isto slovo kao u kalendaru.
-                const slovo = slovoVrste(e)
-                const vrstaINapomena = [opisVrste(e), e.note].filter(Boolean).join(', ')
                 return (
                   <SklopiviRed key={kljucTermina(e)}>
                     <div className="flex items-start gap-3 pb-4">
@@ -774,11 +771,7 @@ export default function RokoviPage() {
                       <div className="min-w-0 flex-1">
                         <p className="flex flex-wrap gap-x-3 text-xs text-gray-500 dark:text-gray-400">
                           <span className="font-medium whitespace-nowrap tabular-nums text-[#024c7d] dark:text-[#60c3ad]">{e.start} - {e.end}</span>
-                          <span aria-hidden="true">
-                            {slovo && <span className="font-bold text-gray-900 dark:text-gray-100">{slovo}</span>}
-                            {vrstaINapomena.slice(slovo.length)}
-                          </span>
-                          <span className="sr-only">{vrstaINapomena}</span>
+                          <span>{[opisVrste(e), e.note].filter(Boolean).join(', ')}</span>
                         </p>
                         <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{e.subject}</p>
                         {e.rooms.length > 0 && (
