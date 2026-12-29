@@ -22,9 +22,9 @@ Personalizovani pregled rasporeda nastave, ispita i kolokvijuma za Fakultet orga
 - **Navigacija** - Raspored i Rokovi su glavni tabovi, a Izmena je odvojeno okruglo dugme pored njih, isto na telefonu (donji meni) i na računaru (zaglavlje); izabrani prikazi (lista, kalendar, filter) se pamte
 - **Tema** - svetla, tamna ili automatski po telefonu, bira se u Izmeni
 - **Glass dizajn** - responzivni "liquid glass" UI, mobilni donji navbar i jasnije razdvojene akcije za raspored, rokove i izmenu termina; font je Jost, i u aplikaciji i na PNG slikama
-- **Notifikacija o prijavi** - baner na stranici ispita/kolokvijuma koji se prikazuje kada se bliži ili otvori period prijave; sadrži datume prijave i reklamacija; može se odbaciti za sesiju
+- **Notifikacija o prijavi** - baner na stranici ispita/kolokvijuma koji se prikazuje kada se bliži ili otvori period prijave; sadrži datume prijave i reklamacija, a dok prijava traje i dugme za eStudent; može se odbaciti za sesiju
 - **Push notifikacije (PWA)** - aplikacija se može instalirati na home screen (iOS 16.4+, Android, desktop) i primati Web Push obaveštenja: kada scraper doda nov ispitni/kolokvijumski rok, kad FON ponovo okači rok sa promenjenim terminima („Izmenjen raspored ispita", samo onima koji prate promenjen predmet), na dan početka i poslednjeg dana prijave (ujutru, od 9h, sa linkom ka eStudentu), kad izađe raspored nastave, i kad se izmeni raspored (samo onima kojima se promenio predmet koji prate ili termin koji su dodali, uz naziv predmeta u poruci). Telefonu u browseru aplikacija posle izbora predmeta pokaže kako se dodaje na početni ekran, a instalirana sama ponudi notifikacije; ko odloži, podseti ga još nekoliko puta na Rokovima
-- **Izmene rokova** - kad FON promeni termine u roku, na vrhu Rokova se pojavi žuti prozor sa onim što se promenilo za studentove predmete, isti kao „Raspored je izmenjen" na Rasporedu; telefon pamti rok onakav kakav ga je student video, pa server ne čuva stare termine
+- **Izmene rokova** - kad FON promeni termine u roku, na vrhu Rokova se pojavi prozor sa onim što se promenilo za studentove predmete, isti kao „Raspored je izmenjen" na Rasporedu; telefon pamti rok onakav kakav ga je student video, pa server ne čuva stare termine
 - **Offline rad** - posle prve posete raspored i rokovi se učitavaju i bez interneta; service worker čuva ljusku aplikacije i podatke, a sveže podatke uvek prvo traži sa mreže kad je veza dostupna
 - **Onboarding** - pri prvom posetu student bira godinu, program i grupu; aplikacija pamti izbor
 - **Export u sliku i iCal** - raspored ili rokovi se mogu sačuvati kao PNG slika ili uvesti u Google Calendar, Apple Calendar i sl.
@@ -54,7 +54,7 @@ functions/api/         # Serverski deo (Cloudflare Pages Functions)
 components/
   OfflineNotice.tsx       # Kartica kad podaci nisu keširani, a nema veze
   BottomNav.tsx           # Mobilni donji navbar za glavne tabove
-  NotificationBell.tsx    # Dugme za uključivanje notifikacija + iOS uputstvo
+  NotificationBell.tsx    # Red „Notifikacije“ u Izmeni (uključi/isključi) + iOS uputstvo
   NotificationIntro.tsx   # Ponuda za notifikacije kao zaseban prozor, za one koji su tur već prošli
   usePonudaSlajd.tsx      # Slajd sa ponudom za notifikacije (tur i NotificationIntro)
   AppTour.tsx             # Generički multi-slajd popup (koristi ga onboarding tur)
@@ -62,6 +62,7 @@ components/
   Tutorial.tsx            # Story-carousel walkthrough - izgrađen, privremeno isključen
   InstallPrompt.tsx       # Uputstvo za instalaciju PWA na home screen
   WaitingForSchedule.tsx  # Početna dok novi raspored nije objavljen (notifikacije, instalacija)
+  FonMeni.tsx             # Dugme „FON“ u zaglavlju: raspored nastave, ispita i kolokvijuma, eStudent
   FeedbackButton.tsx      # Plutajuće dugme - šalje poruku na mejl preko Resend-a
   BlurText.tsx            # Animacija teksta pri učitavanju (naslov na onboardingu)
   IntroAnimacija.tsx      # Animacija logoa (SVG): splash na telefonu, logo pored naslova na računaru
@@ -328,7 +329,7 @@ Raspored i Rokovi su glavni tabovi, a Izmena odvojeno okruglo dugme, isto na tel
 Kad FON pomeri termin, student sam upisuje novo vreme i salu, a dodati termini prate FON-ove izmene. Svi dodati, pomereni i skriveni termini su na jednom mestu, u Mojim terminima u Izmeni.
 
 ### v2.19 - Sigurnija objava rokova i izmene rokova
-Pre objave roka scraper proverava da rok nije izgubio više od polovine termina i da datumi odgovaraju nazivu roka, a ispitni PDF još jednom čita Gemini i poredi termine, datume prijave i reklamacije sa parserom. Kad nešto ne prolazi, rok se ne objavljuje i notifikacija ne ide. Rok koji FON ponovo okači javlja se samo kad su termini promenjeni („Izmenjen raspored ispita", onima koji prate te predmete), a na vrhu Rokova žuti prozor pokazuje šta se promenilo. Podsetnici za prijavu idu iz posebnog workflow-a, pa ne kasne kad FON sajt ne radi. Datum reklamacije se čita i iz ispitnih rokova, a u Mojim predmetima su obavezni i izborni u odvojenim odeljcima.
+Pre objave roka scraper proverava da rok nije izgubio više od polovine termina i da datumi odgovaraju nazivu roka, a ispitni PDF još jednom čita Gemini i poredi termine, datume prijave i reklamacije sa parserom. Kad nešto ne prolazi, rok se ne objavljuje i notifikacija ne ide. Rok koji FON ponovo okači javlja se samo kad su termini promenjeni („Izmenjen raspored ispita", onima koji prate te predmete), a na vrhu Rokova prozor sa izmenama pokazuje šta se promenilo. Podsetnici za prijavu idu iz posebnog workflow-a, pa ne kasne kad FON sajt ne radi. Datum reklamacije se čita i iz ispitnih rokova, a u Mojim predmetima su obavezni i izborni u odvojenim odeljcima.
 
 ### v2.20 - Animacija logoa, inicijali u kalendaru i statistika
 Nova animacija logoa kao SVG: FON-ovi krugovi se iscrtaju u FON logo, zadrže se, pa se sklope u kalendar. Na telefonu je splash pri prvoj poseti, na računaru logo pored naslova. Font aplikacije je Jost, i na PNG slikama. U podnožju piše da je aplikacija nezvanična i da se važni datumi proveravaju na sajtu fakulteta. U kalendaru Rokova ćelije pokazuju inicijale predmeta, svaki predmet jednom, a svi termini su u detaljima dana. Aplikacija broji posetioce, godinu studija, ekrane, vreme na ekranu i radnje bez naloga i ID-a.

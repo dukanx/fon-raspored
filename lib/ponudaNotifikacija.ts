@@ -10,7 +10,7 @@
 //                a na Androidu bi notifikacije radile i ovde, ali instalirana
 //                aplikacija ih zadrži i lakše se otvara.
 //
-// Na računaru u browseru se ne nudi ništa; zvonce na Rokovima i red u Izmeni su
+// Na računaru u browseru se ne nudi ništa; red „Notifikacije“ u Izmeni je
 // tu za svakoga ko ih traži.
 //
 // Nov student je vidi kao poslednji slajd tura posle izbora predmeta
@@ -42,7 +42,7 @@ export type StanjePonude = {
 }
 
 // Koliko dana posle prve ponude ide podsetnik. Samo jedan, pa više ne pitamo;
-// zvonce na Rokovima i red u Izmeni ostaju.
+// red „Notifikacije“ u Izmeni ostaje.
 export const PODSETNIK_DANA = 7
 
 const danaIzmedju = (od: string, do_: string) => Math.round((Date.parse(do_) - Date.parse(od)) / 86_400_000)

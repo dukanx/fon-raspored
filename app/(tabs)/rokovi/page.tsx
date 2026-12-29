@@ -13,10 +13,11 @@ import {
 } from '@/lib/rokovi'
 import { mojiDogadjaji } from '@/lib/mojiDogadjaji'
 import { slikaRokova, meseciSaTerminima, type IzborSlike } from '@/lib/rokSlika'
-import { pickPrijavaPovod, SVI_POVODI, POVOD_NASLOV, type PrijavaPovod } from '@/lib/prijavaBanner'
-import NotificationBell from '@/components/NotificationBell'
+import { pickPrijavaPovod, nazivRoka, opsegPrijave, prijavaPocela, SVI_POVODI, POVOD_NASLOV, type PrijavaPovod } from '@/lib/prijavaBanner'
+import Obavestenje, { OBAVESTENJE_DUGME } from '@/components/Obavestenje'
 import NotificationIntro from '@/components/NotificationIntro'
 import FeedbackButton from '@/components/FeedbackButton'
+import FonMeni, { ESTUDENT } from '@/components/FonMeni'
 import OfflineNotice from '@/components/OfflineNotice'
 import { canvasToFile, shareOrDownloadFile, preuzmiKalendar } from '@/lib/shareOrDownload'
 import { AnimatePresence, motion } from 'motion/react'
@@ -33,7 +34,7 @@ import {
 import { redoviRokova } from '@/lib/redoviIzmena'
 import Toast from '@/components/Toast'
 import {
-  IconBack, IconCalendar, IconCheck, IconEdit, IconExternal, IconFilter, IconForward,
+  IconBack, IconBell, IconCalendar, IconCheck, IconEdit, IconExternal, IconFilter, IconForward,
   IconHidden, IconImage, IconList, IconPlus,
 } from '@/components/Ikone'
 import ZaglavljeTaba, { opisGrupe } from '@/components/ZaglavljeTaba'
@@ -88,11 +89,6 @@ const kljucTermina = (e: Termin) => ('custom' in e && e.custom ? (e as CustomRok
 
 const FILTER_MENI: Record<Filter, string> = { sve: 'Sve', ispiti: 'Samo ispiti', kolokvijumi: 'Samo kolokvijumi' }
 
-const FON_STRANE = [
-  { naziv: 'Raspored ispita', href: 'https://oas.fon.bg.ac.rs/raspored-ispita/' },
-  { naziv: 'Raspored kolokvijuma', href: 'https://oas.fon.bg.ac.rs/raspored-kolokvijuma/' },
-]
-
 export default function RokoviPage() {
   const [allRokovi, setAllRokovi] = useState<RokData[]>([])
   // FON kalendar aktivnosti: boje dana (ispitni rok, kolokvijumi, neradni...).
@@ -103,7 +99,6 @@ export default function RokoviPage() {
   // Izbor iz ove posete; dok ga nema, važi zapamćeni sa prethodne (storage).
   const [manualFilter, setManualFilter] = useState<Filter | null>(null)
   const [manualView, setManualView] = useState<'list' | 'calendar' | null>(null)
-  const [fonMeni, setFonMeni] = useState(false)
   const [filterMeni, setFilterMeni] = useState(false)
   const [calendarMonth, setCalendarMonth] = useState(() => {
     const now = new Date()
@@ -841,47 +836,8 @@ export default function RokoviPage() {
         <header className="mb-6">
           <ZaglavljeTaba naslov="Rokovi" podnaslov={opisGrupe(meta.group, meta.program)}>
             <FeedbackButton />
-            {/* Ispiti i kolokvijumi su na FON-u dve strane, pa se bira svaki put. */}
-            <div className="relative">
-              <button
-                onClick={() => setFonMeni(o => !o)}
-                aria-expanded={fonMeni}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#024c7d]/20 dark:border-[#60c3ad]/25
-                           bg-[#024c7d]/10 dark:bg-[#60c3ad]/10 px-3 py-2 text-xs font-semibold backdrop-blur-2xl
-                           text-[#024c7d] dark:text-[#60c3ad] hover:bg-[#024c7d]/15 dark:hover:bg-[#60c3ad]/15 transition-colors"
-              >
-                FON <IconExternal className="h-3.5 w-3.5" />
-              </button>
-              <Popover open={fonMeni} onClose={() => setFonMeni(false)}>
-                {FON_STRANE.map(f => (
-                  <a
-                    key={f.href}
-                    href={f.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setFonMeni(false)}
-                    className={POPOVER_STAVKA}
-                  >
-                    {f.naziv}
-                    <IconExternal className="h-3.5 w-3.5 opacity-40" />
-                  </a>
-                ))}
-              </Popover>
-            </div>
+            <FonMeni />
           </ZaglavljeTaba>
-
-          <div className="mt-2 flex w-full flex-wrap items-center gap-2">
-            <NotificationBell className="min-w-0" />
-            <a
-              href="https://student.fon.bg.ac.rs/security/login.jsf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#024c7d]/10 px-3 py-1.5 text-xs font-semibold text-[#024c7d]
-                         hover:bg-[#024c7d]/15 dark:bg-[#60c3ad]/10 dark:text-[#60c3ad] dark:hover:bg-[#60c3ad]/15 transition-colors"
-            >
-              eStudent <IconExternal className="h-3.5 w-3.5" />
-            </a>
-          </div>
 
           <div className="mt-3 flex items-center justify-between gap-2">
             <div className={`inline-flex rounded-full p-1 ${GLASS}`}>
@@ -942,29 +898,27 @@ export default function RokoviPage() {
         {/* Baner za prijavu ispita ili kolokvijuma */}
         <Expand open={!!prijavaNotice} samoIzlaz>
           {prijavaNotice && (
-            <div className="anim-up mb-4 flex items-start gap-3 px-4 py-3 rounded-xl
-                            bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800">
-              <svg className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-              </svg>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
-                  {POVOD_NASLOV[prijavaNotice.povod]}
-                </p>
-                <p className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">
-                  {prijavaNotice.rok.tip === 'kolokvijum' ? 'Predispitne obaveze' : 'Ispiti'} · {prijavaNotice.rok.rok} · {prijavaNotice.rok.prijava_datumi!.join(' - ')}
-                  {prijavaNotice.rok.reklamacija_datum && ` · Reklamacije: ${prijavaNotice.rok.reklamacija_datum}`}
-                </p>
-              </div>
-              <button
-                onClick={() => dismissBanner(prijavaNotice.rok.rok, prijavaNotice.povod)}
-                className="text-amber-400 dark:text-amber-600 hover:text-amber-600 dark:hover:text-amber-400 transition-colors shrink-0 text-sm leading-none mt-0.5"
-                aria-label="Zatvori"
-              >
-                ✕
-              </button>
-            </div>
+            <Obavestenje
+              Ikona={IconBell}
+              naslov={POVOD_NASLOV[prijavaNotice.povod]}
+              tekst={
+                <>
+                  <p>
+                    {nazivRoka(prijavaNotice.rok)}, {prijavaNotice.povod === 'novo' && 'prijava '}
+                    {opsegPrijave(prijavaNotice.rok.prijava_datumi!)}
+                  </p>
+                  {prijavaNotice.rok.reklamacija_datum && <p>Reklamacije {prijavaNotice.rok.reklamacija_datum}</p>}
+                </>
+              }
+              onZatvori={() => dismissBanner(prijavaNotice.rok.rok, prijavaNotice.povod)}
+            >
+              {/* Tek objavljen rok se obično još ne prijavljuje, pa link čeka početak prijave. */}
+              {prijavaPocela(prijavaNotice.rok.prijava_datumi, todayStr) && (
+                <a href={ESTUDENT} target="_blank" rel="noopener noreferrer" className={`mt-2 ml-[30px] ${OBAVESTENJE_DUGME}`}>
+                  Otvori eStudent <IconExternal className="h-3.5 w-3.5" />
+                </a>
+              )}
+            </Obavestenje>
           )}
         </Expand>
 

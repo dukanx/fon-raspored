@@ -14,6 +14,7 @@ import { useIsDark, useIsHydrated } from '@/lib/theme'
 import { formatDateSr } from '@/lib/date'
 import Link from 'next/link'
 import FeedbackButton from '@/components/FeedbackButton'
+import FonMeni from '@/components/FonMeni'
 import AppTour, { type TourSlide } from '@/components/AppTour'
 import OfflineNotice from '@/components/OfflineNotice'
 import NotificationIntro from '@/components/NotificationIntro'
@@ -28,7 +29,7 @@ import SklopiviRed from '@/components/SklopiviRed'
 import PomeriTermin from '@/components/PomeriTermin'
 import Toast, { TOAST_AKCIJA } from '@/components/Toast'
 import {
-  IconBell, IconBulb, IconCalendar, IconClock, IconClose, IconEdit, IconExternal, IconHidden, IconInfo,
+  IconBell, IconBulb, IconCalendar, IconClock, IconClose, IconEdit, IconHidden, IconInfo,
   IconIzvoz, IconLayers, IconList, IconOffline, IconPomeri, IconShare, IconWeek,
 } from '@/components/Ikone'
 import IzmenaBaner from '@/components/IzmenaBaner'
@@ -420,7 +421,7 @@ export default function RasporedPage() {
     key: 'notifikacije',
     icon: IconBell,
     title: 'Notifikacije',
-    desc: 'Uključuješ ih zvoncem na Rokovima.',
+    desc: 'Uključuješ ih u Izmeni, u delu „Aplikacija“.',
     features: [
       { icon: IconCalendar, title: 'Novi rokovi', desc: 'Čim FON objavi ispite ili kolokvijume.' },
       { icon: IconClock, title: 'Prijava ispita', desc: 'Podsetnik prvog i poslednjeg dana prijave.' },
@@ -833,16 +834,7 @@ export default function RasporedPage() {
 
           <ZaglavljeTaba naslov="Raspored" podnaslov={opisGrupe(meta.group, meta.program)}>
             <FeedbackButton />
-            <a
-              href="https://oas.fon.bg.ac.rs/raspored-nastave/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#024c7d]/20 dark:border-[#60c3ad]/25
-                         bg-[#024c7d]/10 dark:bg-[#60c3ad]/10 px-3 py-2 text-xs font-semibold backdrop-blur-2xl
-                         text-[#024c7d] dark:text-[#60c3ad] hover:bg-[#024c7d]/15 dark:hover:bg-[#60c3ad]/15 transition-colors"
-            >
-              FON <IconExternal className="h-3.5 w-3.5" />
-            </a>
+            <FonMeni />
           </ZaglavljeTaba>
 
           {/* Prikaz (Lista/Sedmica) + export + desktop toolbar */}
