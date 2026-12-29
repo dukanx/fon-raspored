@@ -17,6 +17,7 @@ import { pickPrijavaPovod, nazivRoka, opsegPrijave, prijavaPocela, SVI_POVODI, P
 import Obavestenje, { OBAVESTENJE_DUGME } from '@/components/Obavestenje'
 import NotificationIntro from '@/components/NotificationIntro'
 import FeedbackButton from '@/components/FeedbackButton'
+import FonMeni, { ESTUDENT } from '@/components/FonMeni'
 import OfflineNotice from '@/components/OfflineNotice'
 import { canvasToFile, shareOrDownloadFile, preuzmiKalendar } from '@/lib/shareOrDownload'
 import { AnimatePresence, motion } from 'motion/react'
@@ -88,13 +89,6 @@ const kljucTermina = (e: Termin) => ('custom' in e && e.custom ? (e as CustomRok
 
 const FILTER_MENI: Record<Filter, string> = { sve: 'Sve', ispiti: 'Samo ispiti', kolokvijumi: 'Samo kolokvijumi' }
 
-const ESTUDENT = 'https://student.fon.bg.ac.rs/security/login.jsf'
-const FON_STRANE = [
-  { naziv: 'eStudent', href: ESTUDENT },
-  { naziv: 'Raspored ispita', href: 'https://oas.fon.bg.ac.rs/raspored-ispita/' },
-  { naziv: 'Raspored kolokvijuma', href: 'https://oas.fon.bg.ac.rs/raspored-kolokvijuma/' },
-]
-
 export default function RokoviPage() {
   const [allRokovi, setAllRokovi] = useState<RokData[]>([])
   // FON kalendar aktivnosti: boje dana (ispitni rok, kolokvijumi, neradni...).
@@ -105,7 +99,6 @@ export default function RokoviPage() {
   // Izbor iz ove posete; dok ga nema, važi zapamćeni sa prethodne (storage).
   const [manualFilter, setManualFilter] = useState<Filter | null>(null)
   const [manualView, setManualView] = useState<'list' | 'calendar' | null>(null)
-  const [fonMeni, setFonMeni] = useState(false)
   const [filterMeni, setFilterMeni] = useState(false)
   const [calendarMonth, setCalendarMonth] = useState(() => {
     const now = new Date()
@@ -843,33 +836,7 @@ export default function RokoviPage() {
         <header className="mb-6">
           <ZaglavljeTaba naslov="Rokovi" podnaslov={opisGrupe(meta.group, meta.program)}>
             <FeedbackButton />
-            {/* eStudent i FON strane sa ispitima i kolokvijumima, pa se bira svaki put. */}
-            <div className="relative">
-              <button
-                onClick={() => setFonMeni(o => !o)}
-                aria-expanded={fonMeni}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#024c7d]/20 dark:border-[#60c3ad]/25
-                           bg-[#024c7d]/10 dark:bg-[#60c3ad]/10 px-3 py-2 text-xs font-semibold backdrop-blur-2xl
-                           text-[#024c7d] dark:text-[#60c3ad] hover:bg-[#024c7d]/15 dark:hover:bg-[#60c3ad]/15 transition-colors"
-              >
-                FON <IconExternal className="h-3.5 w-3.5" />
-              </button>
-              <Popover open={fonMeni} onClose={() => setFonMeni(false)}>
-                {FON_STRANE.map(f => (
-                  <a
-                    key={f.href}
-                    href={f.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setFonMeni(false)}
-                    className={POPOVER_STAVKA}
-                  >
-                    {f.naziv}
-                    <IconExternal className="h-3.5 w-3.5 opacity-40" />
-                  </a>
-                ))}
-              </Popover>
-            </div>
+            <FonMeni />
           </ZaglavljeTaba>
 
           <div className="mt-3 flex items-center justify-between gap-2">
