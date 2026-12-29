@@ -26,9 +26,10 @@ import Detalji from '@/components/Detalji'
 import SklopiviRed from '@/components/SklopiviRed'
 import IzmenaBaner from '@/components/IzmenaBaner'
 import {
-  odlukaORokovima, opisPromeneRoka, naslovIzmeneRokova, poRoku, koristiPrethodne, pocetnoVideno, PRE_IZMENE,
+  odlukaORokovima, naslovIzmeneRokova, poRoku, koristiPrethodne, pocetnoVideno, PRE_IZMENE,
   type PromenaRoka, type VideniRokovi,
 } from '@/lib/izmeneRokova'
+import { redoviRokova } from '@/lib/redoviIzmena'
 import Toast from '@/components/Toast'
 import {
   IconBack, IconCalendar, IconCheck, IconEdit, IconExternal, IconFilter, IconForward,
@@ -321,7 +322,7 @@ export default function RokoviPage() {
   const imageMonths = useMemo(() => meseciSaTerminima(allFilteredEntries), [allFilteredEntries])
 
   // Izmene termina od kad je student poslednji put video rokove (v.
-  // odlukaORokovima u lib/izmeneRokova): isti žuti prozor kao na Rasporedu.
+  // odlukaORokovima u lib/izmeneRokova): isti prozor kao na Rasporedu.
   // Novo stanje se pamti tek kad student zatvori prozor.
   const [promeneRokova, setPromeneRokova] = useState<PromenaRoka[]>([])
   const noviVideni = useRef<VideniRokovi | null>(null)
@@ -929,20 +930,12 @@ export default function RokoviPage() {
 
         {/* Izmena rokova: tačne promene za predmete koje student prati. */}
         <Expand open={promeneRokova.length > 0 && !loadError} samoIzlaz>
-          <IzmenaBaner naslov={naslovIzmeneRokova(promeneRokova)} broj={promeneRokova.length} onZatvori={zatvoriIzmene}>
-            <div className="mt-1.5 space-y-2 text-xs text-amber-700 dark:text-amber-400">
-              {poRoku(promeneRokova).map(g => (
-                <div key={`${g.promene[0].tip}|${g.rok}`}>
-                  <p className="font-medium text-amber-800 dark:text-amber-300">{g.rok}</p>
-                  <ul className="mt-0.5 space-y-1">
-                    {g.promene.map(p => (
-                      <li key={`${p.predmet}|${p.vrsta}`}>{opisPromeneRoka(p)}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </IzmenaBaner>
+          <IzmenaBaner
+            naslov={naslovIzmeneRokova(promeneRokova)}
+            grupe={poRoku(promeneRokova).map(g => ({ naslov: g.rok, redovi: redoviRokova(g.promene) }))}
+            napomena="Sale i smene pišu uz svaki ispit, u listi i u kalendaru."
+            onZatvori={zatvoriIzmene}
+          />
         </Expand>
 
         {/* Baner za prijavu ispita ili kolokvijuma */}

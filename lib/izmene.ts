@@ -7,8 +7,8 @@
 // izmena tiha za sve bez notifikacija. Notifikacija ide samo studentima kojima
 // se promenio predmet koji prate (`izmeneGrupa`, v. notify-nastava.yml).
 
-import type { ScheduleEntry, SemesterData } from './types'
-import { DAY_SHORT, getScheduleForGroup } from './schedule'
+import type { DayOfWeek, ScheduleEntry, SemesterData } from './types'
+import { getScheduleForGroup } from './schedule'
 
 // Jedan termin kao string; sala je deo otiska, jer je i ona izmena.
 export function otisak(entries: ScheduleEntry[]): string[] {
@@ -41,23 +41,29 @@ export function izmeneGrupa(stari: SemesterData, novi: SemesterData): Record<str
   return out
 }
 
+export interface TerminNastave {
+  dan: DayOfWeek
+  start: string
+  sale: string[]
+}
+
 export interface Promena {
   predmet: string
   tip: 'P' | 'V'
-  bilo: string[] // termini kojih više nema ("Pon 08:15, Amfiteatar 3")
-  sada: string[] // novi termini
+  bilo: TerminNastave[] // termini kojih više nema
+  sada: TerminNastave[] // novi termini
 }
 
 // Termin bez sale kao ključ, sale spojene (ista vežba u više sala je jedan termin).
-function terminiPoPredmetu(otisak: string[]): Map<string, Map<string, string[]>> {
-  const out = new Map<string, Map<string, string[]>>()
+function terminiPoPredmetu(otisak: string[]): Map<string, Map<string, TerminNastave>> {
+  const out = new Map<string, Map<string, TerminNastave>>()
   for (const s of otisak) {
     const [predmet, tip, day, start, room] = s.split('|')
     const pt = `${predmet}|${tip}`
     if (!out.has(pt)) out.set(pt, new Map())
-    const slot = `${DAY_SHORT[day as keyof typeof DAY_SHORT] ?? day} ${start}`
-    const sale = out.get(pt)!
-    sale.set(slot, [...(sale.get(slot) ?? []), room].sort())
+    const slot = `${day} ${start}`
+    const termini = out.get(pt)!
+    termini.set(slot, { dan: day as DayOfWeek, start, sale: [...(termini.get(slot)?.sale ?? []), room].sort() })
   }
   return out
 }
@@ -71,11 +77,10 @@ export function promene(stari: string[], novi: string[], prati: (predmet: string
   for (const [pt, bilo] of pre) {
     const [predmet, tip] = pt.split('|') as [string, 'P' | 'V']
     if (!prati(predmet)) continue
-    const sada = posle.get(pt) ?? new Map<string, string[]>()
-    const opis = (m: Map<string, string[]>, slot: string) => `${slot}, ${m.get(slot)!.join(', ')}`
-    const isto = (slot: string) => sada.get(slot)?.join() === bilo.get(slot)?.join()
-    const nestalo = [...bilo.keys()].filter(s => !isto(s)).map(s => opis(bilo, s))
-    const stiglo = [...sada.keys()].filter(s => !isto(s)).map(s => opis(sada, s))
+    const sada = posle.get(pt) ?? new Map<string, TerminNastave>()
+    const isto = (slot: string) => sada.get(slot)?.sale.join() === bilo.get(slot)?.sale.join()
+    const nestalo = [...bilo].filter(([slot]) => !isto(slot)).map(([, t]) => t)
+    const stiglo = [...sada].filter(([slot]) => !isto(slot)).map(([, t]) => t)
     if (nestalo.length || stiglo.length) out.push({ predmet, tip, bilo: nestalo, sada: stiglo })
   }
   return out.sort((a, b) => a.predmet.localeCompare(b.predmet, 'sr') || a.tip.localeCompare(b.tip))
@@ -102,18 +107,4 @@ export function odlukaOIzmeni(
   if (ranije.otisak.join('\n') === sada.otisak.join('\n')) return { tip: 'nista' }
   const p = promene(ranije.otisak, sada.otisak, prati)
   return p.length > 0 ? { tip: 'baner', promene: p } : { tip: 'zapamti' }
-}
-
-// "Matematika 1 (P): Pon 08:15, Amfiteatar 3 → Pon 08:15, Amfiteatar 1"
-export function opisPromene(p: Promena): string {
-  const naziv = `${p.predmet} (${p.tip})`
-  if (!p.sada.length) return `${naziv}: više nije u rasporedu (${p.bilo.join('; ')})`
-  if (!p.bilo.length) return `${naziv}: nov termin ${p.sada.join('; ')}`
-  return `${naziv}: ${p.bilo.join('; ')} → ${p.sada.join('; ')}`
-}
-
-// "1 promena", "2 promene", "5 promena", "12 promena", "22 promene"
-export function brojPromena(n: number): string {
-  const malo = [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)
-  return `${n} ${malo ? 'promene' : 'promena'}`
 }

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { uskladiDodate } from './dodatiTermini'
-import { opisPromene } from './izmene'
+import { opisPromene } from './testIzmene'
 import type { DayOfWeek, DodatTermin, ScheduleEntry } from './types'
 
 const T = (subject: string, type_short: 'P' | 'V', day: DayOfWeek, start: string, room: string, groups = ['C10']): ScheduleEntry => ({
