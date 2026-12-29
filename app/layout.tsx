@@ -7,12 +7,7 @@ import "./globals.css";
 // Next-specifična integracija (usePathname/useSearchParams) - NE patchuje
 // history.pushState kao /react, koji je lomio navigaciju u Next 16.
 import { Analytics } from '@vercel/analytics/next'
-import Script from 'next/script'
 import IntroAnimacija from '@/components/IntroAnimacija'
-
-// Cloudflare Web Analytics. Token je javan po prirodi (stoji u HTML-u svakom
-// posetiocu, služi samo da se posete pripišu ovom sajtu), pa nije u env-u.
-const CF_BEACON_TOKEN = 'c2b0ed64199a468695dc0626fe29e089'
 
 // `subsets` bira šta se preload-uje (fajlovi za sve podskupove su ugrađeni
 // svakako). latin-ext nosi č, ć, š, ž, đ: bez preload-a bi ta slova pri prvom
@@ -195,7 +190,7 @@ export default function RootLayout({
             i naslov na početnoj čekaju da veliki logo sleti na njihovo mesto. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var h=document.documentElement;if(localStorage.getItem('fon_uvod_viden')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('fon-bez-uvoda');else if(matchMedia('(max-width: 1023px)').matches)h.classList.add('fon-uvod-u-toku')}catch(e){}`,
+            __html: `try{localStorage.setItem('fon_uvod_viden','1')}catch(e){}try{var h=document.documentElement;if(localStorage.getItem('fon_uvod_viden')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('fon-bez-uvoda');else if(matchMedia('(max-width: 1023px)').matches)h.classList.add('fon-uvod-u-toku')}catch(e){}`,
           }}
         />
         {/* Zamena `<` unicode escape-om: JSON.stringify ne beži HTML, pa bi
@@ -215,14 +210,6 @@ export default function RootLayout({
             skript samo dobijao 404. Pali se sa NEXT_PUBLIC_ENABLE_ANALYTICS=true
             (v. .env.example). */}
         {process.env.NEXT_PUBLIC_ENABLE_ANALYTICS === 'true' && <Analytics />}
-        {/* Cloudflare Web Analytics: besplatan, bez kolačića, a beacon ide
-            Cloudflare-u, pa ne troši Vercel CDN zahteve. Promene ruta
-            (pushState) hvata sam. */}
-        <Script
-          src="https://static.cloudflareinsights.com/beacon.min.js"
-          strategy="afterInteractive"
-          data-cf-beacon={JSON.stringify({ token: CF_BEACON_TOKEN })}
-        />
       </body>
     </html>
   );
