@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { dani, izvestaj, daniZaKohorte, daniDoPonedeljka, izvestajEkrana, izvestajGodina, izvestajPretplata } from './statistika.mjs'
+import { dani, izvestaj, daniZaKohorte, daniDoPonedeljka, izvestajEkrana, izvestajGodina, izvestajPretplata, poDanima, saberi, redoviIz } from './statistika.mjs'
 
 describe('statistika.mjs', () => {
   it('dani unazad, najstariji prvi', () => {
@@ -119,5 +119,27 @@ describe('pretplate po godini, grupi i predmetima', () => {
 
   it('bez pretplata ne piše ništa', () => {
     expect(izvestajPretplata([])).toBe('')
+  })
+})
+
+describe('D1 i stari dani iz Redisa', () => {
+  const izlaz = JSON.stringify([{ results: [
+    { dan: '2026-12-24', polje: 'novi', broj: 3 },
+    { dan: '2026-12-24', polje: 'ekran:deli', broj: 2 },
+    { dan: '2026-12-25', polje: 'novi', broj: 1 },
+  ], success: true, meta: {} }])
+
+  it('redovi iz baze postaju brojevi po danu', () => {
+    expect(poDanima(redoviIz(izlaz))).toEqual({
+      '2026-12-24': { novi: 3, 'ekran:deli': 2 },
+      '2026-12-25': { novi: 1 },
+    })
+  })
+
+  it('dan prelaska se sabira, a dan iz jednog izvora ostaje isti', () => {
+    const d1 = poDanima(redoviIz(izlaz))
+    expect(saberi({ novi: '40', vratio: '7' }, d1['2026-12-24'])).toEqual({ novi: 43, vratio: '7', 'ekran:deli': 2 })
+    expect(saberi({ novi: '40' }, undefined)).toEqual({ novi: '40' })
+    expect(saberi(null, d1['2026-12-25'])).toEqual({ novi: 1 })
   })
 })

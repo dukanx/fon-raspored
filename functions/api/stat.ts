@@ -1,6 +1,8 @@
 // Brojanje posetilaca bez ličnih podataka (v. lib/statistika.ts). Telefon javi
-// samo vrstu događaja; ovde se sabira po danu (Beograd) u Redis hash-u
-// `stat:<YYYY-MM-DD>`. Ne čuva se ni IP, ni uređaj, ni bilo kakav ID.
+// samo vrstu događaja; ovde se sabira po danu (Beograd) u Cloudflare D1, u
+// tabeli `stat` (scripts/statistika.sql). Ne čuva se ni IP, ni uređaj, ni bilo
+// kakav ID. Odvojeno je od Redisa sa pretplatama, da gužva u statistici ne može
+// da potroši njegov limit i zaustavi notifikacije.
 //
 // Polja: novi, vratio, vratio:<kohorta>, nedelja:<kohorta> (telefon se tako broji
 // jednom u nedelji), izabrao, izabrao_prvi_dan, notifikacije, godina:<1-4>
@@ -10,7 +12,6 @@
 //
 // Paket ekrana (dogadjaj "ekrani", lib/ekrani.ts) dodaje i ekran:<x>,
 // telefona:<x>, sekunde:<x> i radnja:<x>, svako za koliko je javljeno.
-import { Redis } from '@upstash/redis'
 import { json, type Ctx } from '../../lib/funkcije'
 import { danasBg } from '../../lib/date'
 import { uvecanjaZa } from '../../lib/ekrani'
@@ -18,8 +19,14 @@ import { uvecanjaZa } from '../../lib/ekrani'
 const DOGADJAJI = ['novi', 'vratio', 'izabrao', 'notifikacije', 'godina'] as const
 const KOHORTA = /^(pre|\d{4}-\d{2}-\d{2})$/
 const GODINA = /^[1-4]$/
-// Dani se čuvaju nešto više od godinu dana.
-const TRAJANJE_S = 400 * 24 * 3600
+
+// Jedan upit za ceo zahtev: json_each od {"novi":1,...} napravi po red za svako
+// polje. Ako red za taj dan i polje ne postoji, upiše ga, a ako postoji, doda na
+// broj. Sabira baza, pa se istovremeni zahtevi ne gaze. WHERE true mora da stoji:
+// bez njega SQLite ON CONFLICT iza SELECT-a čita kao uslov za JOIN.
+export const UPIS = `INSERT INTO stat (dan, polje, broj)
+SELECT ?1, key, value FROM json_each(?2) WHERE true
+ON CONFLICT (dan, polje) DO UPDATE SET broj = broj + excluded.broj`
 
 export function poljaZa(telo: unknown): string[] | null {
   const { dogadjaj, kohorta, prvaUNedelji, prviDan, godina } = (telo ?? {}) as Record<string, unknown>
@@ -49,17 +56,12 @@ export async function onRequestPost({ request, env }: Ctx) {
   try { telo = JSON.parse(tekst) } catch { /* ostaje null */ }
   const polja = uvecanja(telo)
   if (!polja) return json({ success: false }, 400)
-  if (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN) return json({ success: false }, 503)
+  if (!env.STATISTIKA) return json({ success: false }, 503)
   try {
-    const r = new Redis({ url: env.UPSTASH_REDIS_REST_URL, token: env.UPSTASH_REDIS_REST_TOKEN })
-    const kljuc = `stat:${danasBg()}`
-    const p = r.pipeline()
-    for (const [polje, koliko] of Object.entries(polja)) p.hincrby(kljuc, polje, koliko)
-    p.expire(kljuc, TRAJANJE_S)
-    await p.exec()
+    await env.STATISTIKA.prepare(UPIS).bind(danasBg(), JSON.stringify(polja)).run()
     return json({ success: true })
   } catch (e) {
-    console.error('Upstash greška', e)
+    console.error('D1 greška', e)
     return json({ success: false }, 503)
   }
 }

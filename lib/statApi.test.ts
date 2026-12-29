@@ -1,38 +1,38 @@
 // Brojanje u functions/api/stat.ts. Test je ovde, a ne pored nje: Cloudflare
 // Pages bi svaki fajl u functions/ objavio kao rutu.
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { onRequestPost, poljaZa, UPIS } from '../functions/api/stat'
+import type { Env } from './funkcije'
 
-const upisano: { kljuc: string; polje: string; koliko: number }[] = []
-const istice: string[] = []
-vi.mock('@upstash/redis', () => ({
-  Redis: class {
-    pipeline() {
-      const p = {
-        hincrby(kljuc: string, polje: string, koliko: number) { upisano.push({ kljuc, polje, koliko }); return p },
-        expire(kljuc: string) { istice.push(kljuc); return p },
-        async exec() { return [] },
-      }
-      return p
-    }
-  },
-}))
+// Lažna D1: pamti šta bi upit upisao. Sam SQL proverava baza, ne ovaj test.
+const upisano: { dan: string; polje: string; koliko: number }[] = []
+let upita = 0
+const STATISTIKA = {
+  prepare: (sql: string) => ({
+    bind: (...v: unknown[]) => ({
+      async run() {
+        expect(sql).toBe(UPIS)
+        upita++
+        const [dan, brojevi] = v as [string, string]
+        for (const [polje, koliko] of Object.entries(JSON.parse(brojevi) as Record<string, number>)) upisano.push({ dan, polje, koliko })
+      },
+    }),
+  }),
+}
 
-const { onRequestPost, poljaZa } = await import('../functions/api/stat')
-
-const env = { UPSTASH_REDIS_REST_URL: 'https://x', UPSTASH_REDIS_REST_TOKEN: 't' }
-const posalji = (telo: unknown, e: { UPSTASH_REDIS_REST_URL?: string; UPSTASH_REDIS_REST_TOKEN?: string } = env) =>
+const env: Env = { STATISTIKA }
+const posalji = (telo: unknown, e: Env = env) =>
   onRequestPost({ request: new Request('https://x/api/stat', { method: 'POST', body: JSON.stringify(telo) }), env: e })
 
 describe('POST /api/stat', () => {
-  beforeEach(() => { upisano.length = 0; istice.length = 0 })
+  beforeEach(() => { upisano.length = 0; upita = 0 })
 
   it('sabira po danu i ništa drugo ne pamti', async () => {
     const res = await posalji({ dogadjaj: 'novi', endpoint: 'https://push/1', ime: 'Pera' })
     expect(res.status).toBe(200)
     expect(upisano).toHaveLength(1)
-    expect(upisano[0].kljuc).toMatch(/^stat:\d{4}-\d{2}-\d{2}$/)
-    expect(upisano[0].polje).toBe('novi')
-    expect(istice).toEqual([upisano[0].kljuc])
+    expect(upisano[0].dan).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(upisano[0]).toMatchObject({ polje: 'novi', koliko: 1 })
   })
 
   it('povratak broji i kohortu, a prvi u nedelji i nedelju', async () => {
@@ -77,6 +77,7 @@ describe('POST /api/stat', () => {
       ['telefona:rokovi-kalendar', 1],
       ['radnja:izvoz-kalendar-rokovi', 1],
     ])
+    expect(upita).toBe(1)
   })
 
   it('pokvareno telo se odbija', async () => {
@@ -85,8 +86,12 @@ describe('POST /api/stat', () => {
     expect(upisano).toHaveLength(0)
   })
 
-  it('bez Redis tajni vraća grešku umesto pada', async () => {
+  it('bez baze ili kad baza ne radi vraća grešku umesto pada', async () => {
     expect((await posalji({ dogadjaj: 'novi' }, {})).status).toBe(503)
+    const pokvarena = { prepare: () => ({ bind: () => ({ run: () => Promise.reject(new Error('dnevni limit')) }) }) }
+    const greska = vi.spyOn(console, 'error').mockImplementation(() => {})
+    expect((await posalji({ dogadjaj: 'novi' }, { STATISTIKA: pokvarena })).status).toBe(503)
+    greska.mockRestore()
   })
 
   it('poljaZa ne prima ništa osim poznatih polja', () => {
