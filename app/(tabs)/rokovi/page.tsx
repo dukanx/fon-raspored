@@ -762,26 +762,32 @@ export default function RokoviPage() {
               {terminiDana.map(e => {
                 const c = COLORS[colorMap[e.subject]]
                 const isCustom = 'custom' in e && e.custom
+                const v = probaParam('v') ?? '1'
+                const vrstaINapomena = [opisVrste(e), e.note].filter(Boolean).join(', ')
                 return (
                   <SklopiviRed key={kljucTermina(e)}>
                     <div className="flex items-start gap-3 pb-4">
-                      {/* Crtica ispred kraja visi levo, pa su cifre jedna ispod druge. */}
-                      <div className="w-10 shrink-0 text-right tabular-nums">
-                        <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{e.start}</p>
-                        <p className="text-xs whitespace-nowrap text-gray-500 dark:text-gray-400">
-                          <span className="sr-only">do </span>
-                          <span aria-hidden="true" className="mr-0.5">-</span>
-                          {e.end}
-                        </p>
-                      </div>
+                      {/* Proba, v: 1 reč "do", 2 vreme iznad naziva, 3 kraj u dnu obojene linije. */}
+                      {v !== '2' && (
+                        <div className={`flex shrink-0 flex-col text-right tabular-nums ${v === '3' ? 'w-10 justify-between self-stretch' : 'w-12'}`}>
+                          <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{e.start}</p>
+                          <p className="text-xs whitespace-nowrap text-gray-500 dark:text-gray-400">
+                            <span className={v === '3' ? 'sr-only' : ''}>do </span>{e.end}
+                          </p>
+                        </div>
+                      )}
                       <div className="my-0.5 w-1 shrink-0 self-stretch rounded-full" style={{ background: c.bar }} />
                       <div className="min-w-0 flex-1">
+                        {v === '2' && (
+                          <p className="flex flex-wrap gap-x-3 text-xs text-gray-500 dark:text-gray-400">
+                            <span className="font-medium whitespace-nowrap tabular-nums text-[#024c7d] dark:text-[#60c3ad]">{e.start} - {e.end}</span>
+                            <span>{vrstaINapomena}</span>
+                          </p>
+                        )}
                         <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{e.subject}</p>
-                        <p className="text-xs text-gray-700 dark:text-gray-300">
-                          {[opisVrste(e), e.note].filter(Boolean).join(', ')}
-                        </p>
+                        {v !== '2' && <p className="text-xs text-gray-700 dark:text-gray-300">{vrstaINapomena}</p>}
                         {e.rooms.length > 0 && (
-                          <p className="mt-0.5 text-xs text-pretty text-gray-500 dark:text-gray-400">{spisakSala(e.rooms)}</p>
+                          <p className={`text-xs text-pretty text-gray-500 dark:text-gray-400 ${v === '2' ? '' : 'mt-0.5'}`}>{spisakSala(e.rooms)}</p>
                         )}
                       </div>
                       <button

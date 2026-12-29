@@ -22,7 +22,7 @@ L('fon_subjects_' + G, Object.fromEntries(moji.map(s => [s, true])))
 L('fon_rok_first_seen', { Januarski: '2026-12-15', Februarski: '2026-12-15' })
 // i: sad, a ili b (bez toga sva tri, jedan do drugog); dan: otvoren dan.
 const dan = q.get('dan') || (pun ? '2027-02-04' : '2027-01-19')
-const adresa = i => i === 'raspored' ? '/raspored' : `/rokovi?dan=${dan}`
+const adresa = i => i === 'raspored' ? '/raspored' : `/rokovi?dan=${dan}&v=${i}`
 if (q.get('i') === 'lista') localStorage.setItem('fon_rokovi_prikaz', '"list"')
 // slika=a,b: samo kartice dana, uvećane, jedna do druge (za sliku u poređenju).
 if (q.get('slika')) {
@@ -45,8 +45,8 @@ if (q.get('slika')) {
     }
   }
 }
-if (screen.width < 600 && !q.get('w')) { location.replace(adresa(q.get('i') || 'a')); await new Promise(() => {}) }
-for (const i of q.get('i') ? [q.get('i')] : ['a']) {
+if (screen.width < 600 && !q.get('w')) { location.replace(adresa(q.get('i') || '1')); await new Promise(() => {}) }
+for (const i of q.get('i') ? [q.get('i')] : ['1', '2', '3']) {
   const f = document.createElement('iframe')
   f.width = q.get('w') || 390; f.height = q.get('h') || 960; f.src = adresa(i)
   document.body.append(f)
