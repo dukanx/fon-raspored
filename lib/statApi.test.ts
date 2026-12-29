@@ -54,6 +54,19 @@ describe('POST /api/stat', () => {
     expect(upisano).toHaveLength(1)
   })
 
+  it('uređaj se broji uz godinu ili sam, a nepoznat se preskače', async () => {
+    await posalji({ dogadjaj: 'godina', godina: '2', uredjaj: 'ios:app:da' })
+    await posalji({ dogadjaj: 'godina', uredjaj: 'android:web:ne' })
+    await posalji({ dogadjaj: 'godina', godina: '1', uredjaj: 'Pixel 9' })
+    expect(upisano.map(u => u.polje)).toEqual(['godina:2', 'uredjaj:ios:app:da', 'uredjaj:android:web:ne', 'godina:1'])
+    expect((await posalji({ dogadjaj: 'godina', uredjaj: 'ios:app' })).status).toBe(400)
+  })
+
+  it('uključivanje u toku nedelje ispravlja uređaj', async () => {
+    await posalji({ dogadjaj: 'notifikacije', uredjaj: 'ios:app' })
+    expect(upisano.map(u => u.polje)).toEqual(['notifikacije', 'ukljucio:ios:app'])
+  })
+
   it('nepoznat događaj ili loša kohorta se odbijaju', async () => {
     expect((await posalji({ dogadjaj: 'bilo-sta' })).status).toBe(400)
     expect((await posalji({ dogadjaj: 'vratio', kohorta: 'x:y' })).status).toBe(400)

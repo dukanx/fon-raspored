@@ -1,8 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
-import NotificationIntro from './NotificationIntro'
 import { osveziPodatkePretplate } from '@/lib/push'
 
 // TODO(tutorial): Tutorial.tsx (story-carousel walkthrough) je izgrađen ali
@@ -14,21 +13,14 @@ import { osveziPodatkePretplate } from '@/lib/push'
 // prostor (ResizeObserver / JS) umesto da se oslanja na CSS aspect-ratio ili
 // flex da sam nađe pravu visinu - ili potpuno drugačiji layout (npr. slika
 // kao pozadina cele kartice sa tekstom preko, umesto slike u posebnom boxu).
-// Kod (SLIDES, screenshot-ovi u public/tutorial/, FirstRunOverlays sekvenca)
-// ostaje netaknut za kasnije, samo se ne montira.
+// Kod (SLIDES, screenshot-ovi u public/tutorial/) ostaje netaknut za kasnije,
+// samo se ne montira. Ponudu za notifikacije montiraju Raspored i Rokovi
+// (NotificationIntro), jer samo oni znaju da li ide neki drugi prozor.
 //
 // import Tutorial from './Tutorial'
 
-type Stage = 'loading' | 'notif'
-
 export default function FirstRunOverlays() {
-  const [stage, setStage] = useState<Stage>('loading')
   const pathname = usePathname()
-
-  useEffect(() => {
-    // queueMicrotask: izbegava setState sinhrono u efektu (react-hooks pravilo).
-    queueMicrotask(() => setStage('notif'))
-  }, [])
 
   // Montira se na svakom tabu, pa je ovo jedno mesto za sve: backend dobije
   // grupu, predmete i dodate termine pretplate. Ponovo na svaki prelaz taba,
@@ -37,6 +29,5 @@ export default function FirstRunOverlays() {
     osveziPodatkePretplate()
   }, [pathname])
 
-  if (stage === 'loading') return null
-  return <NotificationIntro />
+  return null
 }

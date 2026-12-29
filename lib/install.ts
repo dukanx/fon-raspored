@@ -1,7 +1,8 @@
 // Instalacija aplikacije na početni ekran - zajedničko za karticu
 // (InstallPrompt) i baner na vrhu tabova (InstallBanner).
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { isIOS, isStandalone } from './push'
+import { app } from './storage'
+import { isIOS, isStandalone } from './uredjaj'
 
 // Chrome/Android beforeinstallprompt (nije u standardnom TS lib-u).
 type BeforeInstallPromptEvent = Event & {
@@ -50,6 +51,15 @@ export interface Instalacija {
   mozeOdmah: boolean
   // Otvara sistemski prozor; true ako je student prihvatio.
   instaliraj: () => Promise<boolean>
+}
+
+// Posle × baner na vrhu tabova se ne nameće, ali ni ne nestaje zauvek posle
+// slučajnog tapa.
+const SKRIVEN_DANA = 7
+
+export function banerSkriven(): boolean {
+  const kad = app.installBannerSkriven.get()
+  return !!kad && Date.now() - new Date(kad).getTime() < SKRIVEN_DANA * 86_400_000
 }
 
 export function useInstalacija(): Instalacija {

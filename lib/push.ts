@@ -1,11 +1,14 @@
 // Deljeni Web Push sloj - jedno mesto za detekciju platforme i (od)pretplatu.
 //
-// Koriste ga i NotificationBell (na /rokovi) i NotificationIntro (prvi-put modal),
-// da se logika oko dozvola, VAPID-a i service workera ne duplira na dva mesta.
+// Koriste ga i NotificationBell (na /rokovi) i ponuda posle izbora predmeta
+// (lib/ponudaNotifikacija), da se logika oko dozvola, VAPID-a i service workera
+// ne duplira na dva mesta.
 import { subscribeUser, unsubscribeUser, type PushPodaci } from '@/lib/backend'
 import { app, byGroup, saved, session } from '@/lib/storage'
 import { predmetiStudenta } from '@/lib/rokovi'
 import { zabeleziNotifikacije } from '@/lib/statistika'
+
+export { isIOS, isStandalone } from '@/lib/uredjaj'
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
@@ -14,27 +17,6 @@ function urlBase64ToUint8Array(base64String: string) {
   const outputArray = new Uint8Array(rawData.length)
   for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i)
   return outputArray
-}
-
-// Instalirana PWA (home screen). iOS Safari koristi navigator.standalone.
-export function isStandalone(): boolean {
-  if (typeof window === 'undefined') return false
-  return (
-    window.matchMedia('(display-mode: standalone)').matches ||
-    (window.navigator as unknown as { standalone?: boolean }).standalone === true
-  )
-}
-
-export function isIOS(): boolean {
-  if (typeof navigator === 'undefined') return false
-  const ua = navigator.userAgent
-  const maxTouch = navigator.maxTouchPoints ?? 0
-  const iosUA = /iPad|iPhone|iPod/.test(ua)
-  // Neki Chrome na Mac-u (pogotovo Apple Silicon) vraća maxTouchPoints > 1 iako
-  // nema ekran na dodir - trackpad ima "fine" pointer, pravi iPad "coarse".
-  const coarsePointer = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
-  const ipadOS = navigator.platform === 'MacIntel' && maxTouch > 1 && coarsePointer
-  return (iosUA || ipadOS) && maxTouch > 0
 }
 
 export function pushSupported(): boolean {
@@ -138,6 +120,8 @@ export async function disablePush(): Promise<PushResult> {
       await sub.unsubscribe()
     }
     app.pushPodaci.remove()
+    // Sam ih je isključio, pa mu se više ne nude (lib/ponudaNotifikacija).
+    app.ponudaNotif.set({ ...app.ponudaNotif.get(), iskljucio: true })
     return { ok: true }
   } catch (e) {
     console.error(e)

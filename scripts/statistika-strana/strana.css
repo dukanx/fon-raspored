@@ -122,6 +122,10 @@ th:last-child, td:last-child { padding-right: 0; }
 details summary { cursor: pointer; color: var(--naslov); width: fit-content; }
 details table { margin-top: 16px; }
 
+/* Uređaji: druga kolona je traka. */
+.uredjaji th:first-child { width: 36%; }
+.uredjaji th:nth-child(2) { width: 38%; }
+
 /* Povratak */
 .povratak td { border: 0; padding: 0; }
 .povratak tbody th { border: 0; white-space: nowrap; }
@@ -159,5 +163,6 @@ details table { margin-top: 16px; }
   .godine, .smer { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .ekrani { min-width: 620px; }
   .grupe { grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); }
+  .uredjaji { min-width: 520px; }
 }
 @media (prefers-reduced-motion: reduce) { main { transition: none; } }

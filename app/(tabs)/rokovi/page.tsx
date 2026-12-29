@@ -15,6 +15,7 @@ import { mojiDogadjaji } from '@/lib/mojiDogadjaji'
 import { slikaRokova, meseciSaTerminima, type IzborSlike } from '@/lib/rokSlika'
 import { pickPrijavaPovod, SVI_POVODI, POVOD_NASLOV, type PrijavaPovod } from '@/lib/prijavaBanner'
 import NotificationBell from '@/components/NotificationBell'
+import NotificationIntro from '@/components/NotificationIntro'
 import FeedbackButton from '@/components/FeedbackButton'
 import OfflineNotice from '@/components/OfflineNotice'
 import { canvasToFile, shareOrDownloadFile, preuzmiKalendar } from '@/lib/shareOrDownload'
@@ -1050,6 +1051,9 @@ export default function RokoviPage() {
         onDelete={deleteCustomEntry}
         onClose={() => setEventModal(null)}
       />
+
+      {/* Tek kad se rokovi učitaju: bez interneta se notifikacije ne mogu ni uključiti. */}
+      {allRokovi.length > 0 && <NotificationIntro ekran="rokovi" />}
     </main>
   )
 }
