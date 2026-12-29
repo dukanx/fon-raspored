@@ -1,6 +1,6 @@
 // lib/izmeneRokova.ts
 //
-// Šta se promenilo u rokovima od kad ih je student poslednji put video, za žuti
+// Šta se promenilo u rokovima od kad ih je student poslednji put video, za
 // prozor na vrhu Rokova (isti kao "Raspored je izmenjen" na Rasporedu, v.
 // lib/izmene). Telefon pamti otisak svakog roka onakav kakav ga je student
 // video, pa server ne mora da čuva stare termine.
@@ -10,7 +10,6 @@
 // prozor ni kad mu se termin promeni.
 
 import type { RokData, RokEntry } from './types'
-import { formatDateSr, getDaySr } from './date'
 import { prviDatum } from './rokovi'
 
 // Ključ roka u zapamćenom: isti naziv može da ima i ispit i kolokvijum.
@@ -37,31 +36,30 @@ export function videniRokovi(rokovi: RokData[]): VideniRokovi {
   return out
 }
 
+// Jedan termin iz otiska, po poljima: prikaz sam bira šta od toga pokazuje.
+export interface TerminRoka {
+  datum: string
+  start: string
+  end: string
+  sale: string[]
+  note: string
+}
+
 export interface PromenaRoka {
   rok: string
   tip: RokData['tip']
   predmet: string
   vrsta: string // 'P' | 'U' kod ispita, '' kod kolokvijuma
-  bilo: string[] // termini kojih više nema
-  sada: string[] // novi termini
+  bilo: TerminRoka[] // termini kojih više nema
+  sada: TerminRoka[] // novi termini
+  ostaju: string[] // napomene termina istog ispita koji se nisu menjali (npr. "I smena")
 }
 
-interface Termin {
-  predmet: string
-  vrsta: string
-  datum: string
-  opis: string
-}
-
-function procitaj(s: string): Termin | null {
+function procitaj(s: string): (TerminRoka & { predmet: string; vrsta: string }) | null {
   const d = s.split('|')
   if (d.length !== POLJA) return null
   const [predmet, vrsta, datum, start, end, sale, note] = d
-  const vreme = end ? `${start}-${end}` : start
-  const spisak = sale ? sale.split(',') : []
-  const mesto = spisak.length === 0 ? '' : spisak.length <= 3 ? `, ${spisak.join(', ')}` : `, ${spisak.length} sala`
-  const smena = note ? ` (${note})` : ''
-  return { predmet, vrsta, datum, opis: `${getDaySr(datum)}, ${formatDateSr(datum)} ${vreme}${mesto}${smena}` }
+  return { predmet, vrsta, datum, start, end, sale: sale ? sale.split(',') : [], note }
 }
 
 // Promene u jednom roku, po predmetu i vrsti (pismeni/usmeni), samo za
@@ -77,15 +75,25 @@ export function promeneRoka(
   const pre = new Set(stari)
   const posle = new Set(novi)
   const grupe = new Map<string, PromenaRoka>()
-  const dodaj = (s: string, strana: 'bilo' | 'sada') => {
+  const vazi = (s: string) => {
     const t = procitaj(s)
-    if (!t || t.datum < danas || !prati(t.predmet)) return
-    const k = `${t.predmet}|${t.vrsta}`
-    if (!grupe.has(k)) grupe.set(k, { rok: r.rok, tip: r.tip, predmet: t.predmet, vrsta: t.vrsta, bilo: [], sada: [] })
-    grupe.get(k)![strana].push(t.opis)
+    return t && t.datum >= danas && prati(t.predmet) ? t : null
+  }
+  const dodaj = (s: string, strana: 'bilo' | 'sada') => {
+    const t = vazi(s)
+    if (!t) return
+    const { predmet, vrsta, ...termin } = t
+    const k = `${predmet}|${vrsta}`
+    if (!grupe.has(k)) grupe.set(k, { rok: r.rok, tip: r.tip, predmet, vrsta, bilo: [], sada: [], ostaju: [] })
+    grupe.get(k)![strana].push(termin)
   }
   for (const s of stari) if (!posle.has(s)) dodaj(s, 'bilo')
   for (const s of novi) if (!pre.has(s)) dodaj(s, 'sada')
+  for (const s of novi) {
+    const t = pre.has(s) ? vazi(s) : null
+    const g = t && grupe.get(`${t.predmet}|${t.vrsta}`)
+    if (g) g.ostaju.push(t.note)
+  }
   return [...grupe.values()].sort((a, b) => a.predmet.localeCompare(b.predmet, 'sr') || a.vrsta.localeCompare(b.vrsta))
 }
 
@@ -130,17 +138,6 @@ export function odlukaORokovima(
   return promene.length > 0 ? { tip: 'baner', promene, videno } : { tip: 'zapamti', videno }
 }
 
-const VRSTA: Record<string, string> = { P: 'pismeni', U: 'usmeni' }
-
-// "Programiranje 1 (NA), pismeni: sre, 20. jan 14:00-15:15 → čet, 14. jan 09:15-10:30"
-export function opisPromeneRoka(p: PromenaRoka): string {
-  const vrsta = p.tip === 'kolokvijum' ? 'kolokvijum' : VRSTA[p.vrsta]
-  const naziv = vrsta ? `${p.predmet}, ${vrsta}` : p.predmet
-  if (!p.sada.length) return `${naziv}: više nije u roku (${p.bilo.join('; ')})`
-  if (!p.bilo.length) return `${naziv}: nov termin ${p.sada.join('; ')}`
-  return `${naziv}: ${p.bilo.join('; ')} → ${p.sada.join('; ')}`
-}
-
 // Naslov prozora po tome šta se promenilo.
 export function naslovIzmeneRokova(promene: PromenaRoka[]): string {
   const tipovi = new Set(promene.map(p => p.tip))
@@ -149,12 +146,13 @@ export function naslovIzmeneRokova(promene: PromenaRoka[]): string {
 }
 
 // Promene po roku (redom kako ih daje odlukaORokovima), za spisak u prozoru.
-export function poRoku(promene: PromenaRoka[]): { rok: string; promene: PromenaRoka[] }[] {
-  const out: { rok: string; promene: PromenaRoka[] }[] = []
+export function poRoku(promene: PromenaRoka[]): { kljuc: string; rok: string; promene: PromenaRoka[] }[] {
+  const out: { kljuc: string; rok: string; promene: PromenaRoka[] }[] = []
   for (const p of promene) {
+    const kljuc = kljucRoka(p)
     const poslednji = out[out.length - 1]
-    if (poslednji?.rok === p.rok) poslednji.promene.push(p)
-    else out.push({ rok: p.rok, promene: [p] })
+    if (poslednji?.kljuc === kljuc) poslednji.promene.push(p)
+    else out.push({ kljuc, rok: p.rok, promene: [p] })
   }
   return out
 }

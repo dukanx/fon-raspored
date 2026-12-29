@@ -247,7 +247,7 @@ feedback prozoru).
 
 Gde se šta čuva:
 - `public/data/rokovi.json` - ispiti/kolokvijumi + `prijava_datumi` i `reklamacija_datum` po roku
-- `public/data/rokovi-pre-22-12.json` - jednokratno: januarski i februarski rok pre izmene od 22.12.2026, za žuti prozor na Rokovima (do 11.1.2027, posle može da se obriše)
+- `public/data/rokovi-pre-22-12.json` - jednokratno: januarski i februarski rok pre izmene od 22.12.2026, za prozor sa izmenama na Rokovima (do 11.1.2027, posle može da se obriše)
 - `public/data/{1..4}god.json` - raspored nastave (izvor izbornih predmeta); `god-{sem}.json` arhiva po semestru
 - `public/data/kalendar.json` - FON kalendar aktivnosti (boje dana u Rokovima)
 - `public/data/plan.json`, `subjects-meta.json` - plan modula i podaci o predmetima
