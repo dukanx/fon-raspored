@@ -9,7 +9,7 @@ import { type SubjectMeta, programToTrack, defaultChecked } from '@/lib/subjects
 import { planStatus, semesterKey, hasUnpublishedElectives, type StudyPlan } from '@/lib/plan'
 import { session, app, byGroup } from '@/lib/storage'
 import { zabeleziIzbor } from '@/lib/statistika'
-import { useEkran } from '@/lib/statistikaEkrana'
+import { useEkran, zabeleziKorak } from '@/lib/statistikaEkrana'
 import { AnimatePresence, motion } from 'motion/react'
 import OfflineNotice from '@/components/OfflineNotice'
 import Collapsible from '@/components/Collapsible'
@@ -193,6 +193,7 @@ export default function IzbornoPage() {
         const entries = getScheduleForGroup(data, group)
         const unique = [...new Set(entries.map(e => e.subject))].sort()
         setSubjects(unique)
+        zabeleziKorak('predmeti')
 
         // Plan modula (plan.json) je tačan za baš ovaj modul i semestar. Status
         // sa stranice predmeta (subjects-meta.json) je samo rezerva za predmete
@@ -293,6 +294,7 @@ export default function IzbornoPage() {
       app.subjectsHistory.set(hist)
     }
     void zabeleziIzbor()
+    zabeleziKorak('gotovo')
     router.push('/raspored')
   }
 

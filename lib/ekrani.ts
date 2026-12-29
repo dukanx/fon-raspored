@@ -8,6 +8,8 @@
 // Ovde je samo spisak i čista logika (bez React-a i browsera), jer ga koristi
 // i server. Slanje je u lib/statistikaEkrana.ts.
 
+import { poljaKoraka, type Korak, type Usput } from './koraci'
+
 // Ekran je strana, a kod Rasporeda i Rokova i prikaz na njoj: prelaz sa
 // liste na kalendar se broji kao otvaranje kalendara.
 export const EKRANI = [
@@ -44,12 +46,14 @@ export const NAJDUZE_GLEDANJE_MS = 30 * 60 * 1000
 export type Paket = {
   ekrani: Partial<Record<Ekran, { n: number; ms: number; u?: true }>>
   radnje: Partial<Record<Radnja, number>>
+  // Dokle je nov telefon stigao (lib/koraci.ts); nema ga ako se ništa nije desilo.
+  koraci?: (Korak | Usput)[]
 }
 
 export const prazanPaket = (): Paket => ({ ekrani: {}, radnje: {} })
 
 export function prazan(p: Paket): boolean {
-  return !Object.keys(p.ekrani).length && !Object.keys(p.radnje).length
+  return !Object.keys(p.ekrani).length && !Object.keys(p.radnje).length && !p.koraci?.length
 }
 
 // viđeniDanas: ekrani koje je ovaj telefon danas već javio.
@@ -74,6 +78,7 @@ export type TeloEkrana = {
   dogadjaj: 'ekrani'
   ekrani: Partial<Record<Ekran, { n: number; s: number; u?: true }>>
   radnje: Partial<Record<Radnja, number>>
+  koraci?: (Korak | Usput)[]
 }
 
 export function teloZa(p: Paket): TeloEkrana {
@@ -83,7 +88,7 @@ export function teloZa(p: Paket): TeloEkrana {
     if (!v.n && !s) continue
     ekrani[k] = { n: v.n, s, ...(v.u ? { u: true } : {}) }
   }
-  return { dogadjaj: 'ekrani', ekrani, radnje: { ...p.radnje } }
+  return { dogadjaj: 'ekrani', ekrani, radnje: { ...p.radnje }, ...(p.koraci?.length ? { koraci: p.koraci } : {}) }
 }
 
 // --- Server ----------------------------------------------------------------
@@ -103,8 +108,9 @@ const ceo = (v: unknown, max: number): number | null =>
 //   telefona:<x>  telefona koji su ga danas otvorili
 //   sekunde:<x>   ukupno vreme na njemu
 //   radnja:<x>    koliko puta
+//   korak:<x>     novih telefona koji su stigli do tog koraka (lib/koraci.ts)
 export function uvecanjaZa(telo: unknown): Record<string, number> | null {
-  const { dogadjaj, ekrani, radnje } = (telo ?? {}) as Record<string, unknown>
+  const { dogadjaj, ekrani, radnje, koraci } = (telo ?? {}) as Record<string, unknown>
   if (dogadjaj !== 'ekrani') return null
   const out: Record<string, number> = {}
   const dodaj = (polje: string, v: number | null) => { if (v) out[polje] = v }
@@ -122,5 +128,6 @@ export function uvecanjaZa(telo: unknown): Record<string, number> | null {
       if (RADNJE.includes(k as Radnja)) dodaj(`radnja:${k}`, ceo(v, NAJVISE_RADNJI))
     }
   }
+  for (const polje of poljaKoraka(koraci)) out[polje] = 1
   return Object.keys(out).length ? out : null
 }

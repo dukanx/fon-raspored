@@ -72,6 +72,57 @@ describe('statistikaEkrana u browseru', () => {
     expect(o.poslato).toHaveLength(2)
   })
 
+  it('koraci novog telefona idu uz ekrane, jednom, i nastavljaju se drugog dana', async () => {
+    const o = napraviOkruzenje()
+    o.mapa.set('fon_statistika_koraci', '[]')
+    const s = await import('./statistikaEkrana')
+    s.udjiNaEkran('pocetna')
+    s.zabeleziKorak('dodir')
+    s.zabeleziKorak('dodir')
+    s.zabeleziKorak('godina')
+    expect(o.poslato).toHaveLength(0)
+    o.sakrij()
+    expect(o.poslato).toHaveLength(1)
+    expect(JSON.parse(o.poslato[0])).toMatchObject({ ekrani: { pocetna: { n: 1 } }, koraci: ['dodir', 'godina'] })
+    expect(JSON.parse(o.mapa.get('fon_statistika_koraci')!)).toEqual(['dodir', 'godina'])
+
+    // Vrati se kasnije i završi: javlja se samo ostatak.
+    o.pokazi()
+    s.zabeleziKorak('dodir')
+    s.zabeleziKorak('predmeti')
+    s.zabeleziKorak('gotovo')
+    o.sakrij()
+    expect(JSON.parse(o.poslato[1]).koraci).toEqual(['podaci', 'predmeti', 'gotovo'])
+    o.pokazi()
+    s.zabeleziKorak('gotovo')
+    o.sakrij()
+    expect(o.poslato).toHaveLength(2)
+  })
+
+  it('telefon od pre brojanja koraka ih ne javlja', async () => {
+    const o = napraviOkruzenje()
+    const s = await import('./statistikaEkrana')
+    s.zabeleziKorak('gotovo')
+    o.sakrij()
+    expect(o.poslato).toHaveLength(0)
+    expect(o.mapa.size).toBe(0)
+  })
+
+  it('kad browser ne primi paket, koraci čekaju sledeće slanje', async () => {
+    const o = napraviOkruzenje()
+    o.mapa.set('fon_statistika_koraci', '[]')
+    const s = await import('./statistikaEkrana')
+    const primi = navigator.sendBeacon
+    navigator.sendBeacon = () => false
+    s.zabeleziKorak('dodir')
+    o.sakrij()
+    expect(o.mapa.get('fon_statistika_koraci')).toBe('[]')
+    navigator.sendBeacon = primi
+    o.pokazi()
+    o.sakrij()
+    expect(JSON.parse(o.poslato[0]).koraci).toEqual(['dodir'])
+  })
+
   it('van produkcije ne radi ništa', async () => {
     const o = napraviOkruzenje()
     vi.stubEnv('NODE_ENV', 'development')
