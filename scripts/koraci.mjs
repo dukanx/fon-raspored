@@ -15,16 +15,20 @@ const MALO = 100
 
 // Zbir koraka za period. Dan je dan kad se korak desio, pa ko dodirne početnu
 // danas, a predmete izabere sutra, ulazi u dva dana, ali jednom u svaki korak.
+// Ko je krenuo pre perioda, a nastavio u njemu, u podacima ima samo kasnije
+// korake. Pošto je prošao i ranije, raniji korak ne može da bude manji od
+// kasnijeg, pa udeo ne prelazi 100%.
 // poDanu: { 'YYYY-MM-DD': { 'korak:dodir': '3', ... } | null }.
 export function zbirKoraka(poDanu) {
   const od = Object.keys(poDanu).sort().find(d => Object.keys(poDanu[d] ?? {}).some(p => p.startsWith('korak:')))
   if (!od) return null
   const z = polje => Object.entries(poDanu).reduce((n, [dan, h]) => (dan < od ? n : n + Number(h?.[polje] ?? 0)), 0)
   const linkSaPocetne = z('korak:link-sa-pocetne')
+  // Ko je sa početne otišao na tuđ raspored nije odustao, pa se ne računa.
+  const stiglo = Object.keys(NAZIV_KORAKA).map(k => Math.max(0, z(`korak:${k}`) - (k === 'dodir' ? linkSaPocetne : 0)))
   let pre = null
-  const koraci = Object.entries(NAZIV_KORAKA).map(([k, naziv]) => {
-    // Ko je sa početne otišao na tuđ raspored nije odustao, pa se ne računa.
-    const n = Math.max(0, z(`korak:${k}`) - (k === 'dodir' ? linkSaPocetne : 0))
+  const koraci = Object.entries(NAZIV_KORAKA).map(([k, naziv], i) => {
+    const n = Math.max(...stiglo.slice(i))
     const otpalo = pre == null ? 0 : Math.max(0, pre - n)
     pre = n
     return { korak: k, naziv, n, otpalo }
