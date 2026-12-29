@@ -9,7 +9,7 @@ import { useIsDark, useIsHydrated } from '@/lib/theme'
 import { formatDateSr, getDaySr, SR_MONTHS, SR_DAYS_SHORT, cap } from '@/lib/date'
 import {
   COLORS, FILTER_NAZIV, aktivniRokovi, buildColorMap, napraviICS, odgovaraFilteru,
-  jedanPoPredmetu, opisVrste, poDatumu, predmetiRokova, predmetiStudenta, skolskaGodinaRoka, rokEntryKey, skriveniTermini, type Filter, type Termin,
+  jedanPoPredmetu, opisVrste, poDatumu, predmetiRokova, predmetiStudenta, skolskaGodinaRoka, rokEntryKey, skriveniTermini, slovoVrste, type Filter, type Termin,
 } from '@/lib/rokovi'
 import { mojiDogadjaji } from '@/lib/mojiDogadjaji'
 import { slikaRokova, meseciSaTerminima, type IzborSlike } from '@/lib/rokSlika'
@@ -664,7 +664,7 @@ export default function RokoviPage() {
               {week.map((day, di) => {
                 if (!day) return <div key={di} />
                 const isoDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-                // U ćeliji svaki predmet jednom, da tri termina jednog ne sakriju
+                // U ćeliji svaki predmet jednom, da tri smene jednog ne sakriju
                 // ostale; svi termini su u detaljima dana.
                 const dayEntries = jedanPoPredmetu(byDate[isoDate] ?? [])
                 const isToday = isoDate === todayStr
@@ -702,17 +702,15 @@ export default function RokoviPage() {
                         {dayEntries.slice(0, 3).map((e, i) => (
                           <div
                             key={i}
-                            title={e.subject}
-                            className="rounded-sm px-0.5 overflow-hidden"
-                            style={{ background: isDark ? COLORS[colorMap[e.subject]].darkBg : COLORS[colorMap[e.subject]].bg }}
+                            title={[e.subject, opisVrste(e).toLowerCase()].filter(Boolean).join(', ')}
+                            className="flex items-baseline justify-between gap-px overflow-hidden rounded-sm px-0.5 text-[10px] leading-tight"
+                            style={isDark
+                              ? { background: COLORS[colorMap[e.subject]].darkBg, color: COLORS[colorMap[e.subject]].darkText }
+                              : { background: COLORS[colorMap[e.subject]].bg, color: COLORS[colorMap[e.subject]].text }}
                           >
-                            <span
-                              className="text-[10px] leading-tight truncate block font-medium"
-                              style={{ color: isDark ? COLORS[colorMap[e.subject]].darkText : COLORS[colorMap[e.subject]].text }}
-                            >
-                              <span aria-hidden="true">{oznake[e.subject] ?? e.subject}</span>
-                              <span className="sr-only">{e.subject}</span>
-                            </span>
+                            <span aria-hidden="true" className="truncate font-medium">{oznake[e.subject] ?? e.subject}</span>
+                            {slovoVrste(e) && <span aria-hidden="true" className="shrink-0 text-[8px] font-bold">{slovoVrste(e)}</span>}
+                            <span className="sr-only">{[e.subject, opisVrste(e).toLowerCase()].filter(Boolean).join(', ')}</span>
                           </div>
                         ))}
                         {dayEntries.length > 3 && (
@@ -762,32 +760,24 @@ export default function RokoviPage() {
               {terminiDana.map(e => {
                 const c = COLORS[colorMap[e.subject]]
                 const isCustom = 'custom' in e && e.custom
-                const v = probaParam('v') ?? '1'
+                // "Pismeni" i "Usmeni" su jači od ostatka, da se razlika vidi na prvi pogled.
+                const vrsta = opisVrste(e).split(' ')[0]
                 const vrstaINapomena = [opisVrste(e), e.note].filter(Boolean).join(', ')
                 return (
                   <SklopiviRed key={kljucTermina(e)}>
                     <div className="flex items-start gap-3 pb-4">
-                      {/* Proba, v: 1 reč "do", 2 vreme iznad naziva, 3 kraj u dnu obojene linije. */}
-                      {v !== '2' && (
-                        <div className={`flex shrink-0 flex-col text-right tabular-nums ${v === '3' ? 'w-10 justify-between self-stretch' : 'w-12'}`}>
-                          <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{e.start}</p>
-                          <p className="text-xs whitespace-nowrap text-gray-500 dark:text-gray-400">
-                            <span className={v === '3' ? 'sr-only' : ''}>do </span>{e.end}
-                          </p>
-                        </div>
-                      )}
                       <div className="my-0.5 w-1 shrink-0 self-stretch rounded-full" style={{ background: c.bar }} />
                       <div className="min-w-0 flex-1">
-                        {v === '2' && (
-                          <p className="flex flex-wrap gap-x-3 text-xs text-gray-500 dark:text-gray-400">
-                            <span className="font-medium whitespace-nowrap tabular-nums text-[#024c7d] dark:text-[#60c3ad]">{e.start} - {e.end}</span>
-                            <span>{vrstaINapomena}</span>
-                          </p>
-                        )}
+                        <p className="flex flex-wrap gap-x-3 text-xs text-gray-500 dark:text-gray-400">
+                          <span className="font-medium whitespace-nowrap tabular-nums text-[#024c7d] dark:text-[#60c3ad]">{e.start} - {e.end}</span>
+                          <span>
+                            <span className="font-semibold text-gray-900 dark:text-gray-100">{vrsta}</span>
+                            {vrstaINapomena.slice(vrsta.length)}
+                          </span>
+                        </p>
                         <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{e.subject}</p>
-                        {v !== '2' && <p className="text-xs text-gray-700 dark:text-gray-300">{vrstaINapomena}</p>}
                         {e.rooms.length > 0 && (
-                          <p className={`text-xs text-pretty text-gray-500 dark:text-gray-400 ${v === '2' ? '' : 'mt-0.5'}`}>{spisakSala(e.rooms)}</p>
+                          <p className="text-xs text-pretty text-gray-500 dark:text-gray-400">{spisakSala(e.rooms)}</p>
                         )}
                       </div>
                       <button

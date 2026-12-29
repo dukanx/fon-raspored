@@ -9,6 +9,7 @@ const [god, rok, pre] = await Promise.all(['3god-zimski.json', 'rokovi.json', 'r
 // da dan bude što teži (smene, dug naziv, sale na preskok i 12 sala).
 const pun = q.get('p') === 'pun'
 const moji = q.get('i') === 'raspored' ? [...new Set(god.entries.filter(e => e.groups.includes(G)).map(e => e.subject))] : pun ? ['Programiranje 1 (NA)', 'Inteligentni sistemi', 'Elektronsko poslovanje (NA)', 'Menadžment proizvodnje i pružanja usluga', 'Modelovanje poslovnih procesa'] : ['Baze podataka 2', 'Internet tehnologije', 'Modelovanje poslovnih procesa', 'Napredna analiza podataka', 'Osnove kvaliteta', 'Teorija odlučivanja']
+if (q.get('predmeti')) moji.splice(0, moji.length, ...q.get('predmeti').split('|'))
 const L = (k, v) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v))
 localStorage.clear(); sessionStorage.clear()
 for (const [k, v] of Object.entries({ group: G, year: '3', program: 'Informacioni sistemi i tehnologije', lastName: 'Petrović', semester: god.semester })) {
@@ -26,12 +27,12 @@ const adresa = i => i === 'raspored' ? '/raspored' : `/rokovi?dan=${dan}&v=${i}`
 if (q.get('i') === 'lista') localStorage.setItem('fon_rokovi_prikaz', '"list"')
 // slika=a,b: samo kartice dana, uvećane, jedna do druge (za sliku u poređenju).
 if (q.get('slika')) {
-  const Z = +(q.get('z') || 1.8)
+  const Z = +(q.get('z') || 1.8), W = +(q.get('w') || 390), Y = +(q.get('y') || 0)
   document.body.style.cssText = 'display:block;background:#e6edf2;height:100vh;overflow:hidden'
   const okviri = q.get('slika').split(',').map((i, n) => {
     const f = document.createElement('iframe')
-    f.width = 390; f.height = 1900; f.src = adresa(i)
-    f.style.cssText = `position:absolute;left:${n * 390 * Z}px;top:0;transform-origin:0 0;transform:scale(${Z})`
+    f.width = W; f.height = 1900; f.src = adresa(i)
+    f.style.cssText = `position:absolute;left:${n * W * Z}px;top:0;transform-origin:0 0;transform:scale(${Z})`
     document.body.append(f)
     return f
   })
@@ -39,14 +40,17 @@ if (q.get('slika')) {
     await new Promise(r => setTimeout(r, 400))
     for (const f of okviri) {
       const k = [...f.contentDocument.querySelectorAll('h4')].find(x => /\d\. (jan|feb)/.test(x.textContent))?.closest('.liquid-glass')
-      if (k) f.style.top = `${10 - k.getBoundingClientRect().top * Z}px`
+      // y: od zaglavlja meseca naniže, umesto od kartice
+      const m = f.contentDocument.querySelector('h3.capitalize')
+      if (q.get('y') && m) f.style.top = `${10 - (m.getBoundingClientRect().top - 14 + Y) * Z}px`
+      else if (k) f.style.top = `${10 - k.getBoundingClientRect().top * Z}px`
       const nav = f.contentDocument.querySelector('nav')
       if (nav) nav.style.display = 'none'
     }
   }
 }
 if (screen.width < 600 && !q.get('w')) { location.replace(adresa(q.get('i') || '1')); await new Promise(() => {}) }
-for (const i of q.get('i') ? [q.get('i')] : ['1', '2', '3']) {
+for (const i of q.get('i') ? [q.get('i')] : ['1']) {
   const f = document.createElement('iframe')
   f.width = q.get('w') || 390; f.height = q.get('h') || 960; f.src = adresa(i)
   document.body.append(f)
