@@ -130,13 +130,14 @@ export default function IzmenaBaner({
           grupe.length > 1 ? 'space-y-6 lg:grid lg:grid-cols-2 lg:gap-x-10 lg:space-y-0' : ''}`}>
           {grupe.map((g, i) => <Spisak key={i} grupa={g} saNaslovima={saNaslovima} />)}
         </div>
-        <div className="border-t border-[#024c7d]/10 px-5 py-4 dark:border-white/10">
-          {napomena && <p className="mb-3 text-xs text-gray-500 dark:text-gray-400">{napomena}</p>}
+        <div className={`border-t border-[#024c7d]/10 px-5 py-4 dark:border-white/10 ${
+          grupe.length > 1 ? 'lg:flex lg:items-center lg:justify-between lg:gap-6' : ''}`}>
+          {napomena && <p className={`mb-3 text-xs text-gray-500 dark:text-gray-400 ${grupe.length > 1 ? 'lg:mb-0' : ''}`}>{napomena}</p>}
           {children}
           <button
             onClick={() => { setOtvoren(false); onZatvori() }}
-            className="w-full rounded-xl bg-[#024c7d] py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#013d6a]
-                       dark:bg-[#60c3ad] dark:text-[#024c7d] dark:hover:bg-[#4db3a0]"
+            className={`w-full rounded-xl bg-[#024c7d] px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#013d6a]
+              dark:bg-[#60c3ad] dark:text-[#024c7d] dark:hover:bg-[#4db3a0] ${grupe.length > 1 ? 'lg:w-auto' : ''}`}
           >
             Skloni obaveštenje
           </button>
