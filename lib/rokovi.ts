@@ -19,11 +19,12 @@ export const FILTER_NAZIV: Record<Filter, string> = {
   kolokvijumi: 'Kolokvijumi',
 }
 
-// Boje po predmetu: podloga, tekst, traka, pa isto za tamnu temu.
+// Boje po predmetu: podloga, tekst, traka, pa isto za tamnu temu. Žuta ima i
+// jaču podlogu za kalendar, jer su dani ispitnog roka iste te bledo žute.
 export const COLORS = [
   { bg: '#d6f0ec', text: '#1a5e52', bar: '#60c3ad', darkBg: '#0f3530', darkText: '#8ed8ca' },
   { bg: '#cce0f0', text: '#012f4e', bar: '#024c7d', darkBg: '#051e30', darkText: '#7ab5d8' },
-  { bg: '#fff4d6', text: '#7a5a00', bar: '#ffcd67', darkBg: '#3d3200', darkText: '#ffd97a' },
+  { bg: '#fff4d6', text: '#7a5a00', bar: '#ffcd67', darkBg: '#3d3200', darkText: '#ffd97a', bgDan: '#ffdf91', darkBgDan: '#5f4d00' },
   { bg: '#e8e7f5', text: '#44408a', bar: '#9a95c9', darkBg: '#1e1b3d', darkText: '#b8b4e0' },
   { bg: '#fde6e5', text: '#892d2a', bar: '#f48580', darkBg: '#3d1512', darkText: '#f4a09c' },
   { bg: '#f0d9ec', text: '#7a2e5a', bar: '#d264a7', darkBg: '#3d1a30', darkText: '#e8a8d0' },

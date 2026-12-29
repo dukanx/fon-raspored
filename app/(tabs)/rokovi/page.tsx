@@ -699,21 +699,24 @@ export default function RokoviPage() {
                     )}
                     {hasEvents && (
                       <div className="-mx-0.5 mt-0.5 flex flex-col gap-px sm:mx-0">
-                        {dayEntries.slice(0, 3).map((e, i) => (
+                        {dayEntries.slice(0, 3).map((e, i) => {
+                          const c = COLORS[colorMap[e.subject]]
+                          return (
                           <div
                             key={i}
                             title={[e.subject, opisVrste(e).toLowerCase()].filter(Boolean).join(', ')}
                             className="flex items-baseline justify-between gap-0.5 overflow-hidden rounded-sm px-0.5 text-[10px] leading-tight"
                             style={isDark
-                              ? { background: COLORS[colorMap[e.subject]].darkBg, color: COLORS[colorMap[e.subject]].darkText }
-                              : { background: COLORS[colorMap[e.subject]].bg, color: COLORS[colorMap[e.subject]].text }}
+                              ? { background: c.darkBgDan ?? c.darkBg, color: c.darkText }
+                              : { background: c.bgDan ?? c.bg, color: c.text }}
                           >
                             {/* Oznaka duža od tri slova je sitnija, da na telefonu stane cela pored slova. */}
                             <span aria-hidden="true" className={`overflow-hidden font-medium whitespace-nowrap ${(oznake[e.subject]?.length ?? 0) > 3 ? 'text-[9px] tracking-tighter sm:text-[10px] sm:tracking-normal' : ''}`}>{oznake[e.subject] ?? e.subject}</span>
-                            {slovoVrste(e) && <span aria-hidden="true" className="shrink-0 text-[7px] font-medium">{slovoVrste(e)}</span>}
+                            {slovoVrste(e) && <span aria-hidden="true" className="shrink-0 text-[6px] font-medium">{slovoVrste(e)}</span>}
                             <span className="sr-only">{[e.subject, opisVrste(e).toLowerCase()].filter(Boolean).join(', ')}</span>
                           </div>
-                        ))}
+                          )
+                        })}
                         {dayEntries.length > 3 && (
                           <span className="text-[10px] text-gray-400 dark:text-gray-500 px-0.5">+{dayEntries.length - 3}</span>
                         )}
@@ -761,8 +764,8 @@ export default function RokoviPage() {
               {terminiDana.map(e => {
                 const c = COLORS[colorMap[e.subject]]
                 const isCustom = 'custom' in e && e.custom
-                // "Pismeni" i "Usmeni" su malo jači od ostatka reda, ali tiši od naziva predmeta.
-                const vrsta = opisVrste(e).split(' ')[0]
+                // Podebljano je samo početno P ili U, isto slovo kao u kalendaru.
+                const slovo = slovoVrste(e)
                 const vrstaINapomena = [opisVrste(e), e.note].filter(Boolean).join(', ')
                 return (
                   <SklopiviRed key={kljucTermina(e)}>
@@ -771,10 +774,11 @@ export default function RokoviPage() {
                       <div className="min-w-0 flex-1">
                         <p className="flex flex-wrap gap-x-3 text-xs text-gray-500 dark:text-gray-400">
                           <span className="font-medium whitespace-nowrap tabular-nums text-[#024c7d] dark:text-[#60c3ad]">{e.start} - {e.end}</span>
-                          <span>
-                            <span className="font-medium text-gray-700 dark:text-gray-300">{vrsta}</span>
-                            {vrstaINapomena.slice(vrsta.length)}
+                          <span aria-hidden="true">
+                            {slovo && <span className="font-bold text-gray-900 dark:text-gray-100">{slovo}</span>}
+                            {vrstaINapomena.slice(slovo.length)}
                           </span>
+                          <span className="sr-only">{vrstaINapomena}</span>
                         </p>
                         <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{e.subject}</p>
                         {e.rooms.length > 0 && (
