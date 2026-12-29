@@ -6,7 +6,7 @@ import { useInstalacija } from '@/lib/install'
 import { zapamtiPonudu, type Ponuda } from '@/lib/ponudaNotifikacija'
 import { zabeleziRadnju } from '@/lib/statistikaEkrana'
 import type { TourFeature, TourSlide } from './AppTour'
-import { IconAddToHome, IconBell, IconCalendar, IconClock, IconExternal, IconIzvoz, IconList, IconWeek } from './Ikone'
+import { IconAddToHome, IconBell, IconCalendar, IconClock, IconExternal, IconList, IconPodeliIPhone, IconWeek } from './Ikone'
 
 const RAZLOZI: TourFeature[] = [
   { icon: IconClock, title: 'Prijava ispita', desc: 'Podsetnik prvog i poslednjeg dana prijave.' },
@@ -22,7 +22,7 @@ function koraci(ios: boolean, ugradjen: boolean): TourFeature[] {
     : { icon: IconExternal, title: 'Otvori u browseru', desc: 'Odavde ne može da se doda. Dodirni ⋮, pa „Otvori u browseru“.' }
   const dodaj: TourFeature[] = ios
     ? [
-        { icon: IconIzvoz, title: 'Dodirni „Podeli“', desc: 'Kvadrat sa strelicom. Ako ga ne vidiš, prvo dodirni ⋯.' },
+        { icon: IconPodeliIPhone, title: 'Dodirni „Podeli“', desc: 'Kvadrat sa strelicom nagore. Ako ga ne vidiš, prvo dodirni ⋯.' },
         { icon: IconAddToHome, title: 'Izaberi „Na početni ekran“', desc: 'Na engleskom „Add to Home Screen“.' },
       ]
     : [
