@@ -223,7 +223,13 @@ describe('sazetakIzmena', () => {
     [[...r('dan', 12), ...r('isti', 4, ['vreme'])], '12 termina je pomereno na drugi dan, a 4 imaju samo drugo vreme.'],
     [r('isti', 1, ['sala']), '1 termin ima samo drugu salu.'],
     [[...r('isti', 2, ['sala']), ...r('isti', 3, ['vreme'])], '5 termina ima samo drugo vreme ili salu.'],
-    [[...r('dan', 2), ...r('novo', 1), ...r('nema', 1)], '2 termina su pomerena na drugi dan, 1 je nov, a 1 više nema.'],
+    [[...r('dan', 2), ...r('novo', 1), ...r('nema', 1)], '2 termina su pomerena na drugi dan, 1 je nov, a 1 je izbačen.'],
+    [r('nema', 1), '1 termin je izbačen.'],
+    [r('nema', 3), '3 termina su izbačena.'],
+    [r('nema', 5), '5 termina je izbačeno.'],
+    [r('nema', 21), '21 termin je izbačen.'],
+    [r('novo', 2), '2 termina su nova.'],
+    [[...r('dan', 21), ...r('isti', 5, ['vreme'])], '21 termin je pomeren na drugi dan, a 5 ima samo drugo vreme.'],
   ] as [RedIzmene[], string][])('%#', (redovi, ocekivano) => {
     expect(sazetakIzmena(redovi)).toBe(ocekivano)
   })

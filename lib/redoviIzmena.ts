@@ -280,7 +280,7 @@ export function sekcijeIzmena(redovi: RedIzmene[]): SekcijaIzmena[] {
   const naslov = (vrsta: VrstaReda, r: RedIzmene[]) => ({
     dan: 'Pomereno na drugi dan',
     novo: 'Novi termini',
-    nema: 'Više ih nema',
+    nema: 'Izbačeni termini',
     isti: `Isti dan, ${staSeMenja(r, 0)}`,
   })[vrsta]
   return RED_SEKCIJA
@@ -305,7 +305,7 @@ export function sazetakIzmena(redovi: RedIzmene[]): string {
     switch (vrsta) {
       case 'dan': return uzBroj(n, 'termin je pomeren', 'termina su pomerena', 'termina je pomereno') + ' na drugi dan'
       case 'novo': return uzBroj(n, 'termin je nov', 'termina su nova', 'termina je novo')
-      case 'nema': return `${n} termina više nema`
+      case 'nema': return uzBroj(n, 'termin je izbačen', 'termina su izbačena', 'termina je izbačeno')
       case 'isti': return `${uzBroj(n, 'termin ima', 'termina imaju', 'termina ima')} samo ${staSeMenja(r, 1)}`
     }
   })

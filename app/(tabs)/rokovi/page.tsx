@@ -933,7 +933,7 @@ export default function RokoviPage() {
           <IzmenaBaner
             naslov={naslovIzmeneRokova(promeneRokova)}
             grupe={poRoku(promeneRokova).map(g => ({ naslov: g.rok, redovi: redoviRokova(g.promene) }))}
-            napomena="Sale i smene pišu uz svaki ispit, u listi i u kalendaru."
+            azurirano="Lista i kalendar su već ažurirani."
             onZatvori={zatvoriIzmene}
           />
         </Expand>
