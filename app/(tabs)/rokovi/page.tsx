@@ -407,6 +407,9 @@ export default function RokoviPage() {
       if (!map[e.date]) map[e.date] = []
       map[e.date].push(e)
     }
+    // Po početku: u podacima je dan poređan po predmetu, pa bi ispit od 9
+    // stajao ispod onog od 15.
+    Object.values(map).forEach(dan => dan.sort(poDatumu))
     return map
   }, [allFilteredEntries])
 
