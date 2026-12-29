@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { danasBg } from './date'
-import { ponudaSad, preskocioPonudu, RAZMACI_DANA, trakaSme, vremeJe, vrstaPonude, type StanjePonude } from './ponudaNotifikacija'
+import { ponudaSad, preskocioPonudu, trakaSme, vremeJe, vrstaPonude, type StanjePonude } from './ponudaNotifikacija'
 
 const nikad: StanjePonude = { puta: 0, kad: null }
 
@@ -10,22 +10,19 @@ describe('vremeJe', () => {
     expect(vremeJe(nikad, '2026-12-29', 'rokovi', false)).toBe(true)
   })
 
-  it('posle "kasnije" samo na Rokovima, i tek kad prođe razmak', () => {
+  it('posle "kasnije" jedan podsetnik, na Rokovima posle 7 dana', () => {
     const s = { puta: 1, kad: '2026-12-29' }
-    expect(vremeJe(s, '2026-12-31', 'rokovi', false)).toBe(false)
-    expect(vremeJe(s, '2027-01-01', 'rokovi', false)).toBe(true)
-    expect(vremeJe(s, '2027-01-01', 'raspored', false)).toBe(false)
-    expect(vremeJe({ puta: 2, kad: '2027-01-01' }, '2027-01-07', 'rokovi', false)).toBe(false)
-    expect(vremeJe({ puta: 2, kad: '2027-01-01' }, '2027-01-08', 'rokovi', false)).toBe(true)
+    expect(vremeJe(s, '2027-01-04', 'rokovi', false)).toBe(false)
+    expect(vremeJe(s, '2027-01-05', 'rokovi', false)).toBe(true)
+    expect(vremeJe(s, '2027-01-05', 'raspored', false)).toBe(false)
   })
 
-  it('najviše četiri puta', () => {
-    expect(vremeJe({ puta: RAZMACI_DANA.length, kad: '2026-01-01' }, '2026-12-29', 'rokovi', false)).toBe(true)
-    expect(vremeJe({ puta: RAZMACI_DANA.length + 1, kad: '2026-01-01' }, '2026-12-29', 'rokovi', false)).toBe(false)
+  it('posle podsetnika više ne pita', () => {
+    expect(vremeJe({ puta: 2, kad: '2026-01-01' }, '2026-12-29', 'rokovi', false)).toBe(false)
   })
 
   it('tek instalirana aplikacija pita odmah, ali jednom', () => {
-    const s = { puta: 4, kad: '2026-12-29' }
+    const s = { puta: 2, kad: '2026-12-29' }
     expect(vremeJe(s, '2026-12-29', 'raspored', true)).toBe(true)
     expect(vremeJe({ ...s, uAplikaciji: true }, '2026-12-29', 'raspored', true)).toBe(false)
   })

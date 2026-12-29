@@ -17,7 +17,7 @@
 // (app/(tabs)/raspored), ne kao dodatni prozor, i tog dana ništa više. Zaseban
 // prozor (NotificationIntro) dobije instalirana aplikacija kad je tur već prošao,
 // a telefon u browseru samo dok je traka za instalaciju zatvorena, jer ona nudi
-// isto. Ko odloži, vidi ga ponovo na Rokovima, gde notifikacije imaju najviše smisla.
+// isto. Ko odloži, vidi ga još jednom na Rokovima, gde notifikacije imaju najviše smisla.
 
 import { app, byGroup } from './storage'
 import { danasBg } from './date'
@@ -41,9 +41,9 @@ export type StanjePonude = {
   iskljucio?: boolean
 }
 
-// Koliko dana posle prve, druge i treće ponude ide sledeća. Posle četvrte više
-// ne pitamo; red „Notifikacije“ u Izmeni ostaje.
-export const RAZMACI_DANA = [3, 7, 14]
+// Koliko dana posle prve ponude ide podsetnik. Samo jedan, pa više ne pitamo;
+// red „Notifikacije“ u Izmeni ostaje.
+export const PODSETNIK_DANA = 7
 
 const danaIzmedju = (od: string, do_: string) => Math.round((Date.parse(do_) - Date.parse(od)) / 86_400_000)
 
@@ -53,8 +53,8 @@ export function vremeJe(s: StanjePonude, danas: string, ekran: EkranPonude, inst
   if (s.puta === 0 || !s.kad) return true
   // Tek je instalirao aplikaciju: prvo otvaranje je najbolji trenutak.
   if (instalirana && !s.uAplikaciji) return true
-  if (s.puta > RAZMACI_DANA.length || ekran !== 'rokovi') return false
-  return danaIzmedju(s.kad, danas) >= RAZMACI_DANA[s.puta - 1]
+  if (s.puta > 1 || ekran !== 'rokovi') return false
+  return danaIzmedju(s.kad, danas) >= PODSETNIK_DANA
 }
 
 export function vrstaPonude(u: { telefon: boolean; instalirana: boolean; podrzava: boolean; dozvola: NotificationPermission }): Ponuda | null {
