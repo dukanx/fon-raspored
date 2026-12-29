@@ -32,6 +32,16 @@ describe('izveštaj koraka', () => {
     expect(izvestajKoraka({ '2026-01-02': { novi: '5', 'korak:dodir': '3' } })).toContain('Malo podataka')
   })
 
+  it('strana dobije isti najgori korak i upozorenje kao izveštaj', () => {
+    expect(zbirKoraka(poDanu)).toMatchObject({ od: '2026-01-02', najgori: 'predmeti', malo: false, nisuDodirnuli: 90 })
+    expect(zbirKoraka({ '2026-01-02': { novi: '2', 'korak:dodir': '3' } })).toMatchObject({ najgori: 'godina', malo: true, nisuDodirnuli: 0 })
+  })
+
+  it('ko je krenuo pre perioda ne pravi udeo preko 100%', () => {
+    const z = zbirKoraka({ '2026-01-05': { novi: '1', 'korak:dodir': '2', 'korak:godina': '2', 'korak:podaci': '3', 'korak:predmeti': '5', 'korak:gotovo': '4' } })
+    expect(z?.koraci.map(k => [k.n, k.otpalo])).toEqual([[5, 0], [5, 0], [5, 0], [5, 0], [4, 1]])
+  })
+
   it('bez koraka ne piše ništa', () => {
     expect(izvestajKoraka({ '2026-01-01': { novi: '3' }, '2026-01-02': null })).toBe('')
     expect(zbirKoraka({})).toBeNull()

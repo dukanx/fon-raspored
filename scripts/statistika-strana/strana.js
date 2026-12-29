@@ -213,6 +213,41 @@ function celinaIzbor(dani, d) {
     }) : null)
 }
 
+function celinaKoraci(k) {
+  const naslov = 'Gde novi odustanu'
+  const koga = p('Broje se samo telefoni koji su prvi put ušli od kad se koraci beleže, svaki najviše jednom po koraku.')
+  if (!k) return celina(naslov, koga, prazno('U ovom periodu još nema zabeleženih koraka.'))
+  const { koraci, malo } = k
+  const pocetak = koraci[0].n
+  const i = koraci.findIndex(x => x.korak === k.najgori)
+  const saLinka = k.link + k.linkSaPocetne
+  const usput = [['Prezime nije dalo grupu', k.bezGrupe], ['Prezime daje više grupa', k.viseGrupa]].filter(([, x]) => x.n)
+  // Udeli i najgori korak se pišu tek kad ima dovoljno telefona da nešto znače.
+  return celina(naslov,
+    [
+      malo
+        ? glavno(broj(pocetak), `novih je dodirnulo početnu od ${datum(k.od)}`)
+        : i > 0 ? glavno(broj(koraci[i].otpalo), `stane između „${koraci[i - 1].naziv}“ i „${koraci[i].naziv}“, najviše od svih koraka`) : null,
+      malo ? p(`Još je rano za zaključak. Udeli će se pojaviti kad ih bude oko ${k.dovoljno}.`) : null,
+      koga,
+      k.nisuDodirnuli ? p(`Početnu nije ni dodirnulo ${broj(k.nisuDodirnuli)} od ${broj(k.novi)} novih. To su botovi i oni koji su samo pogledali.`) : null,
+      saLinka ? p(`Tuđ podeljen raspored uzelo je ${broj(saLinka)}. Oni nisu u koracima.`) : null,
+    ],
+    legenda([['Stigli dovde', 'var(--plava)'], ['Stali pre ovog koraka', 'var(--osa)']]),
+    el('table', { class: 'koraci' },
+      el('thead', {}, el('tr', {}, el('th', {}, `Od ${datum(k.od)}`), el('th', {}), el('th', { class: 'broj' }, 'Stiglo'), el('th', { class: 'broj' }, 'Stalo pre toga'))),
+      el('tbody', {}, koraci.map((x, j) => el('tr', { class: !malo && j === i ? 'najgori' : null },
+        el('th', { scope: 'row' }, x.naziv),
+        el('td', {}, el('div', { class: 'levak' },
+          x.n ? el('i', { stil: { '--v': String(x.n / pocetak), '--boja': 'var(--plava)' } }) : null,
+          x.otpalo ? el('i', { stil: { '--v': String(x.otpalo / pocetak), '--boja': 'var(--osa)' } }) : null)),
+        el('td', { class: 'broj' }, broj(x.n), malo ? null : el('small', {}, udeo(x.n, pocetak))),
+        el('td', { class: 'broj' }, j ? [broj(x.otpalo), malo ? null : el('small', {}, udeo(x.otpalo, koraci[j - 1].n))] : null))))),
+    usput.length ? el('table', { class: 'uzo' },
+      el('thead', {}, el('tr', {}, el('th', {}, 'Traženje grupe po prezimenu'), el('th', { class: 'broj' }, 'Telefona'), el('th', { class: 'broj' }, 'Ipak stiglo do predmeta'))),
+      el('tbody', {}, usput.map(([ime, x]) => el('tr', {}, el('th', { scope: 'row' }, ime), el('td', { class: 'broj' }, broj(x.n)), el('td', { class: 'broj' }, broj(x.prosli)))))) : null)
+}
+
 function celinaEkrani({ posete, ekrani, radnje }) {
   if (!ekrani.length && !radnje.length) return celina('Ekrani', null, prazno('U ovom periodu nema podataka o ekranima.'))
   const sekundi = zbir(ekrani.map(e => e.sekunde))
@@ -373,6 +408,7 @@ function nacrtaj(d) {
   const dani = od < 0 ? [] : d.dani.slice(od)
   sadrzaj.replaceChildren(...[
     ...(dani.length ? [celinaDani(dani, d, sat), celinaIzbor(dani, d)] : [celina('Telefoni po danu', null, prazno('U ovom periodu nema nijednog upisa.'))]),
+    celinaKoraci(d.koraci),
     celinaEkrani(d.ekrani),
     celinaPovratak(d),
     celinaGodine(d),

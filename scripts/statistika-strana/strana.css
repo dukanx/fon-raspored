@@ -111,6 +111,16 @@ th:last-child, td:last-child { padding-right: 0; }
 .ekrani th:first-child { width: 27%; }
 .ekrani .t { width: 29%; }
 
+/* Koraci: puni deo su stigli, sivi oni koji su stali od prethodnog koraka. */
+.koraci th:first-child { width: 30%; }
+.koraci thead th:nth-child(2) { width: 40%; }
+.koraci .broj { white-space: nowrap; }
+.koraci .broj small { display: inline-block; min-width: 46px; font-size: 16px; color: var(--tekst-2); }
+.koraci .najgori td:last-child, .koraci .najgori td:last-child small { color: var(--tekst); font-weight: 600; }
+.levak { display: flex; gap: 2px; height: 18px; }
+.levak i { width: calc(var(--v) * 100%); min-width: 2px; background: var(--boja); }
+.levak i:last-child { border-radius: 0 4px 4px 0; }
+
 /* Druga kolona je traka, treća broj uređaja. */
 .predmeti th:first-child { width: 44%; }
 .predmeti td:last-child { width: 70px; }
@@ -161,7 +171,7 @@ details table { margin-top: 16px; }
   section { grid-template-columns: minmax(0, 1fr); padding: 32px 0; }
   .crtez { overflow-x: auto; }
   .godine, .smer { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .ekrani { min-width: 620px; }
+  .ekrani, .koraci { min-width: 620px; }
   .grupe { grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); }
   .uredjaji { min-width: 520px; }
 }

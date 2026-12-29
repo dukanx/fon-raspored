@@ -11,7 +11,7 @@
 // Samo čita, ništa ne menja.
 import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
-import { izvestajKoraka } from './koraci.mjs'
+import { izvestajKoraka, zbirKoraka } from './koraci.mjs'
 
 const SUBS_KEY = 'push:subs'
 
@@ -390,6 +390,8 @@ export function zaStranu({ poDanu, dodatniDani, daniNedelje, pretplate, programi
       izabraoPrvogDana: broj(h, 'izabrao_prvi_dan'),
       notifikacije: broj(h, 'notifikacije'),
     })),
+    // null dok nema nijednog koraka.
+    koraci: zbirKoraka(poDanu),
     povratak: zbirPovratka(poDanu, dodatniDani, danas),
     ekrani: zbirEkrana(poDanu),
     godine: zbirGodina({ ...daniNedelje, ...poDanu }),
