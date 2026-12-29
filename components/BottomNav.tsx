@@ -14,6 +14,10 @@ export default function BottomNav() {
   const router = useRouter()
   const [isCompact, setIsCompact] = useState(false)
   const lastScrollY = useRef(0)
+  // Samo proba: /proba?sporo=8 uspori i donji meni.
+  const [sporo, setSporo] = useState(1)
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { setSporo(Number(sessionStorage.getItem('proba_sporo')) || 1) }, [])
 
   useEffect(() => {
     lastScrollY.current = window.scrollY
@@ -79,6 +83,7 @@ export default function BottomNav() {
       {/* Pilula ide i preko razmaka do kruga, pa su traka i krug u istom Staklu. */}
       <Staklo
         className={raspored}
+        usporenje={sporo}
         izabran={izabran}
         onIzbor={i => idi(STAVKE[i].href)}
         podlogaKlasa={`transition-colors duration-300 ${pathname === IZMENA.href ? 'bg-[#024c7d]/20 dark:bg-[#60c3ad]/25' : 'bg-[#024c7d]/10 dark:bg-[#60c3ad]/15'}`}

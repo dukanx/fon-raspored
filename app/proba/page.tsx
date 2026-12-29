@@ -55,6 +55,7 @@ export default function Proba() {
     const s = Number(q.get('sporo'))
     // eslint-disable-next-line react-hooks/set-state-in-effect -- adresa se čita tek u pregledaču
     if (s >= 1) setSporo(s)
+    sessionStorage.setItem('proba_sporo', String(s || 1))
   }, [])
 
   // Pravi Raspored sa ovim prekidačem; grupa za primer ako nijedna nije izabrana.
@@ -74,7 +75,7 @@ export default function Proba() {
   return (
     <main className="mx-auto w-full max-w-md px-5 py-10">
       <h1 className="text-2xl font-semibold">Stakleni prekidač</h1>
-      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Dodirni drugo dugme, ili uhvati belu pilulu i prevuci je.</p>
+      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Dodirni drugo dugme, ili uhvati pilulu i prevuci je. Donji meni i Rokovi su iza dugmeta „Probaj u Rasporedu“.</p>
 
       <h2 className="mb-2 mt-10 text-sm text-gray-500 dark:text-gray-400">Sadašnji</h2>
       <Sadasnji view={sadasnji} onIzbor={setSadasnji} />
