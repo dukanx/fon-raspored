@@ -28,6 +28,12 @@ const POMAK_ZA_PREVLACENJE = 6 // do ovoliko px je i dalje običan dodir
 
 const ogranici = (n: number, od: number, do_: number) => Math.min(do_, Math.max(od, n))
 
+// Preko kraja trake pilula popušta sve teže i nikad ne ode dalje od `najvise`.
+function popusti(x: number, dugmad: Mera[], najvise: number): number {
+  const u = ogranici(x, dugmad[0].sredina, dugmad[dugmad.length - 1].sredina)
+  return u + ((x - u) * najvise) / (najvise + Math.abs(x - u))
+}
+
 const dugmeKlasa = 'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium'
 const IZABRANO = 'text-[#024c7d] dark:text-[#60c3ad]'
 const OBICNO = 'text-gray-500 dark:text-gray-400'
@@ -87,7 +93,7 @@ export default function StakleniPrekidac<T extends string>({ opcije, vrednost, o
   const digni = () => { if (!bezPokreta) animate(dizanje, 1, opruga(700, 42)) }
   const spusti = () => { animate(dizanje, 0, bezPokreta ? { duration: 0 } : opruga(420, 21)) }
 
-  function idiNa(i: number) {
+  function idiNa(i: number, pocetnaBrzina?: number) {
     const m = mere?.dugmad[i]
     if (!m) return
     cilj.current = m.sredina
@@ -99,7 +105,7 @@ export default function StakleniPrekidac<T extends string>({ opcije, vrednost, o
     if (Math.abs(sredina.get() - m.sredina) > 1) digni()
     else if (!drzi.current) spusti()
     // Opruga kreće od trenutnog mesta i brzine, pa se prst i pokret nastavljaju.
-    animate(sredina, m.sredina, opruga(360, 31))
+    animate(sredina, m.sredina, { ...opruga(360, 31), ...(pocetnaBrzina !== undefined && { velocity: pocetnaBrzina }) })
     animate(sirina, m.sirina, opruga(360, 34))
   }
 
@@ -146,9 +152,9 @@ export default function StakleniPrekidac<T extends string>({ opcije, vrednost, o
 
   useEffect(() => () => { drzi.current = false }, [])
 
-  function izaberi(i: number) {
+  function izaberi(i: number, pocetnaBrzina?: number) {
     // Pokret kreće odmah, ne čeka da se strana ispod prekidača iscrta.
-    idiNa(i)
+    idiNa(i, pocetnaBrzina)
     if (i !== izabran) onIzbor(opcije[i].v)
   }
 
@@ -182,9 +188,7 @@ export default function StakleniPrekidac<T extends string>({ opcije, vrednost, o
     const x = e.clientX - e.currentTarget.getBoundingClientRect().left - 1 - d.odmak
     const prva = mere.dugmad[0], zadnja = mere.dugmad[mere.dugmad.length - 1]
     const u = ogranici(x, prva.sredina, zadnja.sredina)
-    // Preko kraja trake pilula popušta sve teže.
-    const preko = x - u
-    sredina.set(u + (preko * 14) / (14 + Math.abs(preko)))
+    sredina.set(popusti(x, mere.dugmad, 24))
     // Širina prelazi sa jednog dugmeta na drugo kako se pilula pomera.
     const j = Math.max(0, mere.dugmad.findLastIndex(m => m.sredina <= u))
     const a = mere.dugmad[j], b = mere.dugmad[j + 1] ?? a
@@ -200,12 +204,13 @@ export default function StakleniPrekidac<T extends string>({ opcije, vrednost, o
     drzi.current = false
     if (!d.vuce) { spusti(); return }
     // Trzaj prstom se računa: bira se dugme najbliže mestu gde bi pilula stala.
-    const stala = sredina.get() + ogranici(brzina.get(), -1500, 1500) * 0.06
+    const trzaj = brzina.get()
+    const stala = sredina.get() + ogranici(trzaj, -1500, 1500) * 0.06
     let najblize = 0
     mere.dugmad.forEach((m, i) => {
       if (Math.abs(m.sredina - stala) < Math.abs(mere.dugmad[najblize].sredina - stala)) najblize = i
     })
-    izaberi(najblize)
+    izaberi(najblize, ogranici(trzaj, -600, 600) / usporenje)
     // Klik koji pregledač pošalje posle prevlačenja stiže odmah; sledeći je pravi.
     setTimeout(() => { preskociKlik.current = false }, 0)
   }
@@ -213,7 +218,7 @@ export default function StakleniPrekidac<T extends string>({ opcije, vrednost, o
   /* ---------- Oblik iz sredine, dizanja i brzine ---------- */
 
   const oblik = () => {
-    const s = sredina.get(), osnovna = sirina.get(), d = dizanje.get()
+    const s = mere ? popusti(sredina.get(), mere.dugmad, 8) : 0, osnovna = sirina.get(), d = dizanje.get()
     const zalet = bezPokreta ? 0 : Math.min(1, Math.abs(brzina.get() * usporenje) / 900)
     const w = Math.max(0, osnovna + 16 * d + 14 * zalet)
     const h = (mere?.visina ?? 0) + 9 * d - 3 * zalet
