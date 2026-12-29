@@ -12,6 +12,7 @@
 //   - note()     -> localStorage, ključ sufiksovan predmetom
 import type { ScheduleEntry, RokEntry, CustomRokEntry, DodatTermin } from './types'
 import type { PomerenTermin } from './pomereniTermini'
+import type { StanjePonude } from './ponudaNotifikacija'
 
 type Kind = 'local' | 'session'
 
@@ -108,8 +109,11 @@ export const app = {
   // opsege prezimena; poruka se prikaže jednom na Rasporedu.
   groupMoved: json<{ from: string; to: string } | null>('local', 'fon_group_moved', null),
   subjectsHistory: json<Record<string, string[]>>('local', 'fon_subjects_history', {}),
-  // Prvi-put modal za notifikacije prikazan (upisuje se čim se pokaže, jednom).
+  // Ponuda za notifikacije je prikazana u instaliranoj aplikaciji. Od decembra
+  // 2026. se samo čita (stari zapisi), a novo stanje je u `ponudaNotif`.
   notifIntroSeen: flag('local', 'fon_notif_intro_seen'),
+  // Koliko puta su notifikacije ponuđene i kad poslednji put (v. lib/ponudaNotifikacija).
+  ponudaNotif: json<StanjePonude>('local', 'fon_ponuda_notif', { puta: 0, kad: null }),
   // Prvi-put tutorial (feature walkthrough) prikazan ili preskočen, jednom.
   tutorialSeen: flag('local', 'fon_tutorial_seen'),
   // Splash animacija logoa na telefonu je već prikazana (ide samo pri prvoj poseti).
@@ -149,7 +153,7 @@ export const app = {
   // da se baner prijave prikaže na dan kad rok osvane, a ne zauvek posle toga.
   rokFirstSeen: json<Record<string, string>>('local', 'fon_rok_first_seen', {}),
   // Šta je ovaj telefon već javio za brojanje posetilaca (v. lib/statistika).
-  statistika: json<{ prvi: string | null; poslednji: string | null; nedelja?: string | null; izabrao: boolean; notifikacije: boolean; godinaNedelja?: string | null }>(
+  statistika: json<{ prvi: string | null; poslednji: string | null; nedelja?: string | null; izabrao: boolean; notifikacije: boolean; godinaNedelja?: string | null; uredjajNedelja?: string | null; uredjajNotif?: boolean }>(
     'local', 'fon_statistika', { prvi: null, poslednji: null, izabrao: false, notifikacije: false }
   ),
   // Ekrani koje je ovaj telefon već javio danas, da se broji i koliko telefona

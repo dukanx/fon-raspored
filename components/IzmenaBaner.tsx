@@ -2,10 +2,9 @@
 
 import { useState } from 'react'
 import Modal from '@/components/Modal'
+import Obavestenje, { DUGME_X, OBAVESTENJE_DUGME } from '@/components/Obavestenje'
 import { IconClose, IconInfo } from '@/components/Ikone'
 import { sazetakIzmena, sekcijeIzmena, type RedIzmene } from '@/lib/redoviIzmena'
-
-const GLASS = 'liquid-glass'
 
 // Do ovoliko izmena staje u sam prozor; kad ih je više, spisak je u kartici na
 // dodir, da na telefonu ne odgura kalendar sa ekrana.
@@ -15,9 +14,6 @@ export interface GrupaIzmena {
   naslov?: string // "Januarski"; na Rasporedu nema grupa
   redovi: RedIzmene[]
 }
-
-const DUGME_X = `no-hover-lift flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors
-  hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200`
 
 function Red({ red }: { red: RedIzmene }) {
   const nema = red.vrsta === 'nema'
@@ -84,19 +80,17 @@ export default function IzmenaBaner({
   const saNaslovima = !odmah || sekcijeIzmena(redovi).length > 1
 
   return (
-    <div className={`anim-up mb-4 rounded-2xl py-3 pr-2 pl-4 ${GLASS}`}>
-      <div className="flex items-start gap-3">
-        <IconInfo className="mt-1.5 h-[18px] w-[18px] shrink-0 text-amber-500 dark:text-amber-400" />
-        <div className="min-w-0 flex-1 pt-1">
-          <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{naslov}</p>
-          <p className="mt-0.5 text-xs text-gray-600 dark:text-gray-300">{sazetakIzmena(redovi)}</p>
-          <p className="mt-0.5 text-xs font-medium text-gray-900 dark:text-gray-100">{azurirano}</p>
-        </div>
-        <button onClick={onZatvori} className={DUGME_X} aria-label="Skloni obaveštenje">
-          <IconClose className="h-4 w-4" />
-        </button>
-      </div>
-
+    <Obavestenje
+      Ikona={IconInfo}
+      naslov={naslov}
+      tekst={
+        <>
+          <p>{sazetakIzmena(redovi)}</p>
+          <p className="font-medium text-gray-900 dark:text-gray-100">{azurirano}</p>
+        </>
+      }
+      onZatvori={onZatvori}
+    >
       {odmah ? (
         <div className="mt-2 space-y-3 pr-2">
           {grupe.map((g, i) => <Spisak key={i} grupa={g} saNaslovima={saNaslovima} />)}
@@ -104,8 +98,7 @@ export default function IzmenaBaner({
       ) : (
         <button
           onClick={() => setOtvoren(true)}
-          className="mt-2 ml-[30px] rounded-lg bg-[#024c7d]/10 px-3 py-1.5 text-xs font-semibold text-[#024c7d] transition-colors
-                     hover:bg-[#024c7d]/15 dark:bg-[#60c3ad]/10 dark:text-[#60c3ad] dark:hover:bg-[#60c3ad]/15"
+          className={`mt-2 ml-[30px] ${OBAVESTENJE_DUGME}`}
         >
           Pogledaj šta je izmenjeno
         </button>
@@ -144,6 +137,6 @@ export default function IzmenaBaner({
           </button>
         </div>
       </Modal>
-    </div>
+    </Obavestenje>
   )
 }

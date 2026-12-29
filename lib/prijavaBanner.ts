@@ -30,6 +30,20 @@ export const POVOD_NASLOV: Record<PrijavaPovod, string> = {
   poslednji: 'Danas je poslednji dan prijave',
 }
 
+// "Februarski" je u podacima bez reči "rok"; kolokvijumi imaju pun naziv.
+export const nazivRoka = (r: { rok: string; tip: string }) =>
+  r.tip === 'ispit' && !/\brok\b/i.test(r.rok) ? `${r.rok} rok` : r.rok
+
+// ["28.01.2027.", "31.01.2027."] -> "od 28.01. do 31.01.2027."; godina se
+// ponavlja samo kad prijava prelazi iz jedne u drugu.
+export function opsegPrijave(datumi: string[]): string {
+  const prvi = datumi[0]
+  const poslednji = datumi[datumi.length - 1]
+  if (prvi === poslednji) return prvi
+  const godina = (d: string) => d.match(/\d{4}\.?$/)?.[0]
+  return `od ${godina(prvi) === godina(poslednji) ? prvi.replace(/\d{4}\.?$/, '') : prvi} do ${poslednji}`
+}
+
 // "25.06.2026." -> "2026-06-25". Radimo sa ISO stringovima jer je njihovo
 // poređenje nezavisno od vremenske zone, za razliku od new Date(...) nad
 // lokalnim datumima.
@@ -45,6 +59,11 @@ export function isoMinusDana(iso: string, dana: number): string {
   const dt = new Date(Date.UTC(y, m - 1, d))
   dt.setUTCDate(dt.getUTCDate() - dana)
   return dt.toISOString().split('T')[0]
+}
+
+export function prijavaPocela(prijavaDatumi: string[] | undefined, todayStr: string): boolean {
+  const pocetak = prijavaDatumi?.length ? srDatumUISO(prijavaDatumi[0]) : null
+  return pocetak !== null && todayStr >= pocetak
 }
 
 export function pickPrijavaPovod(opts: {

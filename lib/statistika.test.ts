@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { posetaZaDanas, izborPredmeta, ukljuceneNotifikacije, godinaZaNedelju, nedeljaOd, type StanjeStatistike } from './statistika'
+import { posetaZaDanas, izborPredmeta, ukljuceneNotifikacije, nedeljnaPrijava, nedeljaOd, type StanjeStatistike } from './statistika'
 import { danasBg } from './date'
 
 const prazno: StanjeStatistike = { prvi: null, poslednji: null, izabrao: false, notifikacije: false }
@@ -72,26 +72,34 @@ describe('izborPredmeta', () => {
 
 describe('ukljuceneNotifikacije', () => {
   it('jednom po telefonu', () => {
-    expect(ukljuceneNotifikacije(prazno)).toEqual({ dogadjaj: 'notifikacije' })
-    expect(ukljuceneNotifikacije({ ...prazno, notifikacije: true })).toBeNull()
+    expect(ukljuceneNotifikacije(prazno, '2026-12-22', 'android:web')).toEqual({ dogadjaj: 'notifikacije' })
+    expect(ukljuceneNotifikacije({ ...prazno, notifikacije: true }, '2026-12-22', 'android:web')).toBeNull()
+  })
+
+  it('telefon već javljen ove nedelje bez njih ispravlja nedeljni broj', () => {
+    const s = { ...prazno, uredjajNedelja: '2026-12-21', uredjajNotif: false }
+    expect(ukljuceneNotifikacije(s, '2026-12-22', 'ios:app')).toEqual({ dogadjaj: 'notifikacije', uredjaj: 'ios:app' })
+    // Sledeće nedelje se ionako javlja ponovo.
+    expect(ukljuceneNotifikacije(s, '2026-12-28', 'ios:app')).toEqual({ dogadjaj: 'notifikacije' })
   })
 })
 
-describe('godinaZaNedelju', () => {
-  it('jednom nedeljno po telefonu', () => {
-    expect(godinaZaNedelju(prazno, '2026-12-24', '3')).toEqual({ dogadjaj: 'godina', godina: '3' })
-    const s = { ...prazno, godinaNedelja: '2026-12-21' }
-    expect(godinaZaNedelju(s, '2026-12-27', '3')).toBeNull()
-    expect(godinaZaNedelju(s, '2026-12-28', '3')).toEqual({ dogadjaj: 'godina', godina: '3' })
+describe('nedeljnaPrijava', () => {
+  it('godina i uređaj zajedno, jednom nedeljno po telefonu', () => {
+    expect(nedeljnaPrijava(prazno, '2026-12-24', '3', 'android:app', true)).toEqual({ dogadjaj: 'godina', godina: '3', uredjaj: 'android:app:da' })
+    const s = { ...prazno, godinaNedelja: '2026-12-21', uredjajNedelja: '2026-12-21' }
+    expect(nedeljnaPrijava(s, '2026-12-27', '3', 'android:app', true)).toBeNull()
+    expect(nedeljnaPrijava(s, '2026-12-28', '3', 'ios:web', false)).toEqual({ dogadjaj: 'godina', godina: '3', uredjaj: 'ios:web:ne' })
   })
 
-  it('promena godine u istoj nedelji ne broji telefon dvaput', () => {
-    expect(godinaZaNedelju({ ...prazno, godinaNedelja: '2026-12-21' }, '2026-12-24', '4')).toBeNull()
+  it('godina već javljena pre nego što se uređaj brojao: ide samo uređaj', () => {
+    const s = { ...prazno, godinaNedelja: '2026-12-21' }
+    expect(nedeljnaPrijava(s, '2026-12-24', '4', 'racunar:web', false)).toEqual({ dogadjaj: 'godina', uredjaj: 'racunar:web:ne' })
   })
 
   it('bez izabrane ili sa čudnom godinom se ne javlja', () => {
-    expect(godinaZaNedelju(prazno, '2026-12-24', null)).toBeNull()
-    expect(godinaZaNedelju(prazno, '2026-12-24', '5')).toBeNull()
+    expect(nedeljnaPrijava(prazno, '2026-12-24', null, 'ios:web', false)).toBeNull()
+    expect(nedeljnaPrijava(prazno, '2026-12-24', '5', 'ios:web', false)).toBeNull()
   })
 })
 
@@ -105,7 +113,8 @@ describe('zabeleziIzbor posle posete', () => {
       removeItem: (k: string) => { mapa.delete(k) },
     }
     const poslato: unknown[] = []
-    vi.stubGlobal('window', { localStorage, sessionStorage: localStorage })
+    vi.stubGlobal('window', { localStorage, sessionStorage: localStorage, navigator: {}, matchMedia: () => ({ matches: false }) })
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Linux; Android 15)', maxTouchPoints: 5, platform: 'Linux armv8l' })
     vi.stubGlobal('fetch', async (_url: string, init: { body: string }) => {
       poslato.push(JSON.parse(init.body))
       await new Promise(r => setTimeout(r, 20)) // server odgovara sa zakašnjenjem
@@ -144,7 +153,7 @@ describe('zabeleziIzbor posle posete', () => {
     void st.zabeleziPosetu()
     await st.zabeleziIzbor()
     await st.zabeleziPosetu()
-    expect(poslato).toEqual([{ dogadjaj: 'vratio', kohorta: 'pre', prvaUNedelji: true }, { dogadjaj: 'godina', godina: '3' }])
+    expect(poslato).toEqual([{ dogadjaj: 'vratio', kohorta: 'pre', prvaUNedelji: true }, { dogadjaj: 'godina', godina: '3', uredjaj: 'android:web:ne' }])
     expect(JSON.parse(mapa.get('fon_statistika')!).godinaNedelja).toBe(nedeljaOd(danasBg()))
   })
 
@@ -174,7 +183,16 @@ describe('zabeleziIzbor posle posete', () => {
     await st.zabeleziPosetu()
     mapa.set('fon_saved_year', '1')
     await st.zabeleziIzbor()
-    expect(poslato).toEqual([{ dogadjaj: 'novi' }, { dogadjaj: 'izabrao', prviDan: true }, { dogadjaj: 'godina', godina: '1' }])
+    expect(poslato).toEqual([{ dogadjaj: 'novi' }, { dogadjaj: 'izabrao', prviDan: true }, { dogadjaj: 'godina', godina: '1', uredjaj: 'android:web:ne' }])
+  })
+
+  it('nov telefon koji posle izbora uključi notifikacije ispravi nedeljni broj', async () => {
+    const { poslato, mapa } = lazniTelefon({ fon_saved_year: '1' })
+    const st = await import('./statistika')
+    await st.zabeleziPosetu()
+    await st.zabeleziNotifikacije()
+    expect(poslato.at(-1)).toEqual({ dogadjaj: 'notifikacije', uredjaj: 'android:web' })
+    expect(JSON.parse(mapa.get('fon_statistika')!)).toMatchObject({ notifikacije: true, uredjajNotif: true })
   })
 
   it('godina koju server nije primio ostaje za sledeće otvaranje', async () => {

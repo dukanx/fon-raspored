@@ -204,6 +204,11 @@ export const IconCoffee = (p: IconProps) => (
   </svg>
 )
 
+// Znak za „Podeli“ kakav je na iPhone-u, da ga student prepozna u Safariju.
+export const IconPodeliIPhone = (p: IconProps) => (
+  <svg {...baseIcon(p)}><path d="M12 14.5V2.5M8.5 6 12 2.5 15.5 6" /><path d="M8.5 9.5H7a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7.5a2 2 0 0 0-2-2h-1.5" /></svg>
+)
+
 // Zaobljeni kvadrat sa plusom - iOS "Dodaj na početni ekran".
 export const IconAddToHome = (p: IconProps) => (
   <svg {...baseIcon(p)}><rect x="3" y="3" width="18" height="18" rx="5" /><path d="M12 8v8M8 12h8" /></svg>

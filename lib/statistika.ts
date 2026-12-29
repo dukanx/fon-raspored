@@ -2,10 +2,10 @@
 //
 // Brojanje bez naloga i bez ličnih podataka: koliko telefona prvi put otvori
 // aplikaciju, koliko njih izabere predmete (i da li već prvog dana), koliko se
-// vrati drugog dana, koliko uključi notifikacije i koliko ih je na kojoj godini
-// studija (jednom nedeljno po telefonu). Server (functions/api/stat.ts)
-// samo sabira brojeve po danu; ne dobija nikakav ID, pa se iz brojeva ne vidi ko
-// je ko. Šta je već javljeno pamti telefon (localStorage), kao grupu i predmete.
+// vrati drugog dana, koliko uključi notifikacije, i jednom nedeljno po telefonu
+// godinu studija, vrstu uređaja i da li su notifikacije uključene. Server
+// (functions/api/stat.ts) samo sabira brojeve po danu; ne dobija nikakav ID, pa
+// se iz brojeva ne vidi ko je ko. Šta je već javljeno pamti telefon (localStorage), kao grupu i predmete.
 //
 // Ograničenje: Safari na iPhone-u briše localStorage sajta posle oko 7 dana bez
 // posete (osim kad je aplikacija dodata na početni ekran). Takav telefon se pri
@@ -15,6 +15,7 @@
 
 import { app, saved } from './storage'
 import { danasBg } from './date'
+import { isAndroid, isIOS, isStandalone } from './uredjaj'
 
 export type Dogadjaj = 'novi' | 'vratio' | 'izabrao' | 'notifikacije' | 'godina'
 
@@ -29,11 +30,28 @@ export type StanjeStatistike = {
   notifikacije: boolean
   // Ponedeljak nedelje za koju je godina studija već javljena.
   godinaNedelja?: string | null
+  // Ponedeljak nedelje za koju je uređaj javljen, i da li je tada javljeno da su
+  // notifikacije uključene.
+  uredjajNedelja?: string | null
+  uredjajNotif?: boolean
 }
+
+// Vrsta uređaja i kako je aplikacija otvorena (na početnom ekranu ili u
+// browseru). Jedino što se o uređaju javlja; grublje je od onoga što svaki
+// browser ionako šalje uz zahtev.
+export type Uredjaj = `${'ios' | 'android' | 'racunar'}:${'app' | 'web'}`
 
 // prvaUNedelji: prvi povratak ovog telefona u tekućoj nedelji, da se po kohorti
 // broje telefoni po nedelji, a ne posete.
-export type Prijava = { dogadjaj: Dogadjaj; kohorta?: string; prvaUNedelji?: boolean; prviDan?: boolean; godina?: string }
+// uredjaj: nedeljno sa "da/ne" za notifikacije, a uz "notifikacije" bez toga.
+export type Prijava = {
+  dogadjaj: Dogadjaj
+  kohorta?: string
+  prvaUNedelji?: boolean
+  prviDan?: boolean
+  godina?: string
+  uredjaj?: Uredjaj | `${Uredjaj}:${'da' | 'ne'}`
+}
 
 // Ponedeljak nedelje u kojoj je dan (YYYY-MM-DD): kohorta za "vratio se".
 export function nedeljaOd(dan: string): string {
@@ -60,24 +78,50 @@ export function izborPredmeta(s: StanjeStatistike, danas: string): Prijava | nul
   return { dogadjaj: 'izabrao', prviDan: s.prvi === danas }
 }
 
-// Prvo uključivanje notifikacija na ovom telefonu.
-export function ukljuceneNotifikacije(s: StanjeStatistike): Prijava | null {
-  return s.notifikacije ? null : { dogadjaj: 'notifikacije' }
+// Prvo uključivanje notifikacija na ovom telefonu. Telefon koji je ove nedelje
+// već javljen bez njih (nov se javi odmah posle izbora predmeta, a notifikacije
+// uključi minut kasnije) uz to pošalje i uređaj, da se nedeljni broj ispravi.
+export function ukljuceneNotifikacije(s: StanjeStatistike, danas: string, uredjaj: Uredjaj): Prijava | null {
+  if (s.notifikacije) return null
+  const ispravi = s.uredjajNedelja === nedeljaOd(danas) && !s.uredjajNotif
+  return { dogadjaj: 'notifikacije', ...(ispravi && { uredjaj }) }
 }
 
-// Godina studija, jednom nedeljno po telefonu, da zbir za nedelju bude broj
-// telefona, a ne poseta. Zato nije deo prijave posete, koja ide svakog dana. Ko
-// još nije izabrao godinu se ne broji. Promena godine u istoj nedelji se ne
-// javlja ponovo (isti telefon bi se brojao dvaput).
-export function godinaZaNedelju(s: StanjeStatistike, danas: string, godina: string | null): Prijava | null {
-  if (!godina || !/^[1-4]$/.test(godina) || s.godinaNedelja === nedeljaOd(danas)) return null
-  return { dogadjaj: 'godina', godina }
+// Jednom nedeljno po telefonu, da zbir za nedelju bude broj telefona, a ne
+// poseta: godina studija, i uređaj sa tim da li su notifikacije uključene (za
+// "koliko od koliko"). Zato nije deo prijave posete, koja ide svakog dana. Ko još
+// nije izabrao godinu se ne broji. Promena u istoj nedelji se ne javlja ponovo
+// (isti telefon bi se brojao dvaput). Oba idu u jednom zahtevu.
+export function nedeljnaPrijava(
+  s: StanjeStatistike, danas: string, godina: string | null, uredjaj: Uredjaj, notif: boolean,
+): Prijava | null {
+  const nedelja = nedeljaOd(danas)
+  if (!godina || !/^[1-4]$/.test(godina)) return null
+  const jeGodina = s.godinaNedelja !== nedelja
+  const jeUredjaj = s.uredjajNedelja !== nedelja
+  if (!jeGodina && !jeUredjaj) return null
+  return {
+    dogadjaj: 'godina',
+    ...(jeGodina && { godina }),
+    ...(jeUredjaj && { uredjaj: `${uredjaj}:${notif ? 'da' : 'ne'}` as const }),
+  }
 }
 
 // --- Browser ---------------------------------------------------------------
 
 function stanje(): StanjeStatistike {
   return app.statistika.get()
+}
+
+function ovajUredjaj(): Uredjaj {
+  const vrsta = isIOS() ? 'ios' : isAndroid() ? 'android' : 'racunar'
+  return `${vrsta}:${isStandalone() ? 'app' : 'web'}`
+}
+
+// Pretplata je poslata serveru (lib/push.ts to pamti) i dozvola još važi. Bez
+// pitanja service workera, da brojanje ništa ne pokreće.
+function notifUkljucene(): boolean {
+  return !!app.pushPodaci.get() && typeof Notification !== 'undefined' && Notification.permission === 'granted'
 }
 
 async function javi(p: Prijava): Promise<boolean> {
@@ -101,7 +145,7 @@ let posetaUToku: Promise<void> | null = null
 // Stanje se menja tek kad server primi prijavu, pa se poseta bez interneta
 // javi pri sledećem otvaranju.
 export function zabeleziPosetu(): Promise<void> {
-  posetaUToku = javiPosetu().then(javiGodinu)
+  posetaUToku = javiPosetu().then(javiNedeljno)
   return posetaUToku
 }
 
@@ -119,11 +163,18 @@ async function javiPosetu(): Promise<void> {
   app.statistika.set({ ...stanje(), prvi, poslednji: danas, nedelja: nedeljaOd(danas) })
 }
 
-async function javiGodinu(): Promise<void> {
+async function javiNedeljno(): Promise<void> {
   if (process.env.NODE_ENV !== 'production') return
   const danas = danasBg()
-  const p = godinaZaNedelju(stanje(), danas, saved.year.get())
-  if (p && (await javi(p))) app.statistika.set({ ...stanje(), godinaNedelja: nedeljaOd(danas) })
+  const nedelja = nedeljaOd(danas)
+  const notif = notifUkljucene()
+  const p = nedeljnaPrijava(stanje(), danas, saved.year.get(), ovajUredjaj(), notif)
+  if (!p || !(await javi(p))) return
+  app.statistika.set({
+    ...stanje(),
+    godinaNedelja: nedelja,
+    ...(p.uredjaj && { uredjajNedelja: nedelja, uredjajNotif: notif }),
+  })
 }
 
 export async function zabeleziIzbor(): Promise<void> {
@@ -132,11 +183,11 @@ export async function zabeleziIzbor(): Promise<void> {
   const p = izborPredmeta(stanje(), danasBg())
   if (p && (await javi(p))) app.statistika.set({ ...stanje(), izabrao: true })
   // Nov telefon pri otvaranju još nema godinu, pa se javlja posle izbora.
-  await javiGodinu()
+  await javiNedeljno()
 }
 
 export async function zabeleziNotifikacije(): Promise<void> {
   if (process.env.NODE_ENV !== 'production') return
-  const p = ukljuceneNotifikacije(stanje())
-  if (p && (await javi(p))) app.statistika.set({ ...stanje(), notifikacije: true })
+  const p = ukljuceneNotifikacije(stanje(), danasBg(), ovajUredjaj())
+  if (p && (await javi(p))) app.statistika.set({ ...stanje(), notifikacije: true, ...(p.uredjaj && { uredjajNotif: true }) })
 }
