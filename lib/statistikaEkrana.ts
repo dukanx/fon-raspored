@@ -16,7 +16,7 @@ import { prazanPaket, prazan, otvoren, gledano, radnja, teloZa, type Ekran, type
 
 export type { Ekran, Radnja }
 
-const ukljuceno = () => process.env.NODE_ENV === 'production' && typeof window !== 'undefined'
+const ukljuceno = () => false
 
 let paket = prazanPaket()
 // Ekran koji je sad na ekranu i od kad se gleda (null dok je aplikacija u pozadini).

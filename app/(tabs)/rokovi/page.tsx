@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useSwipeable } from 'react-swipeable'
+import { spisakSala } from '@/lib/sale'
 import Link from 'next/link'
 import type { RokData, RokEntry, CustomRokEntry } from '@/lib/types'
 import { session, app, byGroup } from '@/lib/storage'
@@ -89,6 +90,8 @@ const kljucTermina = (e: Termin) => ('custom' in e && e.custom ? (e as CustomRok
 
 const FILTER_MENI: Record<Filter, string> = { sve: 'Sve', ispiti: 'Samo ispiti', kolokvijumi: 'Samo kolokvijumi' }
 
+const probaParam = (k: string) => (typeof window === 'undefined' ? null : new URLSearchParams(location.search).get(k))
+
 export default function RokoviPage() {
   const [allRokovi, setAllRokovi] = useState<RokData[]>([])
   // FON kalendar aktivnosti: boje dana (ispitni rok, kolokvijumi, neradni...).
@@ -101,7 +104,7 @@ export default function RokoviPage() {
   const [manualView, setManualView] = useState<'list' | 'calendar' | null>(null)
   const [filterMeni, setFilterMeni] = useState(false)
   const [calendarMonth, setCalendarMonth] = useState(() => {
-    const now = new Date()
+    const now = probaParam('dan') ? new Date(probaParam('dan') + 'T00:00:00') : new Date()
     return { year: now.getFullYear(), month: now.getMonth() }
   })
   // Smer poslednje promene meseca u kalendaru (-1 nazad, 1 napred, 0 bez
@@ -131,7 +134,7 @@ export default function RokoviPage() {
   })
   // Dan čiji su detalji otvoreni ispod kalendara, i sa koje strane ulaze:
   // kasniji dan zdesna, raniji sleva, prvi odozdo.
-  const [tooltip, setTooltip] = useState<{ date: string; smer: -1 | 0 | 1 } | null>(null)
+  const [tooltip, setTooltip] = useState<{ date: string; smer: -1 | 0 | 1 } | null>(() => (probaParam('dan') ? { date: probaParam('dan')!, smer: 0 } : null))
   function izaberiDan(date: string) {
     setTooltip(t => t?.date === date ? null : { date, smer: !t ? 0 : date > t.date ? 1 : -1 })
   }
@@ -468,6 +471,8 @@ export default function RokoviPage() {
     )
   }
 
+  const proba = probaParam('izgled') ?? 'a'
+
   // --- Lista view ---
   function listView() {
     const groups = [
@@ -758,16 +763,41 @@ export default function RokoviPage() {
                 const isCustom = 'custom' in e && e.custom
                 return (
                   <SklopiviRed key={kljucTermina(e)}>
-                    <div className="flex items-start gap-3 pb-3">
-                      <div className="w-1 h-8 rounded-full shrink-0 mt-0.5" style={{ background: c.bar }} />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm text-gray-900 dark:text-gray-100">{e.subject}</p>
-                        <p className="text-xs text-gray-400 dark:text-gray-500">
-                          {e.start}-{e.end} · {e.rooms.join(', ')}
-                          {opisVrste(e) && ` · ${opisVrste(e)}`}
-                        </p>
-                        {e.note && <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{e.note}</p>}
-                      </div>
+                    <div className={`flex items-start gap-3 ${proba === 'sad' ? 'pb-3' : 'pb-4'}`}>
+                      {proba === 'a' && (
+                        <div className="w-10 shrink-0 text-right tabular-nums">
+                          <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{e.start}</p>
+                          <p className="text-xs text-gray-500 dark:text-gray-400">{e.end}</p>
+                        </div>
+                      )}
+                      {proba === 'sad'
+                        ? <div className="w-1 h-8 rounded-full shrink-0 mt-0.5" style={{ background: c.bar }} />
+                        : <div className="my-0.5 w-1 shrink-0 self-stretch rounded-full" style={{ background: c.bar }} />}
+                      {proba === 'sad' ? (
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm text-gray-900 dark:text-gray-100">{e.subject}</p>
+                          <p className="text-xs text-gray-400 dark:text-gray-500">
+                            {e.start}-{e.end} · {e.rooms.join(', ')}
+                            {opisVrste(e) && ` · ${opisVrste(e)}`}
+                          </p>
+                          {e.note && <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{e.note}</p>}
+                        </div>
+                      ) : (
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{e.subject}</p>
+                          {proba === 'a' ? (
+                            <p className="text-xs text-gray-700 dark:text-gray-300">{[opisVrste(e), e.note].filter(Boolean).join(', ')}</p>
+                          ) : (
+                            <p className="flex flex-wrap items-baseline gap-x-3 text-[13px] text-gray-700 dark:text-gray-300">
+                              <span className="font-medium tabular-nums text-gray-900 dark:text-gray-100">{e.start}-{e.end}</span>
+                              <span>{[opisVrste(e), e.note].filter(Boolean).join(', ')}</span>
+                            </p>
+                          )}
+                          {e.rooms.length > 0 && (
+                            <p className="mt-0.5 text-xs text-pretty text-gray-500 dark:text-gray-400">{spisakSala(e.rooms)}</p>
+                          )}
+                        </div>
+                      )}
                       <button
                         onClick={() => isCustom ? setEventModal({ mode: 'edit', entry: e as CustomRokEntry }) : hideEntry(e)}
                         className="-mt-1 flex h-8 w-8 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-white/70 hover:text-gray-700 dark:hover:bg-gray-800/70 dark:hover:text-gray-100 shrink-0"
