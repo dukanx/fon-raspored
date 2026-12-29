@@ -62,6 +62,7 @@ components/
   Tutorial.tsx            # Story-carousel walkthrough - izgrađen, privremeno isključen
   InstallPrompt.tsx       # Uputstvo za instalaciju PWA na home screen
   WaitingForSchedule.tsx  # Početna dok novi raspored nije objavljen (notifikacije, instalacija)
+  FonMeni.tsx             # Dugme „FON“ u zaglavlju: raspored nastave, ispita i kolokvijuma, eStudent
   FeedbackButton.tsx      # Plutajuće dugme - šalje poruku na mejl preko Resend-a
   BlurText.tsx            # Animacija teksta pri učitavanju (naslov na onboardingu)
   IntroAnimacija.tsx      # Animacija logoa (SVG): splash na telefonu, logo pored naslova na računaru
