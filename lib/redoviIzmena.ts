@@ -253,7 +253,7 @@ function staSeMenja(redovi: RedIzmene[]): string {
 // Redovi po težini: prvo ono što je na drugom danu, na kraju sitna pomeranja.
 export function sekcijeIzmena(redovi: RedIzmene[]): SekcijaIzmena[] {
   const naslov = (vrsta: VrstaReda, r: RedIzmene[]) => ({
-    dan: 'Drugi dan',
+    dan: 'Pomereno na drugi dan',
     novo: 'Novi termini',
     nema: 'Više ih nema',
     isti: `Isti dan, ${staSeMenja(r)}`,
