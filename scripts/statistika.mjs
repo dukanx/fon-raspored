@@ -173,6 +173,9 @@ const NAZIV_RADNJE = {
   'notifikacije-meni': 'Otvoreno zvonce',
   'povratna-info': 'Otvoren utisak/greška',
   'github-link': 'Klik na GitHub link',
+  'ponuda-notifikacija': 'Ponuđene notifikacije',
+  'ponuda-notifikacija-da': 'Uključene iz ponude',
+  'ponuda-instalacija': 'Ponuđen početni ekran',
 }
 
 const trajanje = s => (s < 60 ? `${Math.round(s)} s` : `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')} s`)
@@ -250,6 +253,59 @@ export function izvestajGodina(poDanu, danas) {
   for (const { nedelja: n, godine, ukupno } of nedelje) {
     const delovi = GODINE.map(g => `${g}. god. ${godine[g]} (${udeo(godine[g], ukupno)})`)
     redovi.push(`  od ${n}${n === nedeljaOd(danas) ? ' (u toku)' : ''}: ${delovi.join(', ')}, ukupno ${ukupno}`)
+  }
+  return redovi.join('\n')
+}
+
+const NAZIV_UREDJAJA = {
+  'ios:app': 'iPhone, na početnom ekranu',
+  'ios:web': 'iPhone, u browseru',
+  'android:app': 'Android, instalirana',
+  'android:web': 'Android, u browseru',
+  'racunar:app': 'Računar, instalirana',
+  'racunar:web': 'Računar, u browseru',
+}
+
+// Koliko uređaja od koliko ima uključene notifikacije, po nedeljama. Uređaj se
+// javi jednom nedeljno, pa ni ove nedelje ne smeju da se sabiraju. "ukljucio" je
+// već među "ne" te nedelje, pa se samo prebaci u uključene.
+// poDanu: svi dani, i oni pre perioda (daniDoPonedeljka).
+export function zbirUredjaja(poDanu) {
+  const nedelje = {}
+  for (const [dan, h] of Object.entries(poDanu)) {
+    for (const u of Object.keys(NAZIV_UREDJAJA)) {
+      const da = broj(h, `uredjaj:${u}:da`)
+      const ne = broj(h, `uredjaj:${u}:ne`)
+      const naknadno = broj(h, `ukljucio:${u}`)
+      if (!da && !ne && !naknadno) continue
+      const x = ((nedelje[nedeljaOd(dan)] ??= {})[u] ??= { n: 0, notif: 0 })
+      x.n += da + ne
+      x.notif += da + naknadno
+    }
+  }
+  return Object.keys(nedelje).sort().map(nedelja => {
+    const uredjaji = Object.entries(NAZIV_UREDJAJA).filter(([u]) => nedelje[nedelja][u])
+      .map(([u, naziv]) => {
+        const { n, notif } = nedelje[nedelja][u]
+        return { uredjaj: u, naziv, n, notif: Math.min(n, notif) }
+      })
+    const zbir = (polje, samo = () => true) => uredjaji.filter(samo).reduce((z, x) => z + x[polje], 0)
+    return {
+      nedelja, uredjaji,
+      ukupno: zbir('n'),
+      notif: zbir('notif'),
+      instalirana: zbir('n', x => x.uredjaj.endsWith(':app')),
+    }
+  })
+}
+
+export function izvestajUredjaja(poDanu, danas) {
+  const nedelje = zbirUredjaja(poDanu)
+  if (!nedelje.length) return ''
+  const redovi = ['', 'Uključene notifikacije od svih uređaja sa izabranom godinom (svaki jednom nedeljno; nedelje se ne sabiraju):']
+  for (const { nedelja, uredjaji, ukupno, notif, instalirana } of nedelje) {
+    redovi.push(`  od ${nedelja}${nedelja === nedeljaOd(danas) ? ' (u toku)' : ''}: ${notif} od ${ukupno} (${udeo(notif, ukupno)}), instaliranu aplikaciju koristi ${instalirana}`)
+    for (const u of uredjaji) redovi.push(`    ${u.naziv.padEnd(28)} ${String(u.notif).padStart(5)} od ${String(u.n).padStart(5)}  ${udeo(u.notif, u.n).padStart(4)}`)
   }
   return redovi.join('\n')
 }
@@ -337,6 +393,7 @@ export function zaStranu({ poDanu, dodatniDani, daniNedelje, pretplate, programi
     povratak: zbirPovratka(poDanu, dodatniDani, danas),
     ekrani: zbirEkrana(poDanu),
     godine: zbirGodina({ ...daniNedelje, ...poDanu }),
+    uredjaji: zbirUredjaja({ ...daniNedelje, ...poDanu }),
     pretplate: {
       ...ostalo,
       // Sve grupe iz rasporeda, i one bez ijedne pretplate.
@@ -414,6 +471,7 @@ async function main() {
     izvestajKoraka(poDanu),
     izvestajEkrana(poDanu),
     izvestajGodina({ ...samo(doPonedeljka), ...poDanu }, danas),
+    izvestajUredjaja({ ...samo(doPonedeljka), ...poDanu }, danas),
     izvestajPretplata(pretplate, programi),
   ]) if (deo) console.log(deo)
 }

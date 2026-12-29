@@ -16,7 +16,9 @@ import Link from 'next/link'
 import FeedbackButton from '@/components/FeedbackButton'
 import AppTour, { type TourSlide } from '@/components/AppTour'
 import OfflineNotice from '@/components/OfflineNotice'
-import { isStandalone, pushSupported } from '@/lib/push'
+import NotificationIntro from '@/components/NotificationIntro'
+import { usePonudaSlajd } from '@/components/usePonudaSlajd'
+import { ponudaSad, preskocioPonudu, turCeka, type Ponuda } from '@/lib/ponudaNotifikacija'
 import { canvasFont } from '@/lib/canvasFont'
 import { canvasToFile, shareOrDownloadFile, preuzmiKalendar } from '@/lib/shareOrDownload'
 import Modal from '@/components/Modal'
@@ -143,6 +145,9 @@ export default function RasporedPage() {
   const [groupMoved, setGroupMoved] = useState<{ from: string; to: string } | null>(null)
   const [showTour, setShowTour] = useState(false)
   const [showKalendarIntro, setShowKalendarIntro] = useState(false)
+  // Ponuda za notifikacije kao poslednji slajd tura, ili kao zaseban prozor.
+  const [ponudaUTuru, setPonudaUTuru] = useState<Ponuda | null>(null)
+  const [nudiNotif, setNudiNotif] = useState(false)
   // Promene u rasporedu grupe od poslednjeg viđenja, i otisak koji se pamti
   // kad ih student potvrdi.
   const [promeneRasporeda, setPromeneRasporeda] = useState<Promena[]>([])
@@ -335,50 +340,35 @@ export default function RasporedPage() {
     return byGroup.prevSubjects(meta.group).get().length > 0
   }
 
-  // Popup - prvi put opšti tur (deljenje/slika/kalendar/rokovi/notifikacije),
-  // sa "Podesi termine" slajdom na kraju SAMO ako već ima prenesene predmete.
+  // Popup - prvi put opšti tur (Izmena/deljenje/saveti/notifikacije), sa
+  // "Podesi termine" slajdom na kraju SAMO ako već ima prenesene predmete.
   // Ako ih tada nema, taj slajd se preskače u turu - ali ako se kasnije dodaju
   // (npr. preko "Moji predmeti"), prikaže se sam za sebe sledeći put kad se
   // stigne na Raspored. Uvek sa malim zakašnjenjem posle promene taba, ne odmah.
   useEffect(() => {
-    if (!isHydrated || !meta.group) return
-    const tourSeen = app.appTourSeen.get()
-    const transferredSeen = app.prevSubjectsIntroSeen.get()
-    const hasTransferred = byGroup.prevSubjects(meta.group).get().length > 0
-    const shouldShow = !tourSeen || (hasTransferred && !transferredSeen) || !app.mojiTerminiIntroSeen.get()
-    if (!shouldShow) return
-
-    let t: ReturnType<typeof setTimeout>
-    let poll: ReturnType<typeof setInterval>
-    const start = () => { t = setTimeout(() => setShowTour(true), 700) }
-
-    // U instaliranoj PWA prvo ide popup za notifikacije (NotificationIntro).
-    // Bez ovoga tur iskoči preko njega, pa se korisnik po završetku tura vrati
-    // na notifikacije. Čekamo da NotificationIntro zaključi svoj posao - on u
-    // SVAKOM ishodu upiše fon_notif_intro_seen (uključeno, "kasnije", odbijeno
-    // na nivou browsera, ili već pretplaćen). Anketiramo flag umesto da slušamo
-    // event, jer deo tih ishoda nastupa asinhrono i lako bi se propustio.
-    if (!app.notifIntroSeen.get() && isStandalone() && pushSupported()) {
-      poll = setInterval(() => {
-        if (app.notifIntroSeen.get()) { clearInterval(poll); start() }
-      }, 400)
-    } else {
-      start()
-    }
-
-    return () => { clearTimeout(t); clearInterval(poll) }
+    if (!isHydrated || !meta.group || !turCeka(meta.group)) return
+    let otkazano = false
+    const t = setTimeout(async () => {
+      const ponuda = await ponudaSad(app.appTourSeen.get() ? 'raspored' : 'tur')
+      if (otkazano) return
+      setPonudaUTuru(ponuda)
+      setShowTour(true)
+    }, 700)
+    return () => { otkazano = true; clearTimeout(t) }
   }, [isHydrated, meta.group])
 
-  // Jednom, postojećim korisnicima: u Rokovima je dodat FON kalendar
-  // aktivnosti. Odluka pada kad se podaci učitaju, jer se tada zna da li ide
-  // neki drugi popup (nov semestar, novi predmeti, grupa, tur, notifikacije).
-  // Ako ide, ovaj se preskače do sledećeg otvaranja, da ne stižu jedan za drugim.
+  // Postojećim korisnicima, najviše jedan prozor po otvaranju: jednom da je u
+  // Rokovima dodat FON kalendar aktivnosti, a inače ponuda za notifikacije.
+  // Odluka pada kad se podaci učitaju, jer se tada zna da li ide neki drugi popup
+  // (nov semestar, novi predmeti, grupa, tur). Ako ide, ovi se preskaču do
+  // sledećeg otvaranja, da ne stižu jedan za drugim.
   useEffect(() => {
-    if (!loaded || app.kalendarIntroSeen.get()) return
-    const tourPending = !app.appTourSeen.get() || !app.mojiTerminiIntroSeen.get() ||
-      (hasTransferredSubjects() && !app.prevSubjectsIntroSeen.get())
-    const notifPending = !app.notifIntroSeen.get() && isStandalone() && pushSupported()
-    if (tourPending || notifPending || showFlipPopup || groupMoved || newSubjects.length > 0) return
+    if (!loaded || turCeka(meta.group) || showFlipPopup || groupMoved || newSubjects.length > 0) return
+    if (app.kalendarIntroSeen.get()) {
+      // queueMicrotask: izbegava setState sinhrono u efektu (react-hooks pravilo).
+      queueMicrotask(() => setNudiNotif(true))
+      return
+    }
     const t = setTimeout(() => {
       app.kalendarIntroSeen.set()
       setShowKalendarIntro(true)
@@ -392,6 +382,7 @@ export default function RasporedPage() {
   const mojiTerminiNovo = app.appTourSeen.get() && !app.mojiTerminiIntroSeen.get()
 
   function closeTour() {
+    if (ponudaUTuru) preskocioPonudu()
     app.appTourSeen.set()
     // Nov korisnik kalendar i Moji termini upozna u turu, pa mu "novo" ne treba.
     app.kalendarIntroSeen.set()
@@ -422,6 +413,19 @@ export default function RasporedPage() {
     features: [mojiTermini],
   }
 
+  const ponudaSlajd = usePonudaSlajd(ponudaUTuru)
+  // Kad nema šta da se ponudi (npr. računar u browseru), prvi tur samo kaže gde su.
+  const notifSlide: TourSlide = {
+    key: 'notifikacije',
+    icon: IconBell,
+    title: 'Notifikacije',
+    desc: 'Uključuješ ih zvoncem na Rokovima.',
+    features: [
+      { icon: IconCalendar, title: 'Novi rokovi', desc: 'Čim FON objavi ispite ili kolokvijume.' },
+      { icon: IconClock, title: 'Prijava ispita', desc: 'Podsetnik prvog i poslednjeg dana prijave.' },
+    ],
+  }
+
   // Kratko: jedan red po stvari, samo ono što se ne vidi na prvi pogled.
   const generalSlides: TourSlide[] = [
     {
@@ -444,16 +448,6 @@ export default function RasporedPage() {
       ],
     },
     {
-      key: 'notifikacije',
-      icon: IconBell,
-      title: 'Notifikacije',
-      desc: 'Uključuješ ih zvoncem na Rokovima.',
-      features: [
-        { icon: IconCalendar, title: 'Novi rokovi', desc: 'Čim FON objavi ispite ili kolokvijume.' },
-        { icon: IconClock, title: 'Prijava ispita', desc: 'Podsetnik prvog i poslednjeg dana prijave.' },
-      ],
-    },
-    {
       key: 'korisno',
       icon: IconBulb,
       title: 'Saveti',
@@ -466,17 +460,16 @@ export default function RasporedPage() {
   ]
 
   // Tur već viđen -> samo ono što je novo za njega: Moji termini i, ako se
-  // prenesen predmet naknadno pojavio, taj slajd. Inače (prvi put) ceo tur, sa
-  // slajdom prenesenih NA KRAJU (ne na početku) - inače bi "Idi na Izmenu"
-  // (umesto "Dalje") odmah prekinuo tur pre nego što korisnik stigne do ostalih.
-  const tourSlides: TourSlide[] = app.appTourSeen.get()
-    ? [
-        ...(mojiTerminiNovo ? [mojiTerminiSlide] : []),
-        ...(tourHasTransferredSlide && !app.prevSubjectsIntroSeen.get() ? [transferredSlide] : []),
-      ]
-    : tourHasTransferredSlide
-      ? [...generalSlides, transferredSlide]
-      : generalSlides
+  // prenesen predmet naknadno pojavio, taj slajd. Inače (prvi put) ceo tur.
+  // Ponuda za notifikacije ide posle njih, a slajd prenesenih NA KRAJU - inače bi
+  // "Idi na Izmenu" (umesto "Dalje") prekinuo tur pre nego što student stigne do
+  // ostalih.
+  const turVidjen = app.appTourSeen.get()
+  const tourSlides: TourSlide[] = [
+    ...(turVidjen ? (mojiTerminiNovo ? [mojiTerminiSlide] : []) : generalSlides),
+    ...(ponudaSlajd ? [ponudaSlajd] : turVidjen ? [] : [notifSlide]),
+    ...(tourHasTransferredSlide && !(turVidjen && app.prevSubjectsIntroSeen.get()) ? [transferredSlide] : []),
+  ]
 
   // Rokovi (ispiti/kolokvijumi) - za sekciju "Vezani rokovi" u panelu predmeta.
   useEffect(() => {
@@ -1386,6 +1379,7 @@ export default function RasporedPage() {
       <AnimatePresence>
         {showTour && <AppTour slides={tourSlides} onClose={closeTour} />}
       </AnimatePresence>
+      {nudiNotif && <NotificationIntro ekran="raspored" />}
     </>
   )
 }

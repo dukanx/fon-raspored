@@ -204,8 +204,10 @@ account, cookie or identifier: a device opening the app for the first time
 when it happened on the first day), a device opening the app on a later day
 (`vratio`, once per day, tagged with the Monday of its first visit so retention
 can be read per weekly cohort; `nedelja:<cohort>` counts it once per week),
-its first push opt-in (`notifikacije`), and the chosen year of study
-(`godina:<1-4>`, once per week per device). What a device already reported lives in
+its first push opt-in (`notifikacije`), and, once per week per device, the
+chosen year of study (`godina:<1-4>`) with the device kind, whether the app is
+installed and whether push is on (`uredjaj:<ios|android|racunar>:<app|web>:<da|ne>`;
+`ukljucio:<...>` corrects a device that opted in later that week). What a device already reported lives in
 its own `localStorage` (`lib/statistika.ts`); `functions/api/stat.ts` only
 increments fields of `stat:<YYYY-MM-DD>` (Belgrade date, 400-day TTL) and
 rejects anything else. `scripts/statistika.mjs` reads the counters back.

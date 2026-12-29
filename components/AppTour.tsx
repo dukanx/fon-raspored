@@ -18,18 +18,24 @@ export type TourSlide = {
   desc?: string
   features?: TourFeature[]
   // Kad slajd ima sopstvenu akciju (npr. "Idi na Izmenu") umesto generičkog
-  // "Dalje" - klik odmah zatvara ceo tur (ne samo ovaj slajd).
+  // "Dalje". Dobija `dalje` (sledeći slajd ili kraj tura) ako tur posle nje ide
+  // dalje; bez toga akcija sama zatvara tur.
   primaryLabel?: string
-  onPrimary?: () => void
+  onPrimary?: (dalje: () => void) => void
+  // Akcija je u toku (dugmad čekaju) i poruka ako nije uspela.
+  radi?: boolean
+  greska?: string | null
   // Zamena za "Preskoči" (npr. "Kasnije") kad slajd ima sopstvenu akciju.
   secondaryLabel?: string
   // Bitan slajd - "Preskoči" na RANIJEM slajdu skoči direktno na njega umesto
   // da zatvori ceo tur (npr. "Podesi termine" ne sme da se preskoči nezapaženo).
   important?: boolean
+  // Slajd je upravo prikazan.
+  onVidjen?: () => void
 }
 
-// Generički multi-slajd popup - isti vizuelni obrazac kao NotificationIntro
-// (ikonica-bedž, naslov, feature-red), samo sa navigacijom kroz više slajdova.
+// Generički multi-slajd popup (ikonica-bedž, naslov, feature-red) sa
+// navigacijom kroz slajdove. Sa jednim slajdom je običan prozor (NotificationIntro).
 // Namerno bez screenshotova (vidi FirstRunOverlays.tsx za zašto je
 // Tutorial.tsx sa screenshotovima isključen).
 export default function AppTour({
@@ -64,7 +70,11 @@ export default function AppTour({
   }
 
   // Enter = glavno dugme (Dalje / Gotovo / sopstvena akcija slajda), Esc = zatvori.
-  const primary = slide.onPrimary ?? next
+  const primary = () => {
+    if (slide.radi) return
+    if (slide.onPrimary) slide.onPrimary(next)
+    else next()
+  }
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Enter') { e.preventDefault(); primary() }
@@ -73,6 +83,9 @@ export default function AppTour({
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
+
+  const { onVidjen } = slide
+  useEffect(() => { onVidjen?.() }, [onVidjen])
 
   return (
     <motion.div
@@ -90,7 +103,7 @@ export default function AppTour({
         // pomerale dugmad pri svakom "Dalje". Fiksna minimalna visina + mt-auto
         // na podnožju drže tačkice i dugmad na istom mestu kroz ceo tur.
         // Na mobilnom isto obezbeđuje grid sa svim slajdovima ispod.
-        className="liquid-glass w-full max-w-sm max-h-[85vh] overflow-y-auto rounded-[1.75rem] p-6 ring-1 ring-[#024c7d]/15 dark:ring-white/15 sm:flex sm:min-h-152 sm:flex-col"
+        className={`liquid-glass w-full max-w-sm max-h-[85vh] overflow-y-auto rounded-[1.75rem] p-6 ring-1 ring-[#024c7d]/15 dark:ring-white/15 sm:flex sm:flex-col ${slides.length > 1 ? 'sm:min-h-152' : ''}`}
       >
         {/* Kartica je stalno visoka koliko najviši slajd: svi slajdovi su
             nevidljivo naslagani u istoj ćeliji grida, a preko njih ide vidljivi.
@@ -153,14 +166,16 @@ export default function AppTour({
 
           <div className="mt-5 space-y-2">
             <button
-              onClick={slide.onPrimary ?? next}
-              className="w-full rounded-xl bg-[#024c7d] py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#013d6a] dark:bg-[#60c3ad] dark:text-[#024c7d] dark:hover:bg-[#4db3a0]"
+              onClick={primary}
+              disabled={slide.radi}
+              className={`w-full rounded-xl bg-[#024c7d] py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#013d6a] dark:bg-[#60c3ad] dark:text-[#024c7d] dark:hover:bg-[#4db3a0] ${slide.radi ? 'cursor-wait opacity-60' : ''}`}
             >
               {slide.primaryLabel ?? (isLast ? 'Gotovo' : 'Dalje')}
             </button>
             {(slide.onPrimary || !isLast) && (
               <button
                 onClick={skip}
+                disabled={slide.radi}
                 className="w-full rounded-xl py-2.5 text-sm font-medium text-gray-500 transition-colors hover:bg-white/70 dark:text-gray-400 dark:hover:bg-gray-800/60"
               >
                 {slide.secondaryLabel ?? 'Preskoči'}
@@ -208,6 +223,7 @@ function SlideContent({ slide }: { slide: TourSlide }) {
           ))}
         </div>
       )}
+      {slide.greska && <p className="mt-3 text-center text-xs text-red-500">{slide.greska}</p>}
     </>
   )
 }

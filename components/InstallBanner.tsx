@@ -4,21 +4,15 @@ import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Expand from './Expand'
 import { InstallSteps } from './InstallPrompt'
-import { useInstalacija } from '@/lib/install'
-import { app } from '@/lib/storage'
+import { banerSkriven, useInstalacija } from '@/lib/install'
+import { trakaSme } from '@/lib/ponudaNotifikacija'
+import { app, session } from '@/lib/storage'
 import { IconClose } from './Ikone'
-
-// Posle × baner se ne nameće, ali ni ne nestaje zauvek posle slučajnog tapa.
-const SKRIVEN_DANA = 7
-
-function skrivenJos(): boolean {
-  const kad = app.installBannerSkriven.get()
-  return !!kad && Date.now() - new Date(kad).getTime() < SKRIVEN_DANA * 86_400_000
-}
 
 // Traka "Instaliraj aplikaciju" na vrhu tabova, samo u browseru na telefonu
 // (nikad u instaliranoj aplikaciji ni na računaru). Android sa sistemskim
-// prozorom instalira na dugme; iOS i ostali dobiju uputstvo ispod trake.
+// prozorom instalira na dugme; iOS i ostali dobiju uputstvo ispod trake. Dolazi
+// tek dan posle tura, da nov student istog dana ne dobije isto uputstvo dvaput.
 export default function InstallBanner() {
   const inst = useInstalacija()
   const [skriven, setSkriven] = useState(true)
@@ -26,7 +20,7 @@ export default function InstallBanner() {
 
   useEffect(() => {
     // queueMicrotask: izbegava setState sinhrono u efektu (react-hooks pravilo).
-    queueMicrotask(() => setSkriven(skrivenJos()))
+    queueMicrotask(() => setSkriven(banerSkriven() || !trakaSme(session.group.get() ?? '')))
   }, [])
 
   if (!inst.spremno || inst.instalirano || skriven || inst.platforma === 'other') return null
@@ -50,7 +44,7 @@ export default function InstallBanner() {
           <Image src="/icon-192.png" alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-[10px]" />
           <div className="min-w-0 flex-1 leading-tight">
             <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">FON Raspored</p>
-            <p className="truncate text-xs text-gray-500 dark:text-gray-400">Dodaj na početni ekran</p>
+            <p className="truncate text-xs text-gray-500 dark:text-gray-400">Instaliraj za notifikacije</p>
           </div>
           <button
             type="button"
