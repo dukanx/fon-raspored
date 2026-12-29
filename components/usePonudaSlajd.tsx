@@ -39,8 +39,10 @@ function koraci(ios: boolean, ugradjen: boolean): TourFeature[] {
 }
 
 // Slajd koji nudi notifikacije, a telefonu u browseru početni ekran. Isti u turu
-// (Raspored) i kad ide sam (NotificationIntro). Namerno nije `important`:
-// "Preskoči" zatvara tur i bez njega, da prvi ulazak ne bude nametljiv.
+// (Raspored) i kad ide sam (NotificationIntro). U instaliranoj aplikaciji je
+// `important`: iPhone tamo pušta tur ispočetka, pa ga mnogi preskoče, a ovo je
+// jedino mesto gde pitanje može da uspe. U browseru "Preskoči" zatvara i njega, da
+// prvi ulazak ne bude nametljiv.
 export function usePonudaSlajd(vrsta: Ponuda | null): TourSlide | null {
   const [radi, setRadi] = useState(false)
   const [greska, setGreska] = useState<string | null>(null)
@@ -100,6 +102,7 @@ export function usePonudaSlajd(vrsta: Ponuda | null): TourSlide | null {
       dalje()
     },
     secondaryLabel: 'Možda kasnije',
+    important: true,
     onVidjen,
   }
 }
