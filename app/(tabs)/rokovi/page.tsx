@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useSwipeable } from 'react-swipeable'
-import { spisakSala } from '@/lib/sale'
 import Link from 'next/link'
 import type { RokData, RokEntry, CustomRokEntry } from '@/lib/types'
 import { session, app, byGroup } from '@/lib/storage'
@@ -474,8 +473,6 @@ export default function RokoviPage() {
       </>
     )
   }
-
-  const proba = probaParam('izgled') ?? 'a'
 
   // --- Lista view ---
   function listView() {
