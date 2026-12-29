@@ -8,7 +8,7 @@ const [god, rok, pre] = await Promise.all(['3god-zimski.json', 'rokovi.json', 'r
 // p=pun: 4. februar, pravi ispiti iz podataka, a izbor predmeta je sastavljen
 // da dan bude što teži (smene, dug naziv, sale na preskok i 12 sala).
 const pun = q.get('p') === 'pun'
-const moji = pun ? ['Programiranje 1 (NA)', 'Inteligentni sistemi', 'Elektronsko poslovanje (NA)', 'Menadžment proizvodnje i pružanja usluga', 'Modelovanje poslovnih procesa'] : ['Baze podataka 2', 'Internet tehnologije', 'Modelovanje poslovnih procesa', 'Napredna analiza podataka', 'Osnove kvaliteta', 'Teorija odlučivanja']
+const moji = q.get('i') === 'raspored' ? [...new Set(god.entries.filter(e => e.groups.includes(G)).map(e => e.subject))] : pun ? ['Programiranje 1 (NA)', 'Inteligentni sistemi', 'Elektronsko poslovanje (NA)', 'Menadžment proizvodnje i pružanja usluga', 'Modelovanje poslovnih procesa'] : ['Baze podataka 2', 'Internet tehnologije', 'Modelovanje poslovnih procesa', 'Napredna analiza podataka', 'Osnove kvaliteta', 'Teorija odlučivanja']
 const L = (k, v) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v))
 localStorage.clear(); sessionStorage.clear()
 for (const [k, v] of Object.entries({ group: G, year: '3', program: 'Informacioni sistemi i tehnologije', lastName: 'Petrović', semester: god.semester })) {
