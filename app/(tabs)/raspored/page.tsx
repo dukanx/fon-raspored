@@ -26,7 +26,7 @@ import SklopiviRed from '@/components/SklopiviRed'
 import PomeriTermin from '@/components/PomeriTermin'
 import Toast, { TOAST_AKCIJA } from '@/components/Toast'
 import {
-  IconBell, IconBulb, IconCalendar, IconClock, IconClose, IconEdit, IconExternal, IconHidden, IconInfo,
+  IconBell, IconBulb, IconCalendar, IconCalendarExport, IconClock, IconClose, IconEdit, IconExternal, IconHidden, IconImage, IconInfo,
   IconIzvoz, IconLayers, IconList, IconOffline, IconPomeri, IconShare, IconWeek,
 } from '@/components/Ikone'
 import IzmenaBaner from '@/components/IzmenaBaner'
@@ -36,7 +36,8 @@ import { stagger } from '@/lib/stagger'
 import { useEkran, zabeleziRadnju } from '@/lib/statistikaEkrana'
 import { bootDecision, type BootDecision } from '@/lib/waiting'
 import { DAY_KIND_STYLE } from '@/lib/kalendar'
-import { otisak, odlukaOIzmeni, opisPromene, type Promena } from '@/lib/izmene'
+import { otisak, odlukaOIzmeni, type Promena } from '@/lib/izmene'
+import { redoviRasporeda } from '@/lib/redoviIzmena'
 import { osveziDodate, type UskladjeniDodati } from '@/lib/dodatiTermini'
 import { vazeciPomereni, primeniPomerene, nepomereni, pomeri, novTermin, type NovoMesto, type PomerenTermin } from '@/lib/pomereniTermini'
 
@@ -902,20 +903,26 @@ export default function RasporedPage() {
         <Expand open={promeneRasporeda.length > 0 && !loadError} samoIzlaz>
           <IzmenaBaner
             naslov="Raspored je izmenjen"
-            broj={promeneRasporeda.length}
+            grupe={[{ redovi: redoviRasporeda(promeneRasporeda) }]}
             onZatvori={() => {
               if (noviOtisak.current) byGroup.videnRaspored(meta.group).set(noviOtisak.current)
               setPromeneRasporeda([])
             }}
           >
-            <ul className="mt-1.5 space-y-1 text-xs text-amber-700 dark:text-amber-400">
-              {promeneRasporeda.map(p => (
-                <li key={`${p.predmet}|${p.tip}`}>{opisPromene(p)}</li>
-              ))}
-            </ul>
-            {/* Ko je izvezao raspored (slika, kalendar), ima staru verziju. */}
-            <div className="mt-2">
-              <IzvozDugme saNazivom natpis="Izvezi ponovo" {...izvoz} />
+            {/* Ko je izvezao raspored (slika, kalendar), ima staru verziju. Dugmad
+                su otvorena, jer bi meni ovde bio odsečen ivicom prozora. */}
+            <div className="mb-3">
+              <p className="text-xs text-gray-500 dark:text-gray-400">Ranije izvezena slika ili kalendar imaju stare termine.</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button onClick={izvoz.onSlika} className={dugmeTrake(true)}>
+                  <IconImage className={ikonaTrake(true)} />
+                  Nova slika
+                </button>
+                <button onClick={izvoz.onKalendar} className={dugmeTrake(true)}>
+                  <IconCalendarExport className={ikonaTrake(true)} />
+                  Dodaj u kalendar
+                </button>
+              </div>
             </div>
           </IzmenaBaner>
         </Expand>
