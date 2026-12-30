@@ -19,11 +19,12 @@ export const FILTER_NAZIV: Record<Filter, string> = {
   kolokvijumi: 'Kolokvijumi',
 }
 
-// Boje po predmetu: podloga, tekst, traka, pa isto za tamnu temu.
+// Boje po predmetu: podloga, tekst, traka, pa isto za tamnu temu. Žuta ima i
+// jaču podlogu za kalendar, jer su dani ispitnog roka iste te bledo žute.
 export const COLORS = [
   { bg: '#d6f0ec', text: '#1a5e52', bar: '#60c3ad', darkBg: '#0f3530', darkText: '#8ed8ca' },
   { bg: '#cce0f0', text: '#012f4e', bar: '#024c7d', darkBg: '#051e30', darkText: '#7ab5d8' },
-  { bg: '#fff4d6', text: '#7a5a00', bar: '#ffcd67', darkBg: '#3d3200', darkText: '#ffd97a' },
+  { bg: '#fff4d6', text: '#7a5a00', bar: '#ffcd67', darkBg: '#3d3200', darkText: '#ffd97a', bgDan: '#ffdf91', darkBgDan: '#5f4d00' },
   { bg: '#e8e7f5', text: '#44408a', bar: '#9a95c9', darkBg: '#1e1b3d', darkText: '#b8b4e0' },
   { bg: '#fde6e5', text: '#892d2a', bar: '#f48580', darkBg: '#3d1512', darkText: '#f4a09c' },
   { bg: '#f0d9ec', text: '#7a2e5a', bar: '#d264a7', darkBg: '#3d1a30', darkText: '#e8a8d0' },
@@ -51,6 +52,11 @@ export function opisVrste(e: Termin): string {
   if (e.tip === 'ispit') return e.type === 'P' ? 'Pismeni ispit' : e.type === 'U' ? 'Usmeni ispit' : 'Ispit'
   return e.type ? eventTypeLabel(e.type) : ''
 }
+
+// Slovo za ćeliju kalendara: P pismeni, U usmeni. Kolokvijum i ostalo nemaju
+// slovo, jer bi K ili O samo zbunilo.
+export const slovoVrste = (e: Termin): 'P' | 'U' | '' =>
+  e.tip !== 'kolokvijum' && (e.type === 'P' || e.type === 'U') ? e.type : ''
 
 // Svi predmeti iz rokova, po abecedi (predlozi u formi za svoj događaj).
 export const predmetiRokova = (svi: RokData[]) =>
@@ -160,12 +166,14 @@ export function napraviICS(termini: Termin[]): string {
 }
 
 // Po jedan termin svakog predmeta, redom kojim se predmeti prvi put javljaju
-// (za ćeliju kalendara, gde je mesta za tri reda).
-export function jedanPoPredmetu<T extends { subject: string }>(termini: T[]): T[] {
+// (za ćeliju kalendara, gde je mesta za tri reda). Pismeni i usmeni istog
+// predmeta u istom danu ostaju oba, inače bi slovo prećutalo jedan.
+export function jedanPoPredmetu(termini: Termin[]): Termin[] {
   const videni = new Set<string>()
   return termini.filter(t => {
-    if (videni.has(t.subject)) return false
-    videni.add(t.subject)
+    const kljuc = `${t.subject}|${slovoVrste(t)}`
+    if (videni.has(kljuc)) return false
+    videni.add(kljuc)
     return true
   })
 }

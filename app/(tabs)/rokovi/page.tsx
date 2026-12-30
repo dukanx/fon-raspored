@@ -9,10 +9,11 @@ import { useIsDark, useIsHydrated } from '@/lib/theme'
 import { formatDateSr, getDaySr, SR_MONTHS, SR_DAYS_SHORT, cap } from '@/lib/date'
 import {
   COLORS, FILTER_NAZIV, aktivniRokovi, buildColorMap, napraviICS, odgovaraFilteru,
-  jedanPoPredmetu, opisVrste, poDatumu, predmetiRokova, predmetiStudenta, skolskaGodinaRoka, rokEntryKey, skriveniTermini, type Filter, type Termin,
+  jedanPoPredmetu, opisVrste, poDatumu, predmetiRokova, predmetiStudenta, skolskaGodinaRoka, rokEntryKey, skriveniTermini, slovoVrste, type Filter, type Termin,
 } from '@/lib/rokovi'
 import { mojiDogadjaji } from '@/lib/mojiDogadjaji'
 import { slikaRokova, meseciSaTerminima, type IzborSlike } from '@/lib/rokSlika'
+import { spisakSala } from '@/lib/sale'
 import { pickPrijavaPovod, nazivRoka, opsegPrijave, prijavaPocela, SVI_POVODI, POVOD_NASLOV, type PrijavaPovod } from '@/lib/prijavaBanner'
 import Obavestenje, { OBAVESTENJE_DUGME } from '@/components/Obavestenje'
 import NotificationIntro from '@/components/NotificationIntro'
@@ -404,6 +405,9 @@ export default function RokoviPage() {
       if (!map[e.date]) map[e.date] = []
       map[e.date].push(e)
     }
+    // Po početku: u podacima je dan poređan po predmetu, pa bi ispit od 9
+    // stajao ispod onog od 15.
+    Object.values(map).forEach(dan => dan.sort(poDatumu))
     return map
   }, [allFilteredEntries])
 
@@ -524,9 +528,9 @@ export default function RokoviPage() {
                               <div className="w-1 self-stretch rounded-full shrink-0" style={{ background: c.bar }} />
                               <div className="flex-1 min-w-0">
                                 <span className="text-sm text-gray-900 dark:text-gray-100 block truncate">{e.subject}</span>
-                                <span className="text-xs text-gray-400 dark:text-gray-500">
-                                  {e.rooms.join(', ')}
-                                  {e.note ? ` · ${e.note}` : ''}
+                                <span className="flex flex-wrap gap-x-3 text-xs text-gray-400 dark:text-gray-500">
+                                  {e.rooms.length > 0 && <span className="text-pretty">{spisakSala(e.rooms)}</span>}
+                                  {e.note && <span>{e.note}</span>}
                                 </span>
                               </div>
                               {vrsta && (
@@ -658,7 +662,7 @@ export default function RokoviPage() {
               {week.map((day, di) => {
                 if (!day) return <div key={di} />
                 const isoDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-                // U ćeliji svaki predmet jednom, da tri termina jednog ne sakriju
+                // U ćeliji svaki predmet jednom, da tri smene jednog ne sakriju
                 // ostale; svi termini su u detaljima dana.
                 const dayEntries = jedanPoPredmetu(byDate[isoDate] ?? [])
                 const isToday = isoDate === todayStr
@@ -677,7 +681,7 @@ export default function RokoviPage() {
                       if (hasEvents) izaberiDan(isoDate)
                       else if (!isPast) setEventModal({ mode: 'add', date: isoDate })
                     }}
-                    className={`relative min-h-13 rounded-lg p-1.5 transition-[color,background-color,border-color,box-shadow,transform] duration-150 sm:min-h-20 sm:p-2
+                    className={`relative min-h-13 rounded-lg px-1 py-1.5 transition-[color,background-color,border-color,box-shadow,transform] duration-150 sm:min-h-20 sm:p-2
                       ${isClickable ? 'cursor-pointer active:scale-[0.95]' : ''}
                       ${isToday ? 'border-2 border-[#024c7d] dark:border-[#60c3ad]' : 'border border-gray-100 dark:border-gray-800'}
                       ${kind ? `${kind.cell} ${hasEvents ? 'hover:brightness-[0.98] dark:hover:brightness-125' : ''}` : hasEvents ? 'bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800' : 'bg-gray-50/50 dark:bg-gray-900/30'}
@@ -692,23 +696,25 @@ export default function RokoviPage() {
                       <span className="block text-[10px] leading-tight font-medium text-[#024c7d]/70 dark:text-[#60c3ad]/70">{badge}</span>
                     )}
                     {hasEvents && (
-                      <div className="flex flex-col gap-px mt-0.5">
-                        {dayEntries.slice(0, 3).map((e, i) => (
-                          <div
-                            key={i}
-                            title={e.subject}
-                            className="rounded-sm px-0.5 overflow-hidden"
-                            style={{ background: isDark ? COLORS[colorMap[e.subject]].darkBg : COLORS[colorMap[e.subject]].bg }}
-                          >
-                            <span
-                              className="text-[10px] leading-tight truncate block font-medium"
-                              style={{ color: isDark ? COLORS[colorMap[e.subject]].darkText : COLORS[colorMap[e.subject]].text }}
+                      <div className="-mx-0.5 mt-0.5 flex flex-col gap-px sm:mx-0">
+                        {dayEntries.slice(0, 3).map((e, i) => {
+                          const c = COLORS[colorMap[e.subject]]
+                          return (
+                            <div
+                              key={i}
+                              title={[e.subject, opisVrste(e).toLowerCase()].filter(Boolean).join(', ')}
+                              className="flex items-baseline justify-between gap-0.5 overflow-hidden rounded-sm px-0.5 text-[10px] leading-tight"
+                              style={isDark
+                                ? { background: c.darkBgDan ?? c.darkBg, color: c.darkText }
+                                : { background: c.bgDan ?? c.bg, color: c.text }}
                             >
-                              <span aria-hidden="true">{oznake[e.subject] ?? e.subject}</span>
-                              <span className="sr-only">{e.subject}</span>
-                            </span>
-                          </div>
-                        ))}
+                              {/* Oznaka duža od tri slova je sitnija, da na telefonu stane cela pored slova. */}
+                              <span aria-hidden="true" className={`overflow-hidden font-medium whitespace-nowrap ${(oznake[e.subject]?.length ?? 0) > 3 ? 'text-[9px] tracking-tighter sm:text-[10px] sm:tracking-normal' : ''}`}>{oznake[e.subject] ?? e.subject}</span>
+                              {slovoVrste(e) && <span aria-hidden="true" className="shrink-0 text-[6px]">{slovoVrste(e)}</span>}
+                              <span className="sr-only">{[e.subject, opisVrste(e).toLowerCase()].filter(Boolean).join(', ')}</span>
+                            </div>
+                          )
+                        })}
                         {dayEntries.length > 3 && (
                           <span className="text-[10px] text-gray-400 dark:text-gray-500 px-0.5">+{dayEntries.length - 3}</span>
                         )}
@@ -758,15 +764,17 @@ export default function RokoviPage() {
                 const isCustom = 'custom' in e && e.custom
                 return (
                   <SklopiviRed key={kljucTermina(e)}>
-                    <div className="flex items-start gap-3 pb-3">
-                      <div className="w-1 h-8 rounded-full shrink-0 mt-0.5" style={{ background: c.bar }} />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm text-gray-900 dark:text-gray-100">{e.subject}</p>
-                        <p className="text-xs text-gray-400 dark:text-gray-500">
-                          {e.start}-{e.end} · {e.rooms.join(', ')}
-                          {opisVrste(e) && ` · ${opisVrste(e)}`}
+                    <div className="flex items-start gap-3 pb-4">
+                      <div className="my-0.5 w-1 shrink-0 self-stretch rounded-full" style={{ background: c.bar }} />
+                      <div className="min-w-0 flex-1">
+                        <p className="flex flex-wrap gap-x-3 text-xs text-gray-500 dark:text-gray-400">
+                          <span className="font-medium whitespace-nowrap tabular-nums text-[#024c7d] dark:text-[#60c3ad]">{e.start} - {e.end}</span>
+                          <span>{[opisVrste(e), e.note].filter(Boolean).join(', ')}</span>
                         </p>
-                        {e.note && <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{e.note}</p>}
+                        <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{e.subject}</p>
+                        {e.rooms.length > 0 && (
+                          <p className="text-xs text-pretty text-gray-500 dark:text-gray-400">{spisakSala(e.rooms)}</p>
+                        )}
                       </div>
                       <button
                         onClick={() => isCustom ? setEventModal({ mode: 'edit', entry: e as CustomRokEntry }) : hideEntry(e)}

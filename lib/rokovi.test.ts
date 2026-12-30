@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { aktivniRokovi, jedanPoPredmetu, prviDatum, napraviICS, odgovaraFilteru, opisVrste, predmetiStudenta, skolskaGodinaRoka, skriveniTermini, type Termin } from './rokovi'
+import { aktivniRokovi, jedanPoPredmetu, prviDatum, napraviICS, odgovaraFilteru, opisVrste, predmetiStudenta, skolskaGodinaRoka, skriveniTermini, slovoVrste, type Termin } from './rokovi'
 import { app, byGroup } from './storage'
 import { postaviMemStorage, ukloniStorage } from './testStorage'
 import type { RokData, RokEntry } from './types'
@@ -148,11 +148,29 @@ describe('prviDatum', () => {
   })
 })
 
+describe('slovoVrste', () => {
+  it('samo za pismeni i usmeni', () => {
+    const t = T('Ekonomija', '2027-01-28')
+    expect(slovoVrste({ ...t, tip: 'ispit', type: 'P' })).toBe('P')
+    expect(slovoVrste({ ...t, tip: 'ispit', type: 'U' })).toBe('U')
+    expect(slovoVrste({ ...t, type: 'U' })).toBe('U')
+    expect(slovoVrste({ ...t, tip: 'ispit' })).toBe('')
+    expect(slovoVrste({ ...t, tip: 'kolokvijum' })).toBe('')
+    expect(slovoVrste({ ...t, type: 'Kolokvijum' })).toBe('')
+  })
+})
+
 describe('jedanPoPredmetu', () => {
   it('ostavlja prvi termin svakog predmeta, redom', () => {
-    const t = (subject: string, start: string) => ({ subject, start })
+    const t = (subject: string, start: string) => T(subject, '2027-01-28', start)
     const dan = [t('MPP', '09:00'), t('MPP', '11:00'), t('MPP', '13:00'), t('MLR', '09:00'), t('MLR', '12:00'), t('IT', '10:00'), t('IT', '14:00')]
     expect(jedanPoPredmetu(dan)).toEqual([t('MPP', '09:00'), t('MLR', '09:00'), t('IT', '10:00')])
+  })
+
+  it('pismeni i usmeni istog predmeta ostaju oba, a smene ne', () => {
+    const t = (type: string, start: string): Termin => ({ ...T('PS', '2027-01-28', start), tip: 'ispit', type })
+    expect(jedanPoPredmetu([t('P', '08:00'), t('P', '10:00'), t('U', '12:00'), t('U', '14:00')]))
+      .toEqual([t('P', '08:00'), t('U', '12:00')])
   })
 
   it('prazan dan ostaje prazan', () => {
