@@ -21,8 +21,9 @@ import FeedbackButton from '@/components/FeedbackButton'
 import FonMeni, { ESTUDENT } from '@/components/FonMeni'
 import OfflineNotice from '@/components/OfflineNotice'
 import { canvasToFile, shareOrDownloadFile, preuzmiKalendar } from '@/lib/shareOrDownload'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence } from 'motion/react'
 import Modal from '@/components/Modal'
+import StakleniPrekidac from '@/components/StakleniPrekidac'
 import DogadjajForma, { type DogadjajCilj } from '@/components/DogadjajForma'
 import Expand from '@/components/Expand'
 import Detalji from '@/components/Detalji'
@@ -47,6 +48,10 @@ import { stagger } from '@/lib/stagger'
 import { dayStyle, dayBadge, DAY_KIND_STYLE, type ActivityCalendar, type CalendarDay } from '@/lib/kalendar'
 
 const GLASS = 'liquid-glass'
+const PRIKAZI = [
+  { v: 'list', label: 'Lista', Icon: IconList },
+  { v: 'calendar', label: 'Kalendar', Icon: IconCalendar },
+] as const
 // Širina kalendara i liste, ispod zaglavlja.
 const UZE = 'mx-auto max-w-4xl'
 
@@ -848,29 +853,7 @@ export default function RokoviPage() {
           </ZaglavljeTaba>
 
           <div className="mt-3 flex items-center justify-between gap-2">
-            <div className={`inline-flex rounded-full p-1 ${GLASS}`}>
-              {([['list', 'Lista', IconList], ['calendar', 'Kalendar', IconCalendar]] as const).map(([v, label, Icon]) => (
-                <button
-                  key={v}
-                  onClick={() => izaberiPrikaz(v)}
-                  className={`no-hover-lift relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors
-                    ${view === v
-                      ? 'text-[#024c7d] dark:text-[#60c3ad]'
-                      : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'}`}
-                >
-                  {/* Bela podloga klizi do izabranog prikaza. */}
-                  {view === v && (
-                    <motion.span
-                      layoutId="rokovi-view"
-                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 rounded-full bg-white shadow-sm dark:bg-gray-700"
-                    />
-                  )}
-                  <Icon className="relative h-4 w-4" />
-                  <span className="relative">{label}</span>
-                </button>
-              ))}
-            </div>
+            <StakleniPrekidac naziv="Prikaz rokova" opcije={PRIKAZI} vrednost={view} onIzbor={izaberiPrikaz} />
 
             {/* Telefon: tri okrugla dugmeta (filter, dodaj, izvoz). */}
             {isHydrated && (

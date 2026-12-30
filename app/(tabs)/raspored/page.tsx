@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { useSwipeable } from 'react-swipeable'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence } from 'motion/react'
 import type { SemesterData, ScheduleEntry, DayOfWeek, RokData, RokEntry } from '@/lib/types'
 import { getScheduleForGroup, uniqueSubjectsForGroup, resolveGroup, DAYS, DAY_SHORT, SLOTS, entryKey, kratkaSala, SLOT_LABEL, mergeSameSlot } from '@/lib/schedule'
 import { reconcileSemester, isFlipPending, acknowledgeFlip, isNewAcademicYear, forgetYearAndGroup } from '@/lib/semester'
@@ -25,6 +25,7 @@ import { ponudaSad, preskocioPonudu, turCeka, type Ponuda } from '@/lib/ponudaNo
 import { canvasFont } from '@/lib/canvasFont'
 import { canvasToFile, shareOrDownloadFile, preuzmiKalendar } from '@/lib/shareOrDownload'
 import Modal from '@/components/Modal'
+import StakleniPrekidac from '@/components/StakleniPrekidac'
 import Detalji from '@/components/Detalji'
 import Expand from '@/components/Expand'
 import SklopiviRed from '@/components/SklopiviRed'
@@ -61,6 +62,10 @@ const COLORS = [
 
 // Liquid-glass površina (frosted) - koristi se za kartice, dugmad, header, bar
 const GLASS = 'liquid-glass'
+const PRIKAZI = [
+  { v: 'list', label: 'Lista', Icon: IconList },
+  { v: 'grid', label: 'Sedmica', Icon: IconWeek },
+] as const
 
 function SwipeableListItem({ onHide, onPomeri, children }: { onHide: () => void; onPomeri: () => void; children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
@@ -841,29 +846,7 @@ export default function RasporedPage() {
 
           {/* Prikaz (Lista/Sedmica) + export + desktop toolbar */}
           <div className="mt-3 flex items-center justify-between gap-2">
-            <div className={`inline-flex rounded-full p-1 ${GLASS}`}>
-              {([['list', 'Lista', IconList], ['grid', 'Sedmica', IconWeek]] as const).map(([v, label, Icon]) => (
-                <button
-                  key={v}
-                  onClick={() => izaberiPrikaz(v)}
-                  className={`no-hover-lift relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors
-                    ${view === v
-                      ? 'text-[#024c7d] dark:text-[#60c3ad]'
-                      : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'}`}
-                >
-                  {/* Bela podloga klizi do izabranog prikaza. */}
-                  {view === v && (
-                    <motion.span
-                      layoutId="raspored-view"
-                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 rounded-full bg-white shadow-sm dark:bg-gray-700"
-                    />
-                  )}
-                  <Icon className="relative h-4 w-4" />
-                  <span className="relative">{label}</span>
-                </button>
-              ))}
-            </div>
+            <StakleniPrekidac naziv="Prikaz rasporeda" opcije={PRIKAZI} vrednost={view} onIzbor={izaberiPrikaz} />
 
             {/* Telefon: podeli i izvoz kao okrugle ikonice; računar: sa nazivima. */}
             <div className="flex items-center gap-2 sm:hidden">
