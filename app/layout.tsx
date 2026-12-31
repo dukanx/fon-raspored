@@ -205,7 +205,7 @@ export default function RootLayout({
             __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
           }}
         />
-        <div style={{position:"fixed",top:0,left:0,zIndex:9999,background:"red",color:"white"}}>PROBA-C</div>
+        <div style={{position:"fixed",top:0,left:0,zIndex:9999,background:"red",color:"white"}}>PROBA-D</div>
         <Providers>
           {children}
         </Providers>
