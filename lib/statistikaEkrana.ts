@@ -43,9 +43,9 @@ function posalji() {
   const s = JSON.stringify(telo)
   if (typeof navigator.sendBeacon === 'function') {
     // false: browser ga nije primio u red (npr. pun), pa paket čeka sledeći put.
-    if (!navigator.sendBeacon('/api/stat', s)) return
+    if (!navigator.sendBeacon('/data/proba-bez-brojanja', s)) return
   } else {
-    void fetch('/api/stat', { method: 'POST', body: s, keepalive: true }).catch(() => {})
+    void fetch('/data/proba-bez-brojanja', { method: 'POST', body: s, keepalive: true }).catch(() => {})
   }
   const novi = Object.entries(telo.ekrani).filter(([, v]) => v.u).map(([k]) => k)
   if (novi.length) {

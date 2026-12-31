@@ -7,12 +7,10 @@ import "./globals.css";
 // Next-specifična integracija (usePathname/useSearchParams) - NE patchuje
 // history.pushState kao /react, koji je lomio navigaciju u Next 16.
 import { Analytics } from '@vercel/analytics/next'
-import Script from 'next/script'
 import IntroAnimacija from '@/components/IntroAnimacija'
 
 // Cloudflare Web Analytics. Token je javan po prirodi (stoji u HTML-u svakom
 // posetiocu, služi samo da se posete pripišu ovom sajtu), pa nije u env-u.
-const CF_BEACON_TOKEN = 'c2b0ed64199a468695dc0626fe29e089'
 
 // `subsets` bira šta se preload-uje (fajlovi za sve podskupove su ugrađeni
 // svakako). latin-ext nosi č, ć, š, ž, đ: bez preload-a bi ta slova pri prvom
@@ -207,6 +205,7 @@ export default function RootLayout({
             __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
           }}
         />
+        <div style={{position:"fixed",top:0,left:0,zIndex:9999,background:"red",color:"white"}}>PROBA-A</div>
         <Providers>
           {children}
         </Providers>
@@ -218,11 +217,6 @@ export default function RootLayout({
         {/* Cloudflare Web Analytics: besplatan, bez kolačića, a beacon ide
             Cloudflare-u, pa ne troši Vercel CDN zahteve. Promene ruta
             (pushState) hvata sam. */}
-        <Script
-          src="https://static.cloudflareinsights.com/beacon.min.js"
-          strategy="afterInteractive"
-          data-cf-beacon={JSON.stringify({ token: CF_BEACON_TOKEN })}
-        />
       </body>
     </html>
   );

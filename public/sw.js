@@ -1,3 +1,31 @@
+// SAMO ZA PROBU: /proba-off i /proba-on glume prekid interneta.
+const pravi = self.fetch.bind(self)
+const iskljucen = async () => !!(await (await caches.open('proba')).match('/off'))
+self.fetch = async (...a) => { if (await iskljucen()) throw new TypeError('offline'); return pravi(...a) }
+self.addEventListener('fetch', (e) => {
+  const u = new URL(e.request.url)
+  if (u.origin !== location.origin) return
+  if (u.pathname === '/proba-off' || u.pathname === '/proba-on' || u.pathname === '/proba-stanje') {
+    e.stopImmediatePropagation()
+    e.respondWith((async () => {
+      const c = await caches.open('proba')
+      if (u.pathname === '/proba-off') await c.put('/off', new Response('1'))
+      if (u.pathname === '/proba-on') await c.delete('/off')
+      const o = { offline: await iskljucen() }
+      for (const k of await caches.keys()) {
+        if (k === 'proba') continue
+        const kes = await caches.open(k)
+        o[k] = (await kes.keys()).length
+        if (!k.startsWith('fon-shell')) continue
+        for (const r of await kes.keys()) o[new URL(r.url).pathname] = (await (await kes.match(r)).text()).match(/PROBA-(\w)/)?.[1] ?? '-'
+      }
+      return new Response('<meta charset=utf-8><pre>' + JSON.stringify(o, null, 1), { headers: { 'content-type': 'text/html' } })
+    })())
+    return
+  }
+  if (e.request.headers.has('rsc') || u.searchParams.has('_rsc')) e.respondWith(self.fetch(e.request))
+})
+
 // Service worker za FON Raspored - Web Push notifikacije + offline keš.
 // Radi na Androidu, desktopu i iOS-u (16.4+) kad je aplikacija dodata na home screen.
 //

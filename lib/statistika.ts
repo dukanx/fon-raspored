@@ -126,7 +126,7 @@ function notifUkljucene(): boolean {
 
 async function javi(p: Prijava): Promise<boolean> {
   try {
-    const res = await fetch('/api/stat', {
+    const res = await fetch('/data/proba-bez-brojanja', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(p),
