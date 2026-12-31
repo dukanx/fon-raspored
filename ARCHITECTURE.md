@@ -294,13 +294,21 @@ reason text still depends on an external LLM, with a template fallback.
 **Context:** students check the schedule on campus where connectivity is poor, so
 the app should survive going offline. Next's PWA guide puts offline caching out of
 scope and points at Serwist, which needs webpack config - this build uses Turbopack.
-**Decision:** hand-roll the cache in the existing `public/sw.js`. App shell and
-hashed `/_next/static` assets are cache-first and versioned together; `public/data/*.json`
+**Decision:** hand-roll the cache in the existing `public/sw.js`. Page HTML is
+network-first and hashed `/_next/static` assets are cache-first; `public/data/*.json`
 is **network-first**, falling back to cache only when the request actually fails.
 RSC/flight requests are not intercepted at all - Next already falls back to an MPA
 navigation on network error, and a URL-keyed cache would be wrong because flight
-responses vary by `next-router-state-tree`.
-**Consequences:** the app works offline after one visit, and online behaviour for
+responses vary by `next-router-state-tree`. Opening a tab therefore never refreshes
+its cached HTML, so the offline copy is replaced as a unit: when a freshly loaded
+page carries a different build ID than the cached one (also checked when the app
+returns to the foreground), the worker downloads the HTML of every page and the
+chunks it doesn't have yet, and only then swaps the HTML. A chunk the new build no
+longer uses is deleted one release later, because a page opened before the release
+may still request it.
+**Consequences:** the app works offline after one visit, and every page offline is
+from the same release: an interrupted refresh leaves the previous one complete and
+is retried on the next open. Online behaviour for
 data is byte-identical to having no worker - which matters because
 `reconcileSemester` clears the user's subject selection whenever the `semester`
 string differs, so serving a stale `god.json` would silently destroy user data.

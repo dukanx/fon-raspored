@@ -20,9 +20,11 @@
 //    sam radi MPA (hard) navigaciju (ppr-navigations.js:919), koju onda uhvati
 //    navigation handler ispod i servira keširan HTML.
 
-const VERSION = 'v2'// ručni sledgehammer - ne treba dizati na svaki deploy
+// Ručni sledgehammer, ne treba dizati na svaki deploy: novu objavu worker sam
+// prepozna i osveži keš (v. osveziLjusku).
+const VERSION = 'v2'
 
-const SHELL = `fon-shell-${VERSION}`   // HTML ljuska      - network-first
+const SHELL = `fon-shell-${VERSION}`   // HTML ljuska      - network-first, menja se samo cela
 const STATIC = `fon-static-${VERSION}` // /_next/static/*  - cache-first (hashovano)
 const DATA = 'fon-data'                // /data/*.json     - network-first (BEZ verzije)
 const ASSETS = 'fon-assets'            // ikonice/manifest - cache-first  (BEZ verzije)
@@ -67,6 +69,14 @@ const PRECACHE_DATA = [
 // escape-ovana ("...js\"), pa se sidrimo na ekstenziju umesto na navodnik.
 const NEXT_ASSET_RE = /\/_next\/static\/[A-Za-z0-9._~/-]+?\.(?:js|css|woff2?|png|svg)/g
 
+// Next upisuje isti build ID u HTML svih strana jedne objave ("b":"<id>").
+// Ako to nekad promeni, verzija je null i strane se osvežavaju pri svakom
+// otvaranju: više zahteva, ali nikad zastareo keš.
+const BUILD_RE = /\\"b\\":\\"([\w-]+)\\"/
+
+// Unos u SHELL kešu: koja je verzija sačuvana i koji chunk-ovi čekaju brisanje.
+const STANJE = '/_stanje'
+
 const IMAGE_RE = /\.(?:png|jpe?g|svg|ico|webp|woff2?)$/
 
 const OFFLINE_HTML = `<!doctype html><html lang="sr"><head><meta charset="utf-8">
@@ -84,37 +94,88 @@ background:#024c7d;color:#fff;text-decoration:none;font-size:13px}</style></head
 /* Precache                                                            */
 /* ------------------------------------------------------------------ */
 
+const verzijaStrane = (html) => html.match(BUILD_RE)?.[1] ?? null
+
+async function procitajStanje() {
+  const res = await (await caches.open(SHELL)).match(STANJE)
+  return res ? res.json() : null
+}
+
+// Snima HTML svih strana i njihove chunk-ove kao jednu celinu. Tabovi se menjaju
+// RSC zahtevima koje ne presrećemo (pravilo 3), pa se kopija taba ne osvežava
+// njegovim otvaranjem - zato se posle nove objave snimaju sve strane odjednom.
+//
+// Redosled je bitan: prvo chunk-ovi, pa HTML, pa brisanje starog. Gde god da
+// veza pukne, offline ostaje cela prethodna verzija, a skinuti chunk-ovi čekaju
+// sledeći pokušaj. `no-cache` znači da se nepromenjen fajl ne skida ponovo.
+async function skiniLjusku() {
+  const stanje = await procitajStanje()
+
+  // 1. HTML. (Nema stabilnog javnog build manifesta u App Routeru, pa
+  //    chunk-ove čitamo iz same stranice.)
+  const strane = await Promise.all(SHELL_ROUTES.map(async (route) => {
+    const res = await fetch(route, { cache: 'no-cache' })
+    if (!res.ok) throw new Error(route)
+    return { route, res, html: await res.clone().text() }
+  }))
+  const verzija = verzijaStrane(strane[0].html)
+  // Nova objava je stigla usred skidanja: ne mešamo dve verzije.
+  if (strane.some(s => verzijaStrane(s.html) !== verzija)) return false
+  if (verzija && stanje?.verzija === verzija) return true
+
+  // 2. Hashovani statički resursi - bez njih je keširan HTML beo ekran.
+  const potrebni = new Set()
+  for (const { html } of strane) {
+    for (const m of html.matchAll(NEXT_ASSET_RE)) potrebni.add(m[0])
+  }
+  const staticCache = await caches.open(STATIC)
+  for (const url of potrebni) {
+    if (await staticCache.match(url)) continue
+    const res = await fetch(url, { cache: 'no-cache' })
+    if (!res.ok) return false
+    await staticCache.put(url, res)
+  }
+
+  // 3. Tek sad je nova verzija cela, pa menja staru.
+  const shell = await caches.open(SHELL)
+  await Promise.all(strane.map(({ route, res }) => shell.put(route, res)))
+
+  // 4. Chunk koji nova verzija ne koristi briše se tek pri SLEDEĆOJ objavi, jer
+  //    ga strana otvorena pre ove još može zatražiti. Fontovi (/media/) ostaju:
+  //    neke pominje samo CSS, pa bismo obrisali i one koji su u upotrebi.
+  const zaBrisanje = []
+  for (const { url } of await staticCache.keys()) {
+    const p = new URL(url).pathname
+    if (!p.includes('/chunks/') || potrebni.has(p)) continue
+    if (stanje?.zaBrisanje.includes(p)) await staticCache.delete(p)
+    else zaBrisanje.push(p)
+  }
+  await shell.put(STANJE, new Response(JSON.stringify({ verzija, zaBrisanje })))
+  return true
+}
+
+// Nikad ne baca (pravilo 1). Više poziva u isto vreme deli jedno skidanje.
+let osvezavanje = null
+function osveziLjusku() {
+  osvezavanje ??= skiniLjusku().catch(() => false).finally(() => { osvezavanje = null })
+  return osvezavanje
+}
+
+// `res` je sveža strana sa mreže. Druga verzija od sačuvane => nova objava (ili
+// osvežavanje koje prošli put nije stiglo do kraja).
+async function proveriVerziju(res) {
+  try {
+    const verzija = verzijaStrane(await res.text())
+    if (!verzija || (await procitajStanje())?.verzija !== verzija) await osveziLjusku()
+  } catch { }
+}
+
 // Vraća true samo ako je CELA ljuska (HTML + svi njeni chunk-ovi) sačuvana.
 // Ta vrednost gejtuje brisanje starih keševa u `activate`.
 async function precache() {
-  let ok = true
-  const assetUrls = new Set()
+  const ok = await osveziLjusku()
 
-  // 1. HTML ljuska + izvlačenje hashovanih chunk-ova iz same stranice.
-  //    (Nema stabilnog javnog build manifesta u App Routeru, pa parsiramo HTML.)
-  const shell = await caches.open(SHELL)
-  for (const route of SHELL_ROUTES) {
-    try {
-      const res = await fetch(route, { cache: 'reload' })
-      if (!res.ok) { ok = false; continue }
-      const html = await res.clone().text()
-      await shell.put(route, res)
-      for (const m of html.matchAll(NEXT_ASSET_RE)) assetUrls.add(m[0])
-    } catch { ok = false }
-  }
-
-  // 2. Hashovani statički resursi - bez njih je keširan HTML beo ekran.
-  const staticCache = await caches.open(STATIC)
-  for (const url of assetUrls) {
-    try {
-      if (await staticCache.match(url)) continue
-      const res = await fetch(url, { cache: 'reload' })
-      if (!res.ok) { ok = false; continue }
-      await staticCache.put(url, res)
-    } catch { ok = false }
-  }
-
-  // 3. Ikonice i podaci - best effort, ne obaraju `ok`.
+  // Ikonice i podaci - best effort, ne obaraju `ok`.
   const assets = await caches.open(ASSETS)
   await Promise.all(PRECACHE_ASSETS.map(async (url) => {
     try {
@@ -211,7 +272,9 @@ async function handleNavigate(event) {
     const res = await fetch(event.request)
     const ct = res.headers.get('content-type') || ''
     if (res.ok && key && ct.includes('text/html')) {
-      event.waitUntil(cache.put(key, res.clone()))
+      // Ne snimamo samo ovu stranu: bez svojih chunk-ova i ostalih strana
+      // iste verzije bila bi pola osveženog keša.
+      event.waitUntil(proveriVerziju(res.clone()))
     }
     return res
   } catch {
@@ -276,6 +339,15 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('message', (event) => {
   const type = event.data && event.data.type
   if (type === 'SKIP_WAITING') self.skipWaiting()
+  // Stranica se vratila u prvi plan (app/providers.tsx). Instalirana aplikacija
+  // ume danima da stoji otvorena, bez navigacije koja bi otkrila novu objavu.
+  if (type === 'PROVERI_VERZIJU') {
+    event.waitUntil(
+      fetch('/raspored', { cache: 'no-cache' })
+        .then(res => res.ok && proveriVerziju(res))
+        .catch(() => { })
+    )
+  }
   if (type === 'CLEAR_CACHES') {
     event.waitUntil(
       caches.keys().then(keys =>
