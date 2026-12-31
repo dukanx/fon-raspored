@@ -53,11 +53,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
     // Provera update-a kad se tab vrati u fokus. Bez ovoga bi tombstone sw.js
     // (kill-switch nivo 1) čekao browser-ov update ciklus - do 24h.
-    // Poruka traži od SW-a da proveri ima li nove objave i osveži offline kopiju.
     const onVisible = () => {
-      if (document.visibilityState !== 'visible') return
-      reg?.update().catch(() => { })
-      navigator.serviceWorker.controller?.postMessage({ type: 'PROVERI_VERZIJU' })
+      if (document.visibilityState === 'visible') reg?.update().catch(() => { })
     }
     document.addEventListener('visibilitychange', onVisible)
 
